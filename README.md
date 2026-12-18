@@ -1,6 +1,16 @@
 # Loadout Survivors
 
-A browser survivor-like dungeon crawler with a deckbuilding twist. Open `index.html` in any browser. No build step; the 3D view loads [Three.js](https://threejs.org) from a CDN when the page opens.
+A browser survivor-like dungeon crawler with a deckbuilding twist. Open `index.html` in a modern browser with WebGL 2. The file contains the artwork, the game and [Three.js](https://threejs.org) 0.165.0. Browsers with gzip decompression and module loading from blob URLs can run the game offline. Two CDNs provide a fallback for the engine. Web fonts are optional.
+
+## Playing this edition
+
+- **Start** opens a region atlas. Pick a region to return to its deepest open floor, then choose any unlocked floor there. The briefing lists rewards, enemies and the current loadout. Normal and Master each have their own floor records.
+- **Loadout** lets you search unlocked items by name or effect. **Fits now** checks the resulting budget, combo discounts, slots and floor rules. **Forms a combo** finds partners for equipped items. Combine the filters to find a combo you can use immediately.
+- **Move** with WASD, the arrow keys or a drag. Attacks are automatic. Roll with Space, Shift or the roll button. Q or E uses a healing flask once unlocked. Esc or P pauses. Pick upgrade cards with the number keys or a tap.
+- **Map** pauses the floor. Press M or tap the minimap, then select explored ground and resume. Turquoise lights trace a walking route over discovered tiles. Changing gates, bridges and hazards can break that route. The map counts fixed treasure chests. It marks discovered, unopened ones in gold.
+- **Starfall** starts each floor at 70%. Kills give 5%, elite kills 18%, perfect dodges 18% once per roll, and chests 25%. A live kill chain or boss fight restores 3% per second. At full charge, press F or tap the star. It clears nearby shots, protects you for 0.45 s and strikes visible nearby targets four times as you move. Elites and bosses take double base damage.
+- **Sigils** come from the first two chests you open per floor, including dropped chests. Pick one, then take the usual chest upgrade. Mix two effects or choose the same one twice to evolve it. Solar Flare adds 50% damage, then doubles base damage and repeats the last hit. Moon Frost slows ordinary enemies and clears bullets with every pulse, then extends range and protection to 1.6 s. Tempest adds two hits per rank and at rank two returns 25% charge after the eighth hit.
+- **Medals** reward reaching the portal, opening all fixed chests and making three perfect dodges. Each new medal pays 25 coins once at the portal. You can earn them on different visits. The best floor time and medals are stored in `save.dg.records`, keyed by B or M and floor number. Defeat offers a fresh attempt on that floor.
 
 ## Core idea
 
@@ -39,7 +49,7 @@ A browser survivor-like dungeon crawler with a deckbuilding twist. Open `index.h
 - **Language**: English or Japanese (Settings → Language). The first time, the game follows the browser's language. The choice is kept apart from the save (`ls-lang` in local storage), so erasing progress keeps it; changing it reloads the page, or applies the next time the game opens if a floor is in progress.
 - **Debug mode** (test builds only): builds made on the `dungeon-test` branch add Settings → Debug mode (`part33_debug.js`, `part34_debug_late.js`). It switches to a separate save (`loadout-survivors-v1-debug`) in which every item, character and artifact is unlocked, coins and master stars never run out, the Forge and Master mode are open and every floor can be played; the real save is not read or written while it is on. Builds on `dungeon` leave it out.
 - **Erasing progress**: only from Settings → Danger zone, and only after typing RESET (there is no reset button under the hub any more, where a quick double tap could erase a save). The erased save is kept in local storage (`loadout-survivors-v1-backup`), and Settings offers to restore it; restoring swaps the two, so it can be undone too.
-- Behind the title menu a real dungeon floor plays itself: a hero walks the map, fights whatever comes and moves on to another floor every 40 seconds (`tdemoFrame`). It cannot die, saves nothing and makes no sound. Without WebGL the old 2D demo shows instead.
+- **Watch demo** on the title screen plays a real dungeon floor. A hero walks the map, fights whatever comes and moves on to another floor every 40 seconds (`tdemoFrame`). It cannot die, saves nothing and makes no sound. Without WebGL the old 2D demo shows instead. **Cover art** returns to the illustrated menu.
 
 The game used to have a second, 2D mode of ten timed survival stages. It was removed so everything happens in the dungeon; its last version is kept for reference in `reference/stages-2d.html` (it still plays on its own). The stages' first-clear items moved to the dungeon floors with the same number, and the 2D engine underneath (movement, weapons, enemies, level-ups) is what the dungeon runs on.
 
@@ -111,6 +121,8 @@ Seen from behind and above, in the style of Minecraft Dungeons. It follows the d
 - **Skill tree** (the Skills tab): the first clear of a floor gives 1 skill point, and every fifth floor gives 2 (master floors the same again). Each rank of a skill costs one point more than the rank before it (1, then 2, then 3 …); the three capstones cost a flat 3. Three branches: Agility (roll cooldown, roll distance, move speed, longer i-frames, Tailwind, Water Strider, and Double Roll at the end), Might (damage, cooldowns, crits, Giant Slayer, Head Start, XP, and Overkill) and Survival (max HP, armor, pickup range, a Healing Flask, coins, Lantern Bearer, and Last Stand). A branch's middle row opens after 4 points in its first row, its last row after 10. You can take points back out at any time. Skills only work in the dungeon; the data is `DG_SKILLS`.
 
 ## Performance
+
+- The 3D engine is loaded on demand. During a pause, map view or upgrade choice the renderer keeps the last frame until the viewport or floor changes. Route finding runs when the player changes tiles or the terrain changes.
 
 - The static level is split into chunks of 10×10 tiles (`d3Instanced`), so the camera and the shadow pass only draw what is near the view, and nothing past the fog is drawn.
 - Only five point lights exist: four for the torches nearest the camera (an open portal borrows one) and one on the player. The count never changes during play, so materials are never recompiled mid-run. Shadows use plain PCF filtering.
