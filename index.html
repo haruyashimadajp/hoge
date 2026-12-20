@@ -898,6 +898,83 @@ background:radial-gradient(ellipse at 85% 0,#0c689f,#0b2a45 56%,#0a1d32);box-sha
 @media(max-width:600px),(max-height:520px){#lawPulse{font-size:10px;max-width:44vw;top:114px;left:7px;padding:4px}}
 @media(max-height:520px){#interact{bottom:22%;padding:6px 10px}#lawPulse{top:99px}}
 
+
+#dgobj{display:flex;align-items:center;justify-content:center;gap:7px;pointer-events:auto;border:none;border-radius:6px;padding:5px 12px;background:#071222b0;cursor:pointer;max-width:min(560px,calc(100vw - 364px))}
+#taskText{min-width:0;white-space:normal;text-align:center;line-height:1.32}
+#dgobj:hover,#dgobj.guided{box-shadow:inset 0 0 0 1px #ffdd7099;background:#101929e0}
+#dgobj.guided #taskText,#distText{color:#ffda75}
+#distText{font-size:11px;letter-spacing:0;white-space:nowrap}
+#bearing{display:block;flex:none;width:14px;height:15px;background:#ffdf78;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+.path-tools{margin:9px auto;gap:5px;justify-content:center;flex-wrap:wrap}
+.path-tools button{min-width:0;flex:0 1 auto;padding:6px 10px;font-size:12px}
+#survey{height:clamp(155px,49vh,600px)}
+@media(max-width:640px){#dgobj{width:max-content;max-width:98vw;top:83px;padding:4px 8px;font-size:11px}}
+@media(max-height:450px) and (min-width:550px){#dgobj{top:43px;max-width:55vw;font-size:11px}}
+
+
+.control-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;color:#e7f6ff;border:1px solid #4f667f7a;background:#060e2066;padding:13px 14px;border-radius:9px;font-size:13px;line-height:1.35;margin:8px 0 14px}
+.control-fields label{display:flex;gap:8px;align-items:center}
+.control-fields label:first-child,.control-fields div{grid-column:1/-1}
+.control-fields div{color:#aac5dc;font-size:12px}
+.control-fields input{accent-color:#67f5d8}
+.control-fields input[type=range]{flex:1;min-width:34px;max-width:100%;width:0}
+.control-fields output{width:42px;color:#72f7d6;text-align:right;font-variant-numeric:tabular-nums}
+.control-fields select{padding:5px 6px;color:#eefaff;background:#162746;border:1px solid #587088;border-radius:6px}
+.quick-ctrl{font-size:13px;line-height:1.75;color:#cbe1f1;margin-top:12px}
+.control-fields input[type=checkbox]{width:16px;height:16px;flex:none}
+body[data-still] *{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
+.pad-focus{outline:3px solid #fdd86b!important;outline-offset:-3px!important;box-shadow:0 0 12px #ffbc4488!important}
+@media(max-width:435px){.control-fields{grid-template-columns:1fr;gap:8px}}
+
+
+@media(max-width:560px) and (min-height:530px){
+  #lawPulse{top:182px;max-width:47vw}
+  .gate-panel .gate-card[data-pact] strong{font-size:17px;line-height:1.32}
+  .gate-panel .gate-card[data-pact]>b{font-size:15px}
+  .gate-panel .gate-card[data-pact] small{line-height:1.36}
+}
+@media(max-width:350px){.gate-panel .gate-options{grid-template-columns:1fr}.gate-panel .gate-card{min-height:0}}
+
+
+.field-guide{max-width:1120px;margin:0 auto 50px}
+.manual-intro{padding:clamp(20px,4vw,44px);background:linear-gradient(100deg,#091324 18%,#091324c9 58%,#09132433),var(--cover) center 40%/cover;border:1px solid #7b9fc044;border-radius:14px}
+.manual-intro small,.manual h2 span{font:800 12px var(--display);letter-spacing:.17em;color:#70efda}
+.manual-intro h2{margin:8px 0;font-size:clamp(26px,4vw,43px)}
+.manual-intro p{max-width:55ch;color:#e7f1ff;line-height:1.75;font-size:15px;margin-bottom:18px}
+.manual{margin:30px 0}
+.manual h2{display:flex;align-items:center;gap:12px;margin:0 0 13px;font-size:20px}
+.manual h2 span{display:inline-block;border-bottom:2px solid currentColor}
+.manual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
+.manual-grid article{padding:15px;background:linear-gradient(145deg,#1c344e,#101d30);border:1px solid #7893b33d;border-radius:9px}
+.manual-grid b{display:flex;gap:7px;align-items:center;color:var(--accent)}
+.manual-grid p{font-size:14px;color:#d6e3f6;margin:7px 0 0;line-height:1.75}
+.manual-grid strong{color:#ffd176}
+
+
+.launch .range-go{margin-left:auto;flex:none;border:1px solid #73cbcc88;color:#a5ffed;background:#11353f;padding:14px 19px}
+.launch .range-go:hover{background:#235260}
+.launch .range-go+.go{margin-left:0}
+.practice-box{max-width:720px}
+.range-mode,.range-readout{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px auto}
+.range-readout{color:#a1f6db;font-size:13px;flex-wrap:wrap}
+.range-mode button[aria-pressed=true]{background:#67e8cd;color:#0b2a37}
+.range-classes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.range-class{background:linear-gradient(120deg,#1f334a,#0d1c30);border:1px solid #7595b55e;border-radius:7px;text-align:left;display:flex;align-items:center;gap:16px;padding:12px;color:#fff;cursor:pointer}
+.range-class:hover{border-color:var(--tint);background:#1a3a4a}
+.range-class b{display:block;font-family:var(--display);font-size:16px}
+.range-class small{font-size:12px;color:#b4c9df}
+.range-class .ico{font-size:30px;color:var(--tint)}
+@media(max-width:680px){
+  .launch .range-go{font-size:12px;padding:12px 10px}
+  .launch .range-go svg{display:none}
+  .launch{gap:6px;padding-inline:10px}
+  .range-class{padding:9px 5px;gap:6px}
+  .range-class b{font-size:13px}
+  .range-class small{font-size:10px}
+  .range-class .ico{font-size:20px}
+  .practice-box{padding:12px}
+}
+
 </style>
 </head>
 <body>
@@ -924,7 +1001,7 @@ background:radial-gradient(ellipse at 85% 0,#0c689f,#0b2a45 56%,#0a1d32);box-sha
   <div id="kinetic" data-noi18n aria-hidden="true"></div>
   <div id="banner"></div>
   <div id="firstMove" hidden></div>
-  <div id="dgobj" hidden></div>
+  <button id="dgobj" hidden><span id="bearing"></span><span id="taskText"></span><small id="distText"></small></button>
   <div id="dgcarry" hidden></div>
   <div id="floorTime"></div>
   <button id="mapBtn" aria-label="Floor map" title="Floor map · M"></button>
@@ -982,7 +1059,7 @@ const XP_GROWTH = 1.08;
 
 const CHARACTERS = {
   mage:  {name:'Mage',   hp:90,  speed:160, armor:0, weapon:'bolt',   color:'#5cc8ff',
-          desc:'Ranged. Fires arcane bolts at the nearest enemy.'},
+          desc:'Aim arcane bolts at weak spots. Every third shot deals extra damage.'},
   knight:{name:'Knight', hp:140, speed:140, armor:1, weapon:'cleave', color:'#ffb23d',
           desc:'Melee. Cleaves nearby enemies. High HP, 1 armor.'},
 };
@@ -1000,7 +1077,7 @@ const WEAPONS = {
 // cost: points it uses (ability/pos) or points it gives back (neg)
 // rarity: 1 common, 2 rare, 3 epic (gacha weight)
 const ITEMS = {
-  orbit:     {type:'ability',name:'Orbit Blades',cost:3,rarity:1,desc:'2 blades circle around you.',
+  orbit:     {type:'ability',name:'Orbit Blades',cost:3,rarity:1,desc:'Attack to spin blades around you.',
     lv:L => ({n:2 + (L >= 4) + (L >= 7) + (L >= 10), dmg:8 * (1 + 0.15 * (L - 1)), rad:75 + 4 * (L - 1)}),
     show:[['n','Blades','int'],['dmg','Damage','1'],['rad','Radius','int']]},
   fireball:  {type:'ability',name:'Fireball',cost:4,rarity:1,desc:'Explodes on the nearest enemy, hitting an area.',
@@ -1376,7 +1453,7 @@ function hash3(x, y, s){
   return (h >>> 0) / 4294967296;
 }
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let TDEMO_RUN = false;   // true while the title's dungeon floor runs: no sound, banners, saves or level-up screens
 
 /* =====================================================================
@@ -3053,7 +3130,7 @@ const gfxLabel = () => save.gfx === 'fast' ? 'Fast: 70% resolution, no shadows' 
 function openSettings(){
   mbox.className = 'mbox';
   mbox.innerHTML = `<h2>Settings</h2><p class="mnote">Sound starts after your first click or key press. Settings are saved in this browser.</p>
-    ${volumeHtml()}<div class="mfoot"><button class="btn hot" data-act="close">Done</button></div>`;
+    ${viewSettings()}${volumeHtml()}<div class="mfoot"><button class="btn hot" data-act="close">Done</button></div>`;
   modal.hidden = false;
 }
 function onVolumeInput(el){
@@ -3212,7 +3289,8 @@ function rackHtml(st, combos){
   }
   const tech=techniques[B.char];
   h += `</div><p class="class-desc">${esc(CHARACTERS[B.char].desc)}</p>
-    <div class="move-card">${ico(B.char)} <b>${dual(tech[0],tech[1])}</b> <span>${dual('Right click','右クリック')} · ${tech[2]}s</span></div>`;
+    <div class="move-card">${ico(B.char)} <b>${dual(tech[0],tech[1])}</b> <span>${touchAim()?dual('Skill','技'):dual('Right click','右クリック')} · ${tech[2]}s</span></div>
+    <p class="class-desc">${moveText(B.char)}</p>`;
   if(locked.length) h += `<details class="locked-chars"><summary>${ico('lock')} <span>Locked classes</span> (${locked.length})</summary><div class="chars">${locked.join('')}</div></details>`;
   h += '</div>';
   const abl = B.items.filter(id => ITEMS[id].type === 'ability');
@@ -3305,31 +3383,62 @@ function renderCollection(){
 }
 
 function renderGuide(){
-  return `<div class="sec"><h2>How to play</h2><p>Fight your way down a 3D dungeon, one hand-made floor at a time.</p><div class="steps">
-    <div class="step"><span class="n">1</span><b>Pick a floor</b>Start from floor 1, or from any floor whose portal you have reached.</div>
-    <div class="step"><span class="n">2</span><b>Build a loadout</b>Abilities (max ${MAX_ABILITIES}) and positive traits cost points. Negative traits give points back. Each theme (5 floors) has one budget.</div>
-    <div class="step"><span class="n">3</span><b>Explore and survive</b>You move and roll. Your weapon and abilities fire on their own. Collect XP gems to level up.</div>
-    <div class="step"><span class="n">4</span><b>Upgrade</b>Each level gives an upgrade. Weapon and abilities go up to Lv ${MAX_LV.ability}, positive traits to Lv ${MAX_LV.pos}. You can overcome a negative trait in ${MAX_LV.neg} steps.</div>
-    <div class="step"><span class="n">5</span><b>Beat the boss</b>Find the boss chamber and win. Then step into the exit portal to keep what you carried.</div>
-    <div class="step"><span class="n">6</span><b>Grow stronger</b>First clears give coins, items, a character and skill points. Spend coins on the gacha and points in the skill tree.</div></div></div>
-    <div class="sec"><h2>The dungeon</h2><div class="steps">
-    <div class="step"><b>${ico('reroll')} Fresh start every floor</b>Each floor starts you back at level 1 with your bare loadout, and each level needs 1.1× the XP of the one before. XP gems stay where enemies fall.</div>
-    <div class="step"><b>${ico('portal')} Secure your loot</b>Coins and relics only count once you step into a portal. If you die, you lose only what you were carrying.</div>
-    <div class="step"><b>${ico('roll')} Dodge roll</b><kbd>Space</kbd> or the roll button. Nothing can hit you mid-roll, and it breaks you out of webs.</div>
-    <div class="step"><b>${ico('warn')} Farther is tougher</b>Enemies grow stronger the farther they are from the start of the floor, up to ×3 HP and damage, and pay more XP.</div>
-    <div class="step"><b>${ico('warn')} Floor hazards</b>Webs slow you down, cracked floor falls away a moment after you step on it, moss pools poison you, and water and currents push you around.</div>
-    <div class="step"><b>${ico('check')} Floor objectives</b>From floor 6, the boss gate stays locked until you do the floor's job: turn valves, break brood clutches, light lanterns, hold pumps, or sink the Drowned Admiral. A gold arrow at the edge of the screen points to the next one.</div>
-    <div class="step"><b>${ico('skilltree')} Skill tree</b>Every first clear of a floor gives a skill point (every fifth floor gives 2). Each rank of a skill costs one point more than the last. Spend them in the Skills tab.</div>
-    <div class="step"><b>${ico('crown')} Bosses</b>Every boss has its own set of attacks, and its name for each one shows above it as it starts. Shockwave rings can only be dodged by rolling through them.</div>
-    <div class="step"><b>${ico('gem')} Relics</b>Elites and bosses drop relics: locked items that match the enemy type. Revenants drop melee items, spiders poison and speed items, archers ranged items.</div></div></div>
-    <div class="sec"><h2>During a run</h2><div class="steps">
-    <div class="step"><b>${ico('spark')} Combos</b>Some item pairs change costs or effects. Cards show a hint when one is close.</div>
-    <div class="step"><b>${ico('flame')} Chain</b>Kill quickly to build a chain. Every 10 kills in a chain gives +1% XP, up to +50%.</div>
-    <div class="step"><b>${ico('warn')} Enemy attacks</b>Red lines and circles show where an attack is about to land.</div>
-    <div class="step"><b>${ico('chest')} Drops</b>Hearts heal, magnets pull in every gem, bombs hit everything on screen, chests give a free upgrade.</div></div></div>
-    <div class="sec"><h2>Controls</h2><div class="steps">
-    ${starInfo()}<div class="step"><b>Keyboard</b><kbd>WASD</kbd> or arrow keys to move · <kbd>Space</kbd> dodge roll · <kbd>Q</kbd> healing flask · <kbd>1</kbd>–<kbd>4</kbd> pick an upgrade · <kbd>R</kbd> reroll · <kbd>P</kbd> or <kbd>Esc</kbd> pause</div>
-    <div class="step"><b>Touch</b>Drag anywhere to move. Tap the roll button to dodge. Tap a card to pick an upgrade.</div></div></div>`;
+  const card=(icon,title,text,color='#6fe5da')=>`<article style="--accent:${color}"><b>${ico(icon)} ${title}</b><p>${text}</p></article>`;
+  const step=(id,en,ja,body)=>`<section class="manual"><h2><span>${id}</span> ${dual(en,ja)}</h2><div class="manual-grid">${body}</div></section>`;
+  return `<div class="field-guide">
+    <div class="manual-intro"><small>6.3 ASTRA &nbsp; / &nbsp; FIELD GUIDE</small>
+    <h2>${dual('First expedition','最初の冒険')}</h2>
+    <p>${dual('Try the Mage in B1. Pick up the turquoise cube, aim at the turquoise frame and shoot. Repeat with the orange cube. Start walking when the countdown reaches zero.',
+    'まずはメイジで1階へ。水色のブロックを拾い、水色の枠を狙って射撃。オレンジも同じように装填して、カウントがゼロになったら歩き出してみよう。')}</p>
+    <button class="btn hot" data-act="tab" data-id="dungeon">${ico('play')} ${dual('Choose floor','階層を選ぶ')}</button></div>
+    ${step('01','Controls','操作方法',
+      card('roll',dual('Keyboard & mouse','キーボードとマウス'),dual(
+      'WASD or arrows to move. Aim with the mouse. Hold left click or J to attack. Right click or K triggers a class technique. Space or Shift rolls. H levels the camera. Z turns around.',
+      'WASD・矢印で移動、マウスで照準。左クリックまたはJ長押しで攻撃。右クリックまたはKで固有技。Space・Shiftで回避、Hで視点を水平に、Zで振り向く。'))+
+      card('spark',dual('Actions','アクション'),dual(
+      'E, R, C use active abilities. V uses a fourth slot. LINK follows weapon attacks and GUARD protects you. X picks up or drops cubes and opens pacts. F casts Starfall. Q drinks a flask if unlocked.',
+      'E・R・Cでアビリティ発動。4枠目はV。LINKは攻撃に連動、GUARDは自動防御。Xでブロックを拾う・置く・契約を開く。Fで星降り、Qで解禁済みの回復薬を使う。'))+
+      card('map',dual('Exploration & menus','探索とメニュー'),dual(
+      'T toggles a golden path. M opens the map. Mark explored ground for a route. P or Esc pauses. Choose upgrades with 1–4 or reroll with R. At a gate use 1 to return or 2 to dive.',
+      'Tまたは画面上の目標を押して道案内。Mで地図を開き、探索済みの地点にピンを立てる。P・Escで一時停止。強化は1〜4、引き直しはR。門では1で帰還、2で深層へ。'))+
+      card('swift',dual('Touch','タッチ操作'),dual(
+      'Move on the left and aim on the right. Hold the crosshair to attack and drag to adjust aim. Tap the action prompt beside a cube or pact altar.',
+      '左側で移動、右側で視点操作。照準ボタンを押しながら指を滑らせると狙って連射できる。ブロックや契約のそばで表示されるボタンをタップ。'))+
+      card('gear',dual('Controller','ゲームパッド'),dual(
+      'Left stick moves. Right stick aims. RT fires, LT triggers a technique. A rolls, X interacts, Y heals, B casts Starfall. LB, RB, ↑, ↓ use abilities. ← turns and → guides. Use the D-pad and A in menus.',
+      '左スティックで移動、右で照準。R2で攻撃、L2で技。Aで回避、Xで拾う、Yで回復、Bで星降り。L1・R1・↑・↓で能力。←で反転、→で誘導。メニューは十字キーとA。'))+
+      card('power',dual('Perfect dodge','ジャスト回避'),dual(
+      'Roll just before impact for guaranteed critical hits and faster attacks. Current cooldowns are halved. Aim for the head or finish a three-hit combo.',
+      '攻撃が当たる直前に回避すると、一定時間会心が確定し連射も加速。残りの待ち時間も半減する。弱点を撃つか、3連撃を叩き込もう。'),'#ffd16f'))}
+    ${step('02','Build and rewrite','ビルドと法則',
+      card('gem',dual('Balance the rack','天秤を組む'),dual(
+      'Each pip pays for one point. Negative traits add pink sockets. Bring up to three abilities. Combos can give discounts. Debt trials start at −2 for a 60% haul bonus.',
+      '1マスが1ポイント。ハンデを積むとピンクの枠が増える。能力は3つまで。コンボによる割引も狙おう。負債試練は予算−2から始まり、持ち帰るコインが60％増える。'))+
+      card('lightning',dual('Trigger + effect','条件 ＋ 結果'),dual(
+      'Socket both colors and wait 3 seconds. Moving calls lightning. Pair recoil with airborne triple damage, or bleeding with a shockwave. Swap a block to rewrite the law. Chests and elites drop more.',
+      '2色を装填し3秒で階全体が変化。連続移動に落雷、反動ジャンプに空中火力3倍、出血に被ダメージ衝撃波を組み合わせよう。上書きも可能。宝箱とエリートから別のブロックを入手。'))+
+      card('artifact',dual('Local pact','現地契約'),dual(
+      'Borrow a Lv 3 ability, or pay 12% of max HP to bind a random weapon. Both the floor law and the pact end at the exit.',
+      '天使からLv3の能力を借りるか、悪魔に最大HPの12％を支払ってランダム武器を契約。法則と契約はこの階だけで有効。'),'#e4a3ff')+
+      card('spark',dual('Final forms','最終進化と変異'),dual(
+      'Collect XP gems. At Lv 5 weapons and abilities evolve. Mastery keeps offering cards after level 5. Mutations give a powerful benefit while keeping the penalty.',
+      '経験値の宝石を拾って成長。武器と能力はLv5で最終進化。プレイヤーがLv5になったあとも熟練強化を選べる。変異はハンデを残したまま強力な恩恵を加える。'),'#ffd16f'))}
+    ${step('03','Extraction','ボスと帰還',
+      card('skull',dual('Hunt the boss','ボスを探す'),dual(
+      'Follow the objective. Watch for ambushes and glowing danger zones. Sprint automatically between fights. Every fifth floor ends a region.',
+      '画面上の目標を追い、ボス部屋へ。待ち伏せと赤く光る予兆に注意。敵が遠ざかると自動で走る。5階ごとに地域の最終戦が待つ。'))+
+      card('portal',dual('Blue gate','青い門で帰還'),dual(
+      'Return to keep all coins, relics, records and first clears. Unlock floors, improve skills, recruit classes and open the Forge by clearing B10.',
+      '青で戻れば、コイン・遺物・攻略記録・初回報酬を確保。新たな階層や仲間が解禁され、スキルを強化できる。鍛冶場は10階突破で開放。'),'#7edaff')+
+      card('portal',dual('Red gate','赤い門で続行'),dual(
+      'Keep your build and heal 25% of max HP. Haul multiplier ×1.5 → 2.2 → 3.5 → 5. Defeat or surrender loses all unsecured rewards. The red gate closes at a region boundary.',
+      'レベルとビルドを維持し、最大HPの25％を回復。持ち帰り倍率は1.5 → 2.2 → 3.5 → 5倍。死亡・ギブアップで未確保の全階分を失う。地域の最終階では青い門のみ。'),'#ff7c94'))}
+    ${starInfo()}
+    ${step('04','Class techniques','固有技と最終進化',Object.entries(CHARACTERS).map(([id,c])=>{
+      const tech=techniques[id];
+      return card(id,tr(c.name)+' · '+dual(tech[0],tech[1]),tech[2]+'s &nbsp; '+moveText(id)+'<br><strong>Lv5</strong> '+dual(...awakenings[id]),c.color);
+    }).join(''))}
+  </div>`;
 }
 
 function renderHub(){
@@ -3490,7 +3599,7 @@ modal.addEventListener('click', e => {
     case 'reroll': if(G && G.state === 'levelup' && G.rerolls > 0){ G.rerolls--; sfx('reroll'); openLevelUp(); } break;
     case 'survey': surveyToggle(); break;
     case 'removePin':
-      G.dg.pin = null; G.dg.trail = [];
+      G.dg.pin = null; G.dg.trail = [];G.view.guided=false;
       $('#surveyNote').textContent = tr('Route cleared.');
       surveyDraw();
       break;
@@ -3867,7 +3976,7 @@ function spawnEnemy(type, x, y, elite, skinOverride, child){
     x = p.x + Math.cos(a) * dist; y = p.y + Math.sin(a) * dist;
   }
   let hp = d.hp * (1 + Math.min(G.t, st.dur) / 100) * st.hpMul * G.s.enemyHp;
-  if(elite) hp *= 9;
+  if(elite) hp *= G.dg ? 5 : 9;
   G.enemies.push({type, skin, x, y, r:d.r * (elite ? 1.7 : 1), hp, maxHp:hp, speed:d.speed * st.speedMul * rand(0.9, 1.1) * (elite ? 0.85 : 1),
     dmg:d.dmg * (elite ? 1.5 : 1), xp:d.xp, color:SKINS[skin].body, armor:d.armor, elite:!!elite,
     slow:0, flash:0, oT:-9, dead:false, seed:Math.random() * TAU, shape:Array.from({length:9}, () => rand(.82, 1.08)), child:!!child, aT:rand(.5, 2.5)});
@@ -3926,7 +4035,13 @@ function hitEnemy(e, base, src){
   if(G.view?.focus > 0 || Math.random() < s.crit){ m *= s.critMul; crit = true; }
   if(G.view && (crit || G.view.heavy)) impact(crit ? .032 : .045);
   const d = Math.max(1, base * m - e.armor);
-  e.hp -= d; e.flash = 0.07;
+  if(e.dummy){
+    const drill=G.dg.drill;
+    drill.hits.push([G.t,d]);drill.total+=d;drill.best=Math.max(drill.best,d);
+    if(G.view.weak&&src==='weapon')drill.weak++;
+    e.hp=e.maxHp;
+  }else e.hp-=d;
+  e.flash=.07;
   if(s.exec && !e.boss && e.hp > 0 && e.hp < e.maxHp * s.exec){ e.hp = 0; addText(e.x, e.y - e.r - 14, 'EXECUTE', 2); }
   G.dmgBy[src] = (G.dmgBy[src] || 0) + d;
   addText(e.x + rand(-8, 8), e.y - e.r, Math.round(d), crit ? 1 : undefined,e);
@@ -5886,6 +6001,7 @@ function update(dt){
     if(e.dead) continue;
     if(e.slow > 0) e.slow -= dt;
     if(e.flash > 0) e.flash -= dt;
+    if(e.dummy)continue;
     if(e.rise > 0){ e.rise -= dt; continue; }     // dungeon enemies climb out of the floor first
     const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
     const sp = e.speed * (e.slow > 0 ? 0.5 : 1) * s.enemySpeed * (g.bt || 1);
@@ -5935,6 +6051,7 @@ function update(dt){
   updateHazards(dt);
   if(g.state !== 'play') return;
 
+  if(g.dg?.drill)rangeStep(g.dg,dt);
   if(g.view&&g.dg.law){lawTick(g.dg.law,dt);if(g.state!=="play")return;}
   if(g.view) manualAttack(dt);
   else {
@@ -6075,7 +6192,7 @@ function addXp(v){
     G.xp -= G.xpNeed;
     if(G.level<5) G.level++;
     else G.mastery=(G.mastery||0)+1;
-    G.xpNeed=G.level===5?Math.min(125,42+9*(G.mastery||0)):needXp(G.level);
+    G.xpNeed=G.level===5?Math.min(280,42+12*(G.mastery||0)):needXp(G.level);
     G.pendingLevels++;
   }
   if((G.pendingLevels > 0 || G.pendingTreasure > 0) && G.state === 'play' && !G.won){ sfx('levelup'); openLevelUp(); }
@@ -6107,6 +6224,7 @@ function levelOptions(n){
   if(G.weaponLvl < MAX_LV.weapon) opts.push({w:3, cls:'weapon', icon:wid, kind:'Weapon', name:w.name, from:G.weaponLvl, max:MAX_LV.weapon,
     lines:diffLines(w, G.weaponLvl), apply:() => { G.weaponLvl++; }});
   for(const id in G.ab){
+    if(G.dg?.law?.contract==='angel'&&id===G.dg.law.ability)continue;
     if(G.ab[id] >= MAX_LV.ability || upgUseless(id)) continue;
     const it = ITEMS[id];
     opts.push({w:3, cls:'ability', icon:id, kind:'Ability', name:it.name, from:G.ab[id], max:MAX_LV.ability,
@@ -6139,8 +6257,9 @@ function levelOptions(n){
   }
   if(picked.length < n && G.p.hp < G.p.maxHp) picked.push({cls:'item', icon:'heart', kind:'Item', name:'Heal', lines:[{label:'Recover', a:'', b:'30% HP'}],
     apply:() => { G.p.hp = Math.min(G.p.maxHp, G.p.hp + G.p.maxHp * 0.3); }});
-  if(picked.length < n) picked.push({cls:'item', icon:'coin', kind:'Item', name:'Coins', lines:[{label:'Gain', a:'', b:'+10 coins'}],
-    apply:() => { if(G.dg)G.dg.carried.coins+=10;else G.bonusCoins+=10; }});
+  const coins=G.dg?.master?MASTER.coins*10:10;
+  if(picked.length < n) picked.push({cls:'item', icon:'coin', kind:'Item', name:'Coins', lines:[{label:'Gain', a:'', b:dual('+'+coins+' coins','+'+coins+' コイン')}],
+    apply:() => { if(G.dg)G.dg.carried.coins+=coins;else G.bonusCoins+=coins; }});
   return picked;
 }
 
@@ -6166,6 +6285,14 @@ function openLevelUp(){
   const waiting = G.pendingLevels + G.pendingTreasure - 1;
   const mastery=G.level===5&&G.mastery>=G.pendingLevels;
   G.curOpts = levelOptions(G.s.choices);
+  // Skip repeated heal/coin-only menus once the entire build has evolved. Chests still offer a choice.
+  if(mastery&&!treasure&&G.dg&&G.curOpts.every(o=>o.cls==='item')){
+    const count=G.pendingLevels,bonus=count*10*(G.dg.master?MASTER.coins:1);
+    G.pendingLevels=0;G.dg.carried.coins+=bonus;
+    G.p.hp=Math.min(G.p.maxHp,G.p.hp+G.p.maxHp*.06*count);
+    addText(G.p.x,G.p.y-26,dual('MAX · ','極致 · ')+'+'+bonus,2);
+    modal.hidden=true;G.state='play';return;
+  }
   mbox.className = 'mbox lvbox';
   mbox.innerHTML = `<div class="lvhead"><div class="lvtitle ${treasure ? 'tre' : ''}">${treasure ? 'TREASURE' : mastery?dual('MASTERY','熟練強化'):'LEVEL UP'}</div>
     <div class="lvsub">${treasure ? 'A free upgrade from the chest' : mastery?dual('Level 5 · Refine your build','Lv5 · さらに装備を磨く'):`You reached level ${Math.min(5,G.level - G.pendingLevels + (G.mastery||0) + 1)}`}${waiting > 0 ? ` · ${waiting} more waiting` : ''}</div></div>
@@ -6202,10 +6329,12 @@ function togglePause(){
     mbox.innerHTML = `<h2>Paused</h2><p class="mnote">${G.stage.name} · ${fmtTime(G.t)} · Level ${G.level} · ${G.kills} kills</p>
       <div class="lbl">Your build</div><div class="tchips">${rows.map(r => `<span class="tc static">${r}</span>`).join('')}</div>
       ${G.combos.size ? '<div class="lbl" style="margin-top:12px">Combos</div>' + [...G.combos].map(id => { const c = COMBOS.find(x => x.id === id); return `<div class="cmb"><b>${ico('spark')} ${c.name}</b>${c.desc}</div>`; }).join('') : ''}
+      ${G.view?`<div class="quick-ctrl">${controlHint()}</div>`:''}
       ${loomInfo(G.dg.law)}
+      <details class="pset"><summary class="lbl" style="margin-top:14px;cursor:pointer">${dual('Camera & controls','カメラと操作')}</summary>${viewSettings()}</details>
       ${starInfo(G.dg.star)}
       <details class="pset"><summary class="lbl" style="margin-top:14px;cursor:pointer">Sound</summary>${volumeHtml()}</details>
-      <div class="mfoot"><button class="btn ghost" data-act="quit">${G.dg ? 'Give up (lose what you carry)' : 'Give up'}</button><button class="btn hot" data-act="resume">${ico('play')} Resume</button></div>`;
+      <div class="mfoot"><button class="btn ghost" data-act="quit">${G.dg?.drill?dual('Leave training','訓練を終える'):G.dg ? 'Give up (lose what you carry)' : 'Give up'}</button><button class="btn hot" data-act="resume">${ico('play')} Resume</button></div>`;
     modal.hidden = false;
     setDuck(true);
   } else if(G.state === 'paused'){
@@ -6230,6 +6359,7 @@ function srcLabel(k){
   return ITEMS[k] ? ico(k) + ' ' + ITEMS[k].name : k;
 }
 function endRun(win){
+  if(G?.dg?.drill){rangeLeave();return;}
   if(TDEMO_RUN || G.state === 'over') return;
   G.state = 'over';
   dgEndRun(win);
@@ -6573,11 +6703,11 @@ const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module
 const DT = 64;                                  // one map tile in world units
 const DG_FLOORS_TOTAL = 100, DG_THEMES_TOTAL = 20;
 const DG_ROLL = {time:.3, cd:1.1, speed:2.7};   // dodge roll: duration, cooldown, speed multiplier
-const DG_MOB = {hp:1.3, dmg:1.2};               // regular dungeon enemies are tougher and hit harder than their base stats
-const DG_XP_GROWTH = 1.1;                       // in the dungeon each level needs ×1.1 the XP of the one before (stages: ×1.08), and your level resets on every floor
+const DG_MOB = {hp:1.08, dmg:1.04};               // regular dungeon enemies are tougher and hit harder than their base stats
+const DG_XP_GROWTH = 1.1;                       // in the dungeon each level needs ×1.1 the XP of the one before (stages: ×1.08) up to level 5
 const TT = {WALL:0, FLOOR:1, PIT:2, POOL:3, CRUMBLE:4, WEB:5, GATE:6, PROP:7, STAIR:8, DEEP:9, CURRENT:10, SLICK:11, LAVA:12, SEAM:13, GUM:14};
 const CUR_DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];   // > < v ^
-const DG_DIST = {near:.8, hp:4, dmg:2};           // enemy strength by distance from the start: x0.8 next to it; HP up to x4 and damage up to x2 at the far end
+const DG_DIST = {near:.8, hp:2.2, dmg:1.45};     // map-distance multipliers
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
@@ -6635,7 +6765,7 @@ const dgThemeOf = n => DG_THEMES.find(t => n >= t.first && n <= t.last) || DG_TH
 // The loadout builder treats the dungeon like one more stage: one budget for the whole theme.
 const DG_STAGE = {id:'dg-ruins', dungeon:true, theme:'ruins', name:'Mossy Ruins', art:'forest', seed:37, budget:5, dur:0, spawn:0, hpMul:1, speedMul:1,
   bossHp:0, bossArmor:0, accent:'#8be36a', mote:'#c8ff8a', rise:0, desc:DG_THEMES[0].desc,
-  rules:['Your level resets on every floor','Death sends you back to base','Rewards are only kept at exit portals'], banned:[], forced:[],
+  rules:['Keep your build through red gates','Death sends you back to base','Bank rewards at a blue gate'], banned:[], forced:[],
   skins:{revenant:'revenant', crawler:'stonespider', archer:'ruinarcher', soldier:'stonesoldier', minion:'spiderling', egg:'eggsac'},
   mix:[[0, {revenant:1}]], reward:{coins:0}};
 
@@ -7297,7 +7427,7 @@ DG_THEMES.push({id:'aqueduct', name:'Flooded Aqueducts', first:6, last:10, accen
   desc:'The flooded waterworks under the ruins: currents, deep cisterns and dark channels.'});
 const DG_STAGE_AQ = {id:'dg-aqueduct', dungeon:true, theme:'aqueduct', name:'Flooded Aqueducts', art:'swamp', seed:113, budget:3, dur:0, spawn:0, hpMul:1, speedMul:1,
   bossHp:0, bossArmor:0, accent:'#5fd8ff', mote:'#bff4ff', rise:0, desc:'The flooded waterworks under the ruins.',
-  rules:['Your level resets on every floor','Death sends you back to base','Rewards are only kept at exit portals','Enemies get tougher the farther you go'], banned:[], forced:[],
+  rules:['Keep your build through red gates','Death sends you back to base','Bank rewards at a blue gate','Enemies get tougher the farther you go'], banned:[], forced:[],
   skins:{sailor:'drowned', harpooner:'harpooner', crab:'ironcrab', siren:'siren', eel:'eel', jelly:'jelly', hermit:'hermit', ghost:'ghostcrew', decoy:'decoy', minion:'hermit',
     barnacle:'barnacle', puffer:'puffer', angler:'angler', wraith:'wraith', leaper:'leaper', nest:'nest'},
   mix:[[0, {sailor:1}]], reward:{coins:0}};
@@ -8098,7 +8228,7 @@ function starChoices(){
   joy.active = false; joy.dx = joy.dy = 0;
   mbox.className = 'mbox lvbox';
   mbox.innerHTML = `<div class="lvhead"><div class="lvtitle tre">Starfall</div>
-    <div class="lvsub">Choose a sigil for this floor. Your chest upgrade comes next.</div></div>
+    <div class="lvsub">Choose a sigil to carry through the dive. Then upgrade your gear.</div></div>
     <div class="choices">${SIGILS.map((r,i) => `<button class="choice sigil" ${a[r.id]>=2?'disabled':''} style="--cc:${r.color}" data-act="sigil" data-i="${i}">
       <span class="ck">${i+1}</span><span class="cic">${ico(r.icon)}</span>
       <span class="ckind">${a[r.id] ? 'Evolve' : 'Bind sigil'}</span>
@@ -8118,12 +8248,12 @@ function starPick(index){
 }
 function starInfo(a){
   return `<section class="star-info"><b>${ico('starfall')} <span>Starfall</span> <kbd>F</kbd></b>
-    <div>Slay foes and dodge through attacks to charge. Tap the star to clear nearby shots and strike four times. The first two chests add sigils.</div>
+    <div>Kills and perfect dodges charge four strikes that clear bullets. Chests grant two sigil slots, plus one per red gate.</div>
     ${SIGILS.filter(r=>a?.[r.id]).map(r=>`<div style="color:${r.color}">${ico(r.icon)} <span>${r.name}</span> ${a[r.id]===2?'II':'I'} · <span>${a[r.id]===2?r.evolve:r.effect}</span></div>`).join('')}
     <div>${ico('map')} <kbd>M</kbd> <span>Tap the minimap to plan a route.</span></div>
     <details class="goals"><summary>Floor medals</summary>
       <div>★ <span>Portal reached</span> · ★ <span>All map chests</span> · ★ <span>3 perfect dodges</span></div>
-      <div>Each new medal pays 25 coins at the portal.</div>
+      <div>Each new medal pays 25 coins on your return.</div>
     </details></section>`;
 }
 function castStar(){
@@ -8198,10 +8328,12 @@ function starAura(a, p, time){
 }
 
 
-function dgEnter(n){
-  startRun(Object.assign({}, dgStageOf(n)), B.char, B.items.slice());
-  G.dg = {start:n, debt:!!B.debt, legs:[], floor:0, carried:{coins:0, items:[]}, secured:{coins:0, items:[], chars:[]}, floorsCleared:0, roll:{t:0, cd:0, n:1, max:1, dx:0, dy:1},
+function dgEnter(n){beginExpedition(n);}
+function beginExpedition(n,drill=null){
+  startRun(Object.assign({}, dgStageOf(n)), drill?.id||B.char, drill?drill.items.slice():B.items.slice());
+  G.dg = {start:n,drill, debt:!drill&&!!B.debt, legs:[], floor:0, carried:{coins:0, items:[]}, secured:{coins:0, items:[], chars:[]}, floorsCleared:0, roll:{t:0, cd:0, n:1, max:1, dx:0, dy:1},
     sk:Object.assign({}, save.dg.skills)};   // the skill tree as it was when you went in
+  if(drill){G.dg.art=null;G.dg.sk={};}
   document.body.classList.add('dg');
   $('#dgobj').hidden = $('#dgcarry').hidden = $('#rollBtn').hidden = false;
   recalcStats();
@@ -8209,9 +8341,9 @@ function dgEnter(n){
   dgLoadFloor(n);
 }
 function dgLoadFloor(n){
-  const def = DG_FLOORS[n - 1], D = G.dg, L = dgParse(def), N = L.W * L.H;
+  const D=G.dg,def=D.drill?rangeFloor():DG_FLOORS[n-1],L=dgParse(def),N=L.W*L.H;
   D.entered = G.t;
-  D.learning = n === 1 && !TDEMO_RUN && !save.dg.cleared[1];
+  D.learning = n === 1 && !D.drill && !TDEMO_RUN && !save.dg.cleared[1];
   D.trail = []; D.pin = null;
   D.star = TDEMO_RUN ? null : starFloor();
   Object.assign(D, {floor:n, def, L, flow:new Int16Array(N), flowKey:-1, flowDirty:true, q:new Int32Array(N), seen:new Uint8Array(N), seenT:0,
@@ -8236,11 +8368,13 @@ function dgLoadFloor(n){
   dgObjInit();
   G.view = TDEMO_RUN ? null : shoulderStart();
   D.law=newLoom(D);
+  if(D.drill)rangeStart(D);
   G.state = 'play';
   d3BuildLevel();
   setMusic(dgThemeOf(n).song, 0); setDuck(false);
   const hs = n===D.start?skV('headstart'):0;
-  showBanner(`FLOOR ${n}`, '', def.name);
+  if(D.drill)showBanner(dual('TRAINING','訓練場'),'elite',tr(CHARACTERS[G.char].name)+' · Lv '+G.weaponLvl);
+  else showBanner(`FLOOR ${n}`, '', def.name);
   dgObjective();
   // Head Start: the first level-ups are waiting for you as the floor begins
   if(hs){ for(let i = 0; i < hs; i++){ G.level++; G.pendingLevels++; G.xpNeed = needXp(G.level); } G.xp = 0; sfx('levelup'); openLevelUp(); }
@@ -8297,7 +8431,7 @@ function dgSpawn(type, x, y, elite, zone){
   const k = dgFar(x, y), sH = DG_DIST.near + (DG_DIST.hp - DG_DIST.near) * k, sD = DG_DIST.near + (DG_DIST.dmg - DG_DIST.near) * k;
   e.pow = 1; e.vis = .92 + .3 * k;
   if(type !== 'egg'){ e.hp *= DG_MOB.hp * sH; e.maxHp = e.hp; e.dmg *= DG_MOB.dmg * sD; e.pow = DG_MOB.dmg * sD; e.xp *= .85 + 1.15 * k; }   // and pay up to twice the XP
-  if(elite){   // dungeon elites: about 12.6x HP, a point of armor, and a special attack (ELITE_SP); Bad Omen: +80% HP, +40% damage
+  if(elite){   // dungeon elites: about 7x HP, a point of armor, and a special attack (ELITE_SP); Bad Omen: +80% HP, +40% damage
     const om = negF('badomen');
     e.hp *= 1.4 * (1 + .8 * om); e.maxHp = e.hp; e.dmg *= 1.15 * (1 + .4 * om); e.pow *= 1 + .4 * om; e.armor += 1; e.speed *= 1.1;
   }
@@ -8632,7 +8766,8 @@ function dgContact(e){
 function dgObjective(){
   const D = G.dg;
   let s = '';
-  if(D.portal)s=D.portal.red?dual('Blue to bank · Red to dive','青で確保・赤で深層へ'):dual('Return at the blue gate','青い門で帰還');
+  if(D.drill)s=dual('Change class · Y','クラス変更 · Y');
+  else if(D.portal)s=D.portal.red?dual('Blue to bank · Red to dive','青で確保・赤で深層へ'):dual('Return at the blue gate','青い門で帰還');
   else if(G.boss || D.bossQ) s = '';
   else {
     const Z = dgActiveZone();
@@ -8715,7 +8850,7 @@ function dgEndRun(win){
       ${!win ? `<button class="btn hot" data-act="retry">${ico('reroll')} <span>${dual('Restart','再挑戦')} B${D.start}</span></button>` : ''}</div>`;
   modal.hidden = false;
 }
-function dgClockText(){ return 'FLOOR ' + G.dg.floor; }
+function dgClockText(){ return G.dg.drill?dual('TRAINING','訓練場'):'FLOOR ' + G.dg.floor; }
 function dgHud(){
   const D = G.dg, o = $('#dgobj');
   o.textContent = D.objective; o.hidden = !D.objective;
@@ -10868,6 +11003,7 @@ function d3Things(dt, ts){
     gp(q.x, 12 + (1 - k) * 30 + (q.s % 1) * 20, q.y, q.c, q.s * 6 * (.4 + k), Math.min(1, k * 1.5), .5);
   }
   surveyLights(g.dg, ts);
+  if(g.view?.guided&&g.dg.pin==null)breadcrumb(g.view,ts);
   starAura(g.dg.star, p, ts);
   // player light trail and orb
   const pc = CHARACTERS[g.char].color;
@@ -11165,7 +11301,7 @@ function surveyDraw(){
     ctx.scale(DPR,DPR);
     dgMinimap(0, bounds);
   });
-  $('#removePin').disabled = G.dg.pin == null;
+  $('#removePin').disabled = G.dg.pin == null&&!G.view?.guided;
 }
 function surveyToggle(){
   if(!G?.dg) return;
@@ -11185,6 +11321,12 @@ function surveyToggle(){
     <div class="note">${esc(tr(D.objective))}</div>
     <canvas id="survey" aria-label="Floor map"></canvas>
     <div class="legend"><span>▲ <span>You</span></span><span style="color:#ffda65">◆ <span>Chest</span></span><span style="color:#ff7890">${ico('skull')} <span>Boss</span></span><span style="color:#6cffff">● <span>Waypoint</span></span></div>
+    <div class="legend path-tools">
+      <button class="btn sm" data-way="task">${ico('check')} ${dual('Objective','目的地')}</button>
+      <button class="btn sm" data-way="altar" style="color:#5bffe2">◈ ${dual('Altar','祭壇')}</button>
+      <button class="btn sm" data-way="shrine" style="color:#ee89ff">▲ ${dual('Pact','契約')}</button>
+      <button class="btn sm" data-way="chest" style="color:#ffda65">◆ ${dual('Chest','宝箱')}</button>
+    </div>
     <p id="surveyNote" class="note">Tap explored ground to mark a route.</p>
     <div class="mfoot"><button class="btn" id="removePin" data-act="removePin">Clear route</button>
     <button class="btn hot" data-act="survey">Resume</button></div>`;
@@ -11199,7 +11341,7 @@ function surveyPoint(event){
   if(x >= 0 && x < L.W && y >= 0 && y < L.H && D.seen[i]){
     const path = surveyPath(D,i);
     if(path){
-      D.pin = path.length ? i : null;
+      G.view.guided=false;D.pin = path.length ? i : null;
       D.trail = path;
       $('#surveyNote').textContent = tr(path.length ? 'Follow the turquoise lights.' : 'Route cleared.');
       sfx('tick');
@@ -11637,28 +11779,25 @@ function dgOverlayAQ(visR){
     const label = st.state === 'run' ? Math.round(st.prog * 100) + '%' : st.name.toUpperCase();
     ctx.strokeText(label, s[0], s[1] - 30); ctx.fillText(label, s[0], s[1] - 30);
   }
-  // an arrow at the edge of the screen toward the nearest unfinished objective
-  let tgt = null, bd = 1e9;
-  const cand = dgMinesTargets(O) || dgSkyTargets(O) || dgCandyTargets(O) || (O.kind === 'lanterns' ? O.sites.filter(o => !o.lit).map(o => [(o.x + .5) * DT, (o.y + .5) * DT])
-    : O.kind === 'nests' ? O.sites.filter(st => st.e && !st.e.dead).map(st => [st.e.x, st.e.y])
-    : O.kind === 'admiral' ? (D.L.boss ? [[(D.L.boss.x + .5) * DT, (D.L.boss.y + .5) * DT]] : [])
-    : O.sites.filter(st => st.state !== 'done').map(dgSitePos));
-  for(const c of cand){ const d = Math.hypot(c[0] - p.x, c[1] - p.y); if(d < bd){ bd = d; tgt = c; } }
-  if(!tgt || bd < 420) return;
-  const s = d3Project(tgt[0], 20, tgt[1]), ps = d3Project(p.x, 20, p.y);
-  if(!ps) return;
-  const on = s && s[0] > 40 && s[0] < W - 40 && s[1] > 90 && s[1] < H - 90;
-  if(on) return;
-  const ax = s ? s[0] - ps[0] : tgt[0] - p.x, ay = s ? s[1] - ps[1] : tgt[1] - p.y, a = Math.atan2(ay, ax);
-  const rx = W / 2 - 46, ry = H / 2 - 96, k = Math.min(rx / Math.abs(Math.cos(a) || 1e-6), ry / Math.abs(Math.sin(a) || 1e-6));
-  const x = W / 2 + Math.cos(a) * k, y = H / 2 + Math.sin(a) * k;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  ctx.fillStyle = 'rgba(255,208,90,.9)'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-8, -11); ctx.lineTo(-3, 0); ctx.lineTo(-8, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.restore();
-  ctx.font = '700 11px "Chakra Petch", system-ui, sans-serif'; ctx.fillStyle = '#ffd05a'; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 3;
-  const m = Math.round(bd / DT) + 'm';
-  ctx.strokeText(m, x - Math.cos(a) * 26, y - Math.sin(a) * 26 + 4); ctx.fillText(m, x - Math.cos(a) * 26, y - Math.sin(a) * 26 + 4);
+}
+// The heading lives on the HUD, so it remains relative to the camera even behind the player.
+function navigationGoals(D){
+  const O=D.obj,L=D.L,Z=dgActiveZone();
+  if(D.pin!=null)return [[(D.pin%L.W+.5)*DT,(Math.floor(D.pin/L.W)+.5)*DT]];
+  if(D.portal)return [[D.portal.x,D.portal.y]];
+  if(G.boss)return [[G.boss.x,G.boss.y]];
+  if(Z){
+    const foes=G.enemies.filter(e=>!e.dead&&!e.hidden&&e.zone===Z.id);
+    if(foes.length)return foes.map(e=>[e.x,e.y]);
+  }
+  if(O&&!O.complete){
+    const cand=dgMinesTargets(O)||dgSkyTargets(O)||dgCandyTargets(O)||(O.kind==='lanterns'?O.sites.filter(o=>!o.lit).map(o=>[(o.x+.5)*DT,(o.y+.5)*DT])
+      :O.kind==='nests'?O.sites.filter(st=>st.e&&!st.e.dead).map(st=>[st.e.x,st.e.y])
+      :O.kind==='admiral'?[]:(O.sites||[]).filter(st=>st.state!=='done').map(dgSitePos));
+    if(cand.length)return cand;
+  }
+  if(D.def.lairZone&&O?.complete&&D.def.boss2At)return [[(D.def.boss2At[0]+.5)*DT,(D.def.boss2At[1]+.5)*DT]];
+  return L.boss?[[(L.boss.x+.5)*DT,(L.boss.y+.5)*DT]]:[];
 }
 // objective markers on the minimap
 function dgMinimapAQ(at, ts){
@@ -11711,11 +11850,10 @@ function dgBriefHtml(f){
     <div><div class="lbl">Enemies</div><div class="foes">${f.foes.map(foe).join('')}${boss(f.boss, f.boss2 ? 'Floor boss' : 'Boss')}${f.boss2 ? boss(f.boss2, 'Theme boss') : ''}</div>
       <div class="note" style="margin-top:6px">${SKINS[f.boss].about}${f.boss2 ? ' Then: ' + SKINS[f.boss2].about : ''}</div></div>
     <details><summary>Dungeon rules</summary><ul class="dgrules">
-      <li>${ico('reroll')}<span>Your level <b>resets to 1 on every floor</b>, and each level needs 1.1× the XP of the one before. XP gems stay where enemies fall, so go and collect them.</span></li>
-      <li>${ico('warn')}<span>Enemies get <b>tougher and a little bigger the farther they are from the start</b> (×0.8 next to the start, rising to <b>×4 HP and ×2 damage</b> at the far end, where they also give up to twice the XP).</span></li>
-      <li>${ico('coin')}<span>Coins and relics you pick up are <b>not safe yet</b>. Step into the exit portal after the boss to keep them.</span></li>
-      <li>${ico('skull')}<span>If you die, you go back to base and lose only what you had not secured.</span></li>
-      <li>${ico('portal')}<span>Every portal you reach lets you start from the next floor later.</span></li>
+      <li>${ico('reroll')}<span>${dual('Reach Lv 5 to evolve your gear. Keep your build and sigils through red gates.','装備はLv5で最終進化。赤い門ではビルドと刻印を維持できます。')}</span></li>
+      <li>${ico('lightning')}<span>${dual('Shoot two cubes into an altar. In 3 seconds the law takes effect across the floor.','祭壇にブロックを2つ射出すると、3秒後にこの階の法則が変わります。')}</span></li>
+      <li>${ico('coin')}<span>${dual('Bank coins, relics and clears at a blue gate. Defeat or surrender loses all pending rewards.','青い門でコイン・遺物・攻略記録を確保。死亡やギブアップで未確保報酬をすべて失います。')}</span></li>
+      <li>${ico('portal')}<span>${dual('Red gates heal 25% and raise the stakes. They close at the end of each region.','赤い門ではHPが25％回復し、倍率が上昇。各地域の最終階には出現しません。')}</span></li>
       <li>${ico('gem')}<span>Elites and bosses drop <b>relics</b>: items that match their enemy type.</span></li>
       <li>${ico('roll')}<span><b>Dodge roll</b> with <kbd>Space</kbd> or the roll button. Nothing can hit you mid-roll.</span></li>
       ${f.objective ? `<li>${ico('check')}<span><b>The boss gate is locked</b> until you finish this floor's job (see above). A gold arrow points the way.</span></li>` : ''}
@@ -12020,7 +12158,7 @@ DG_THEMES.push({id:'mines', name:'Ember Mines', first:11, last:15, accent:'#ff8a
   desc:'An old dwarven mine over a sea of magma: rail lines, dynamite, furnaces and crystal. Everything down here hits harder.'});
 const DG_STAGE_MN = {id:'dg-mines', dungeon:true, theme:'mines', name:'Ember Mines', art:'abyss', seed:71, budget:2, dur:0, spawn:0, hpMul:1, speedMul:1,
   bossHp:0, bossArmor:0, accent:'#ff8a3d', mote:'#ffb878', rise:0, desc:'The Ember Mines.',
-  rules:['Your level resets on every floor','Death sends you back to base','Rewards are only kept at exit portals','Enemies get tougher the farther you go'], banned:[], forced:[],
+  rules:['Keep your build through red gates','Death sends you back to base','Bank rewards at a blue gate','Enemies get tougher the farther you go'], banned:[], forced:[],
   skins:{kobold:'kobold', sapper:'sapper', magma:'magmaslime', magmite:'magmite', emberbat:'emberbat', rockgolem:'rockgolem', crystal:'crystalgolem', forgeimp:'forgeimp',
     prismpillar:'prismpillar', forgearm:'forgearmL', minion:'kobold'},
   mix:[[0, {kobold:1}]], reward:{coins:0}};
@@ -13689,7 +13827,7 @@ DG_THEMES.push({id:'sky', name:'Sky Archipelago', first:16, last:20, accent:'#7a
   desc:'Through the portal under the mines: open sky, floating islands and airships. Gusts push everyone around, and the edge is never far.'});
 const DG_STAGE_SKY = {id:'dg-sky', dungeon:true, theme:'sky', name:'Sky Archipelago', art:'abyss', seed:83, budget:2, dur:0, spawn:0, hpMul:1, speedMul:1,
   bossHp:0, bossArmor:0, accent:'#7ac8ff', mote:'#ffffff', rise:0, desc:'The Sky Archipelago.',
-  rules:['Your level resets on every floor','Death sends you back to base','Rewards are only kept at exit portals','Enemies get tougher the farther you go',
+  rules:['Keep your build through red gates','Death sends you back to base','Bank rewards at a blue gate','Enemies get tougher the farther you go',
     'Tailwinds: Marked is forced (enemy shots fly faster)','You need your roll to jump gaps: Grounded and Heavy Feet are banned'],
   banned:['grounded', 'heavy'], forced:['marked'],
   skins:{sprite:'cloudsprite', pirate:'skypirate', gunner:'gunner', kiterider:'kiterider', deckhand:'deckhand', stormbird:'stormbird', marine:'skymarine',
@@ -16542,8 +16680,8 @@ recalcStats = function(){
   s.choices = 3 + (G.combos.has('bloomer') ? 1 : 0) - (negF('rigid') > .5 ? 1 : 0);
 };
 
-// damage you take: max(1, (hit − armor) × (Master mode ? 2 : 1) × damage taken), where every enemy hit grows 2% a floor
-const dgHitMul = () => G.dg && !TDEMO_RUN ? Math.pow(1.02, G.dg.floor - 1) : 1;
+// Damage applies floor scaling before armor, then the Master and trait modifiers.
+const dgHitMul = () => G.dg && !TDEMO_RUN ? Math.pow(1.012, G.dg.floor - 1) : 1;
 const dgInMul = () => mOn() ? MASTER.dmg : 1;
 
 // the negatives' new numbers
@@ -16852,7 +16990,7 @@ DG_THEMES.push({id:'candy', name:'Candy Factory', first:21, last:25, accent:'#ff
   desc:'A giant sweets factory in pink, mint and chocolate. Syrup sticks to your feet, and sugar sends you running.'});
 const DG_STAGE_CANDY = {id:'dg-candy', dungeon:true, theme:'candy', name:'Candy Factory', art:'abyss', seed:97, budget:2, dur:0, spawn:0, hpMul:1, speedMul:1,
   bossHp:0, bossArmor:0, accent:'#ff7ac8', mote:'#ffd0e8', rise:0, desc:'The Candy Factory.',
-  rules:['Your level resets on every floor','Death sends you back to base','Rewards are only kept at exit portals','Enemies get tougher the farther you go',
+  rules:['Keep your build through red gates','Death sends you back to base','Bank rewards at a blue gate','Enemies get tougher the farther you go',
     'Sticky syrup slows you, and sugar cubes give you a rush','Candy pops: Volatile Foes is forced','Syrup is slow enough: Sluggish is banned'],
   banned:['sluggish'], forced:['volatile'],
   skins:{gummy:'gummybear', gummycub:'gummycub', jelly:'jellycube', marsh:'marshmallow', croc:'chococroc', lolly:'lollywitch', cookie:'cookiesoldier',
@@ -18758,7 +18896,7 @@ DG_THEMES.push({id:'neon', name:'Neon Night City', first:26, last:30, accent:'#3
   desc:'A city at night: wet streets, neon signs, rain. Ride the zip lines, cross the highway and hack your way up the tower.'});
 const DG_STAGE_NEON = {id:'dg-neon', dungeon:true, theme:'neon', name:'Neon Night City', art:'abyss', seed:131, budget:2, dur:0, spawn:0, hpMul:1, speedMul:1,
   bossHp:0, bossArmor:0, accent:'#3df0ff', mote:'#bff8ff', rise:0, desc:'Neon Night City.',
-  rules:['Your level resets on every floor','Death sends you back to base','Rewards are only kept at exit portals','Enemies get tougher the farther you go',
+  rules:['Keep your build through red gates','Death sends you back to base','Bank rewards at a blue gate','Enemies get tougher the farther you go',
     'A city of guns: Marked is forced','The night is dark enough: Nearsighted is banned'],
   banned:['nearsighted'], forced:['marked'],
   skins:{punk:'streetpunk', cdrone:'cyberdrone', holo:'holoprojector', decoy:'hologram', biker:'bikerganger', secbot:'securitybot', turret:'securityturret',
@@ -20326,7 +20464,7 @@ Object.assign(CHARACTERS, {
   lancer:   {name:'Lancer',       hp:125, speed:145, armor:2, weapon:'spear',    color:'#5ad0ff', unlock:9,
              desc:'Melee. A long spear thrust that hits every enemy in a line. 2 armor.'},
   priest:   {name:'Priest',       hp:110, speed:150, armor:1, weapon:'holyaura', color:'#fff0a0', unlock:12,
-             desc:'A holy aura burns every enemy around you, and each pulse that hits heals you a little.'},
+             desc:'Fire a beam and a healing pulse. Nearby hits restore HP.'},
   berserk:  {name:'Berserker',    hp:160, speed:145, armor:1, weapon:'waxe',     color:'#ff5a4a', unlock:14,
              desc:'Melee. Spins an axe all around. Deals more damage the lower your HP: up to ×2 near death.'},
   elemental:{name:'Elementalist', hp:85,  speed:155, armor:0, weapon:'elembolt', color:'#ff7ad8', unlock:17,
@@ -20733,23 +20871,15 @@ FMT.pct1 = v => '+' + (Math.round(v * 10) / 10) + '%';
 ITEMS.vampire.show = [['v', 'Life steal', 'pct1']];
 ITEMS.secondwind.desc = 'Once per floor, survive a killing blow with 30% HP.';
 
-/* ---------- enemies toughen faster from floor to floor ----------
-   The Forge, the skill tree and coins make you much stronger over time, so the HP enemies gain per floor (over
-   floor 1) is doubled: floor 5 x2.4 instead of x1.7, floor 10 x3.5 instead of x2.25, floor 20 x5.6 instead of x3.3.
-   Bosses grow by the same factor. */
-const DG_HP_GROW = 2;
+/* ---------- Encounter budgets for aimed combat ----------
+   Keep individual boss curves and phase ratios. Depth, handicaps and Master still stack. */
 for(const d of DG_FLOORS){
-  const k = (1 + (d.hpMul - 1) * DG_HP_GROW) / d.hpMul;
-  d.hpMul = Math.round(d.hpMul * k * 100) / 100;
-  d.bossHp = Math.round(d.bossHp * k / 100) * 100;
-  if(d.boss2Hp) d.boss2Hp = Math.round(d.boss2Hp * k / 100) * 100;
-}
-// bosses from floor 11 on (the Ember Mines and beyond) have 2.5x that HP, the Forge King's arms included
-const DG_BOSS_HP_DEEP = 2.5;
-for(const d of DG_FLOORS) if(d.n >= 11){
-  d.bossHp = Math.round(d.bossHp * DG_BOSS_HP_DEEP / 100) * 100;
-  if(d.boss2Hp) d.boss2Hp = Math.round(d.boss2Hp * DG_BOSS_HP_DEEP / 100) * 100;
-  if(d.arms) d.arms = Object.assign({}, d.arms, {hp:Math.round(d.arms.hp * DG_BOSS_HP_DEEP / 100) * 100});
+  d.hpMul=+(1+.85*(d.hpMul-1)).toFixed(2);
+  const k=.64+.002*d.n;
+  const scale=hp=>Math.round(hp*k/50)*50;
+  d.bossHp=scale(d.bossHp);
+  if(d.boss2Hp)d.boss2Hp=scale(d.boss2Hp);
+  if(d.arms)d.arms={...d.arms,hp:scale(d.arms.hp)};
 }
 
 /* ---------- Map all the original breakpoints to five meaningful ranks. ---------- */
@@ -20953,9 +21083,12 @@ updateHud = function(){
 };
 dgHud = function(){
   const D = G.dg, o = $('#dgobj');
-  hudTx(o, D.objective || ''); hudHide(o, !D.objective);
+  if(G.view)headingHud(D,o);else hudHide(o,true);
   const c = D.carried;
-  hudHt($('#dgcarry'), `${ico('coin')} <b>${Math.floor(c.coins)}</b>${D.legs?.length||D.debt?` <b class="boost">×${diveRate(D).toFixed(2).replace(/0$/,'')}</b>`:''}${c.items.length ? ` ${ico('gem')} <b>${c.items.length}</b>` : ''}<small>not yet secured</small>`);
+  if(D.drill){
+    const r=D.drill;
+    hudHt($('#dgcarry'),`<b>${Math.round(r.dps||0)} DPS</b> · ${ico('power')} ${Math.round(r.best)}`);
+  }else hudHt($('#dgcarry'), `${ico('coin')} <b>${Math.floor(c.coins)}</b>${D.legs?.length||D.debt?` <b class="boost">×${diveRate(D).toFixed(2).replace(/0$/,'')}</b>`:''}${c.items.length ? ` ${ico('gem')} <b>${c.items.length}</b>` : ''}<small>not yet secured</small>`);
   dgSkillHud();
 };
 dgSkillHud = function(){
@@ -21017,7 +21150,7 @@ function audFree(srcs, nodes){
    stay whole and are not changed; cooldowns and other lower-is-better numbers get 10% shorter (divided by 1.1).
    Characters: up to 30 upgrades, each +5% max HP and +5% damage. Upgrade k costs 100 + 50 k (k - 1):
    100, 200, 400, 700, 1100, 1600, 2200 ... (the step grows by 100 each time). */
-const FG_STAR_COST = [200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200, 102400];
+const FG_STAR_COST = [150, 300, 550, 900, 1400, 2100, 2900, 3800, 5000, 6500];
 const FG_STAR_MS = [0, 0, 0, 0, 0, 1, 1, 1, 1, 2];                // master stars each star also needs
 const FG_STAR_BONUS = [0,.06,.12,.18,.24,.32,.4,.48,.56,.64,.75];   // total bonus at 0..10 stars
 const FG_MAX = 10, FG_BASE_MAX = 5;
@@ -21031,12 +21164,13 @@ const FG_CAP = {haste:{v:60}, bulwark:{v:60}, nimble:{v:75}, echo:{v:90}, scroll
 // the Forge opens once floor 10 has been cleared
 const FG_OPEN_FLOOR = 10;
 const fgOpen = () => (typeof DEBUG_MODE !== 'undefined' && DEBUG_MODE) || !!save.dg.cleared[FG_OPEN_FLOOR];
-// the floor whose clear opens each star: 1-3 at floor 10, 4 at 15, 5 at 20, 6 (the first master star) at 25, then one more every 5 floors
-const FG_STAR_FLOOR = [0, 10, 10, 10, 15, 20, 25, 30, 35, 40, 45];
-const fgStarOpen = k => (typeof DEBUG_MODE !== 'undefined' && DEBUG_MODE) || !!save.dg.cleared[FG_STAR_FLOOR[k]];
+// Stars 8–10 use actual Master milestones, not inaccessible regular floors.
+const FG_STAR_FLOOR = [0, 10, 10, 10, 15, 20, 25, 30, 10, 20, 30];
+const fgGate=k=>(k>7?"M":"B")+FG_STAR_FLOOR[k];
+const fgStarOpen = k => (typeof DEBUG_MODE !== 'undefined' && DEBUG_MODE) || (k>7 ? mCleared(FG_STAR_FLOOR[k]) : !!save.dg.cleared[FG_STAR_FLOOR[k]]);
 function FG(){ return save.forge || (save.forge = {items:{}, chars:{}}); }
-const fgStars = id => FG().items[id] || 0;
-const fgCharLv = id => FG().chars[id] || 0;
+const fgStars = id => save.forge?.items?.[id] || 0;
+const fgCharLv = id => save.forge?.chars?.[id] || 0;
 const fgMul = id => 1 + FG_STAR_BONUS[fgStars(id)];
 const fgStarTxt = id => { const s = fgStars(id); return s > FG_BASE_MAX ? `★${s}` : '★'.repeat(s); };
 const mStars = () => save.dg.mstars || 0;
@@ -21063,7 +21197,7 @@ function fgBuyStar(id){
   const s = fgStars(id);
   if(!fgOpen()) return;
   if(!fgForgeable(id) || !isUnlocked(id) || s >= FG_MAX) return;
-  if(!fgStarOpen(s + 1)){ toast(`Clear floor ${FG_STAR_FLOOR[s + 1]} to open star ${s + 1}`, 'bad'); sfx('untick'); return; }
+  if(!fgStarOpen(s + 1)){ toast(dual(`Clear ${fgGate(s+1)} for ★${s+1}`,`${fgGate(s+1)} をクリアすると ★${s+1} 解禁`),'bad'); sfx('untick'); return; }
   const c = FG_STAR_COST[s], ms = FG_STAR_MS[s];
   if(ms && mStars() < ms){ toast(`Needs ${ms} master star${ms > 1 ? 's' : ''}`, 'bad'); sfx('untick'); return; }
   if(save.coins < c){ toast(`Needs ${c} coins`, 'bad'); sfx('untick'); return; }
@@ -21085,7 +21219,7 @@ const fgStarsHtml = s => `<span class="fgstars">${[0, 1, 2, 3, 4].map(i => `<i c
 // the next star can be bought: its floor is cleared
 const fgCanGo = s => s < FG_MAX && fgStarOpen(s + 1);
 // the button when it cannot: MAX, or the floor that opens the next star
-const fgNoGo = s => s >= FG_MAX ? `<div class="fgbtn off">MAX</div>` : `<div class="fgbtn off">${ico('lock')} Floor ${FG_STAR_FLOOR[s + 1]}</div>`;
+const fgNoGo = s => s >= FG_MAX ? `<div class="fgbtn off">MAX</div>` : `<div class="fgbtn off">${ico('lock')} ${fgGate(s+1)}</div>`;
 // the item's numbers at level 1 now, and after the next star
 function fgPreview(id){
   const it = ITEMS[id], s = fgStars(id), a = it.lv(1);
@@ -21101,7 +21235,7 @@ function renderForge(){
   if(!FG().seen){ FG().seen = true; persist(); setTimeout(() => { const b = document.querySelector('.tabs [data-id="forge"] .tbadge'); if(b) b.remove(); }); }
   let h = `<div class="pagehead"><div><h2>The Forge</h2><p>Spend coins on upgrades that stay with you for good.</p></div>
     <div class="skpts"><b>${save.coins}</b><small>coins</small>${mStars() ? `<b class="msn">${mStars()} ${ico('mstar')}</b><small>master stars</small>` : ''}</div></div>
-    <div class="skinfo">${ico('power')}<span>${dual('Each class rank adds 2% HP and damage. Every ten ranks grant one extra reroll at the start of a dive. Gear stars boost stats by 6–75% without changing projectile counts. Unlock stars 1–3 on floor 10, then one every five floors. Stars above five also cost Master stars.','クラス強化1段階ごとにHPと威力が2%上昇。10段階ごとにダイブ開始時のリロールが1回増えます。装備の星は弾数以外の性能を6〜75%強化。10階で星3まで、以降5階ごとに上限が1つ増えます。星6以降はマスターの星も必要です。')}</span></div>
+    <div class="skinfo">${ico('power')}<span>${dual('Each class rank adds 2% HP and damage, with a reroll every ten ranks. Gear stars add 6–75% to stats. Unlock ★1–3 at B10, ★4–7 at B15, B20, B25, B30 and ★8–10 at M10, M20, M30. Upgrades above ★5 cost Master stars.','クラス1段階でHP・火力が2％上昇。10段階ごとにリロールが1回増えます。装備は6〜75％強化。B10で★1〜3、B15・20・25・30で★4〜7、M10・20・30で★8〜10を解禁。★6以上にはマスタースターが必要です。')}</span></div>
     <h3 class="fgh">Characters</h3><div class="fggrid">`;
   for(const id in CHARACTERS){
     const ch = CHARACTERS[id], own = save.chars.includes(id), k = fgCharLv(id), max = k >= FG_CHAR_MAX, c = max ? 0 : fgCharCost(k + 1);
@@ -21173,15 +21307,15 @@ hub.addEventListener('click', e => {
 
 /* ---------- Master mode ----------
    Opens once floor 20 has been cleared. Every built floor gets a master version: the same map, enemies and layout,
-   but enemies have 5x HP, hit twice as hard (all damage you take x2), move and attack 1.5x as fast (their AI clock
-   runs 1.5x), and there are twice as many (every floor spawn gets a twin; elites and boss summons do not). Monsters
+   but enemies have 2.1x HP, hit 45% harder, move and attack 25% faster (their AI clock
+   runs 1.25x), and there are twice as many (every floor spawn gets a twin; elites and boss summons do not). Monsters
    can carry traits on every floor, elites and bosses always. Bosses and elites keep their attacks, which hit harder,
    fly 20% faster and cover 20% more ground, and each learns one new attack (MBOSS_PATS / MELITE_SP).
    XP x1.5, every coin x3. Each master floor forces one negative trait (MASTER_NEG) that gives no points back, so the
    budget is the same as on the normal floor. Master floor n needs floor n and master floor n - 1 cleared (master
    floor 1: floor 20 and floor 1). The first clear gives a master star (Forge stars 6-10), the floor's artifact
    (part32), x3 the floor's first-clear coins and the usual skill points. */
-const MASTER = {hp:5, dmg:2, speed:1.5, atk:1.5, xp:1.5, coins:3, big:1.2, shot:1.2, open:20};
+const MASTER = {hp:2.1, dmg:1.45, speed:1.25, atk:1.25, xp:1.5, coins:3, big:1.2, shot:1.2, open:20};
 const MASTER_NEG = {1:'clumsy', 2:'cursed', 3:'hunted', 4:'brittle', 5:'badomen', 6:'sluggish', 7:'slowhands', 8:'frail', 9:'nearsighted', 10:'swarmed',
   11:'dim', 12:'volatile', 13:'bleeding', 14:'feeble', 15:'wounds', 16:'unlucky', 17:'restless', 18:'undying', 19:'rigid', 20:'withered',
   21:'dull', 22:'heavy', 23:'marked', 24:'brittle', 25:'fragile'};
@@ -21246,7 +21380,7 @@ const _dgSpawnM0 = dgSpawn;
 dgSpawn = function(type, x, y, elite, zone){
   const e = _dgSpawnM0(type, x, y, elite, zone);
   if(e && G.dg?.legs?.length && !ENEMIES[type]?.fixed){
-    e.hp*=1+G.dg.legs.length*.25;e.maxHp=e.hp;
+    e.hp*=1+G.dg.legs.length*.2;e.maxHp=e.hp;
     e.speed*=1+G.dg.legs.length*.045;e.dmg*=1+G.dg.legs.length*.085;
   }
   if(!e || !mOn()) return e;
@@ -21265,15 +21399,13 @@ killEnemy = function(e){ const o = M_NOTWIN; M_NOTWIN = true; try{ return _killE
 const _dgSpawnBossM0 = dgSpawnBoss;
 dgSpawnBoss = function(skin, hp, second){
   const depth=G.dg.legs?.length||0;
-  _dgSpawnBossM0(skin,hp*(mOn()?MASTER.hp:1)*(1+.21*depth),second);
+  _dgSpawnBossM0(skin,hp*(mOn()?MASTER.hp:1)*(1+.17*depth),second);
   if(G.boss)G.boss.dmg*=1+.07*depth;
   if(mOn() && G.boss) G.boss.speed *= MASTER.speed;
 };
-// their clock runs 1.5x: movement and every attack timer
+// their clock runs 1.25x: movement and every attack timer
 const _aiStepM0 = aiStep;
 aiStep = function(e, ai, dt, d, dx, dy, sp){ return mOn() ? _aiStepM0(e, ai, dt * MASTER.atk, d, dx, dy, sp / MASTER.atk) : _aiStepM0(e, ai, dt, d, dx, dy, sp); };
-// all damage you take is doubled
-// the x2 on damage you take sits in the damage formula itself (dgInMul, part35_formulas)
 // a boss's or elite's attacks fly faster and cover more ground
 const _ebulletM0 = ebullet;
 ebullet = function(x, y, a, sp, dmg, color, o){ return _ebulletM0(x, y, a, MSRC ? sp * MASTER.shot : sp, dmg, color, o); };
@@ -21446,7 +21578,7 @@ renderDungeon = function(){
   if(!B.master) return mToggleHtml() + _renderDungeonM0();
   const f = DG_FLOORS[B.floor - 1], sp = skFree();
   let h = mToggleHtml();
-  h += `<div class="pagehead"><div><h2>Master mode</h2><p>Every floor again, much harder: the same maps and enemies, with 5× HP, twice the damage, 1.5× speed and twice as many foes. Each master floor forces one negative trait.</p></div>
+  h += `<div class="pagehead"><div><h2>Master mode</h2><p>Master floors add a fixed handicap, tougher enemies, new attacks and extra rewards.</p></div>
     <button class="btn ${sp ? 'hot' : 'ghost'}" data-act="tab" data-id="skills">${ico('skilltree')} Skill tree${sp ? ` · ${sp} point${sp > 1 ? 's' : ''} to spend` : ''}</button></div>`;
   h += regionAtlas(f);
   h += `<div class="play split">${mBriefHtml(f)}${previewHtml(stageById(B.stage))}</div>`;
@@ -21469,7 +21601,7 @@ function mBriefHtml(f){
   return `<div class="brief dgbrief mbrief" style="--sc:${th.accent}">
     <div><div class="lbl" style="margin:0">Master floor ${f.n} · ${th.name}</div><h2>${esc(f.name)}</h2><p>${esc(f.desc)}</p></div>
     <div><div class="lbl">Master rules</div><ul class="dgrules">
-      <li>${ico('skull')}<span>Enemies have 5× HP, hit twice as hard, move and attack 1.5× as fast, and there are twice as many.</span></li>
+      <li>${ico('skull')}<span>Enemy HP ×2.1, incoming damage ×1.45, speed ×1.25. Regular packs are doubled.</span></li>
       <li>${ico('warn')}<span>Any monster can carry traits; elites and bosses always do. Bosses and elites hit harder, their shots fly faster and their attacks reach farther, and each has a new attack.</span></li>
       <li>${ico(MASTER_NEG[f.n])}<span><span>Forced negative trait:</span> <b>${esc(neg.name)}</b> (<span>${esc(neg.desc)}</span>) <span>It gives no points back, so your budget is the same as on floor ${f.n}.</span></span></li>
       <li>${ico('gem')}<span>Enemies give ${MASTER.xp}× XP, and every coin you earn here is ×${MASTER.coins}.</span></li>
@@ -22345,20 +22477,21 @@ function shoulderStart(){
 }
 function turnView(dx,dy,unit){
   const v=G.view;
-  v.yaw+=dx*unit;
-  v.pitch=limit(v.pitch+dy*unit,-.72,1.08);
+  const speed=unit*CONTROL.rate/100;
+  v.yaw+=dx*speed;
+  v.pitch=limit(v.pitch+dy*speed*(CONTROL.invert?-1:1),-.77,1.18);
 }
 function shoulderDown(e,trigger=false){
   if(!G?.view || G.state!=='play')return;
   const v=G.view;
   e.preventDefault();
   if(e.pointerType==='mouse'){
-    if(!document.pointerLockElement && cv.requestPointerLock){
+    if(CONTROL.lock&&!document.pointerLockElement && cv.requestPointerLock){
       try{cv.requestPointerLock()?.catch(()=>{});}catch(_){}
     }
     if(e.button===2){ v.skill=.22; return; }
-    if(e.button!==0)return;
-    trigger=true;
+    if(e.button!==0&&e.button!==1)return;
+    trigger=e.button===0;
   }
   if(trigger){v.fire=true; v.shot=.2; v.trigger=e.pointerId;}
   v.look={id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -22392,14 +22525,18 @@ addEventListener('keydown',e=>{
   const v=G.view, slot=manualSlots.indexOf(e.code.slice(3));
   if(slot>=0) v.cast=slot;
   if(e.code==='KeyJ'){v.key=true;v.shot=.18;}
+  if(e.code==='KeyH')v.pitch=.16;
+  if(e.code==='KeyY'&&G.dg.drill)rangeMenu();
   if(e.code==='KeyK') v.skill=.2;
   if(e.code==='KeyX') v.interact=true;
   if(e.code==='KeyZ') v.yaw+=Math.PI;
+  if(e.code==='KeyT')toggleGuide();
 });
 addEventListener('keyup',e=>{ if(G?.view && e.code==='KeyJ')G.view.key=false; });
 function shoulderInput(dt){
   const v=G?.view;
   if(!v || G.state!=='play'){
+    if(!TDEMO_RUN)menuGamepad();
     if(v){
       v.fire=v.key=v.padFire=v.interact=joy.active=false;
       v.look=v.cast=null;v.shot=v.skill=v.mx=v.my=v.lock=0;
@@ -22410,15 +22547,18 @@ function shoulderInput(dt){
   let pad;
   try{ pad=navigator.getGamepads?.()?.find(p=>p?.connected); }catch(_){}
   v.mx=v.my=0;v.padFire=false;
-  if(!pad)return;
+  if(!pad){v.pad=[];return;}
   const axis=i=>{const a=pad.axes[i]||0;return Math.sign(a)*Math.max(0,Math.abs(a)-.14)/.86;};
   v.mx=axis(0);v.my=axis(1);turnView(axis(2),axis(3)*.75,dt*3.15);
-  const held=pad.buttons.map(b=>b.pressed),press=i=>held[i]&&!v.pad[i];
+  const held=pad.buttons.map(b=>b.pressed),prev=padUI.buttons,press=i=>held[i]&&!prev[i];
+  padUI.buttons=held;
   v.padFire=held[7];
   if(press(6)) v.skill=.2;
   if(press(0))dgRoll();
   if(press(1))castStar();
   if(press(2))v.interact=true;
+  if(press(15))toggleGuide();
+  if(press(14))v.yaw+=Math.PI;
   if(press(3))dgFlask();
   for(const [i,k] of [4,5,12,13].entries())if(press(k))v.cast=i;
   if(press(9))togglePause();
@@ -22491,7 +22631,7 @@ function sightRay(range,offset=0,width=0,spread=0){
     const x=e.x-o.x,y=e.y-o.y,d=x*dx+y*dy;
     const lateral=Math.abs(x*dy-y*dx);
     if(d<0 || d<behind-e.r*1.2 || d>end+e.r || lateral>e.r*1.5+width+22)continue;
-    const body=enemyShape(e),assist=width+(touchAim()||G.view.pad.length?Math.min(14,d*.035):2);
+    const body=enemyShape(e),assist=width+aimWidth(d);
     const r=body.r+assist, h=o.h-d*slope-body.base;
     if(lateral>r || h < -assist-Math.abs(slope)*r || h>body.h+assist+Math.abs(slope)*r)continue;
     const front=d-Math.sqrt(r*r-lateral*lateral);
@@ -22554,7 +22694,7 @@ function shoulderFire(){
   v.last=G.t;v.link=1.1+Math.max(0,(G.ab.orbit||1)-1,(G.ab.poison||1)-1,(G.ab.drone||1)-1)*.3;
   if(negF('kickback')&&combo===2){v.shift=.43;closeStep(-52);}
   v.heavy=combo===2 || c==='gunner';
-  const damage=st.dmg*(combo===2?1.4:1.06);
+  const damage=st.dmg*(combo===2?1.4:1.06)*(['knight','berserk','lancer'].includes(c)?1.23:1);
   if(['knight','berserk','lancer'].includes(c)){
     const reach=st.range*s.area*(combo===2?1.28:1), spear=c==='lancer';
     closeStep(combo===2?30:13);
@@ -22577,6 +22717,10 @@ function shoulderFire(){
     let n=0;
     splashAt(p,st.range*s.area,damage,col,()=>n++);
     if(n)p.hp=Math.min(p.maxHp,p.hp+st.heal);
+    // Put a focused beam inside the pulse. Headshots reward precision even at range.
+    const ray=sightRay(570,0,9),target=ray.hits[0];
+    trailRay(ray,'#fff8a0',combo===2?2.25:1.3);
+    if(target)strike(target.e,damage*2.1,target.weak);
     sfx('heal');
   }else{
     const gun=c==='gunner', range=gun?345:c==='rogue'?440:c==='ranger'?1060:795;
@@ -23134,6 +23278,7 @@ function launchStatus(){
     <span class="st ${errs.length?'bad':'good'}">${errs.length?ico('warn')+' '+esc(errs[0]):ico('check')+' Ready to start'}</span>
     <small>${B.debt?dual('Debt trial · ','負債の試練 · '):''}${status} ${B.floor} · ${cost} / ${st.budget} pts · ${ab} / ${MAX_ABILITIES} abilities</small>
     ${tab==='loadout'?pipGauge(st,true):''}</div>
+    <button class="btn range-go" data-range="open">${ico('power')} ${dual('Train','訓練場')}</button>
     <button class="go" data-act="start" ${errs.length?'disabled':''}>ENTER ${ico('play')}${cost>st.budget?`<span class="chained">${ico('lock')}</span>`:''}</button>`;
 }
 // Diff the parts that change. The scroll container, input, focus, open details and
@@ -23702,7 +23847,7 @@ function lockSlot(l){
     const pt=lawSlot(a,l.carry.kind),x=pt.x-o.x,y=pt.y-o.y,d=x*sin-y*cos;
     if(d<12||lawDist(a)>580||!dgLos(G.p.x,G.p.y,pt.x,pt.y))continue;
     const err=Math.hypot(x*cos+y*sin,pt.h-o.h+d*Math.tan(o.pitch));
-    if(err<48+d*(touchAim()||G.view.pad.length?.14:.078))return {a,pt};
+    if(err<46+d*.07+aimWidth(d)*1.5)return {a,pt};
   }
 }
 function lawThrow(l){
@@ -23901,6 +24046,7 @@ modal.addEventListener('click',e=>{
   if(b)signContract(b.dataset.pact);
 });
 addEventListener('keydown',e=>{
+  if(G?.state==='training'&&e.code==='Escape'&&!e.repeat){rangeMenuClose();return;}
   if(G?.state!=='contract'||e.repeat)return;
   if(e.code==='Digit1')signContract('angel');
   if(e.code==='Digit2')signContract('devil');
@@ -23911,7 +24057,7 @@ function loomInfo(l){
   return `<div class="pact-notes">
     <b>${dual('Floor law','フロア法則')} &nbsp; ${l.rule?lawText(l.rule):dual('None','未設定')}</b>
     ${l.contract?`<b>${l.contract==='angel'?'ANGEL':'DEVIL'} &nbsp; ${pactTitle(l)}</b>`:''}
-    <span>${dual('Pick up a cube with X. Aim at the socket of the same color and shoot. Fill both sockets and wait 3 seconds. Laws and pacts last for one floor.',
+    <span>${touchAim()?dual('Use the pickup prompt. Aim at the matching socket and fire. Fill both sockets and wait 3 seconds.','近くで「担ぐ」をタップし、祭壇の同じ色の穴を狙って射撃。2色を揃えると3秒後に法則が発動。'):dual('Pick up a cube with X. Aim at the socket of the same color and shoot. Fill both sockets and wait 3 seconds. Laws and pacts last for one floor.',
     'X でブロックを拾い、祭壇の同じ色の穴を狙って射撃。条件と結果が揃うと3秒後に法則が発動します。法則と契約はこの階限定です。')}</span></div>`;
 }
 function lawHud(l){
@@ -24028,6 +24174,374 @@ function loomMap(l,at,big){
     ctx.beginPath();polyPath(x,y,r,isPact?3:4,isPact?-.5*Math.PI:.25*Math.PI);
     ctx.fillStyle=isPact?'#ee89ff':'#5bffe2';ctx.fill();
     if(!isPact)dot(x,y,big?3.5:1.8,'#0b2447');
+  }
+}
+
+
+/* ---------- Wayfinding: live route to the next task or a pin on explored ground ---------- */
+function toggleGuide(){
+  if(G?.dg?.drill){rangeMenu();return;}
+  if(!G?.view||G.state!=='play')return;
+  const v=G.view,D=G.dg;
+  if(D.pin!=null){D.pin=null;D.trail=[];v.guided=false;}
+  else v.guided=!v.guided;
+  v.routeT=0;sfx(v.guided?'select':'untick');
+  headingHud(D,$('#dgobj'));
+}
+$('#dgobj').addEventListener('click',toggleGuide);
+function goalRoute(D,goals){
+  // Find the best accessible tile for each target. Doors can change while the player moves.
+  const {L,q}=D,p=G.p,start=tileAt(L,p.x,p.y),prev=(G.view.parents||=new Int32Array(L.t.length));
+  let head=0,tail=0,best=Infinity,goal=start;
+  q[tail++]=start;
+  prev.fill(-1);prev[start]=start;
+  while(head<tail){
+    const i=q[head++],x=i%L.W,y=Math.floor(i/L.W);
+    for(const pt of goals){
+      const dx=x-Math.floor(pt[0]/DT),dy=y-Math.floor(pt[1]/DT),s=dx*dx+dy*dy;
+      if(s<best){goal=i;best=s;}
+    }
+    if(!best)break;
+    for(const [dx,dy] of N4){
+      const j=i+dx+dy*L.W;
+      if(prev[j]!==-1||dgWalkBlocked(L,x+dx,y+dy))continue;
+      prev[j]=i;q[tail++]=j;
+    }
+  }
+  const path=[];
+  for(let i=goal;i!==start;i=prev[i])path.push(i);
+  return path.reverse();
+}
+function headingHud(D,o){
+  if(D.drill){
+    hudHide(o,false);$('#bearing').hidden=true;hudTx($('#distText'),'');
+    hudTx($('#taskText'),touchAim()?dual('Change class','クラス変更'):D.objective);
+    o.title=dual('Training controls','訓練場メニュー');o.classList.remove('guided');return;
+  }
+  const v=G.view,p=G.p,L=D.L;
+  const goals=navigationGoals(D);
+  hudHide(o,!D.objective);
+  if(!D.objective)return;
+  let goal=goals.sort((a,b)=>Math.hypot(a[0]-p.x,a[1]-p.y)-Math.hypot(b[0]-p.x,b[1]-p.y))[0];
+  const pin=D.pin!=null,guided=v.guided||pin,origin=tileAt(L,p.x,p.y);
+  if(v.guided&&!pin&&(!v.routeT||v.routeT<G.t||v.origin!==origin)){
+    v.origin=origin;v.routeT=G.t+.45;v.route=goalRoute(D,goals);
+  }
+  const route=pin?D.trail:v.guided?v.route:null;
+  let len=0;
+  if(route?.length){
+    const i=route[Math.min(1,route.length-1)];
+    goal=[(i%L.W+.5)*DT,(Math.floor(i/L.W)+.5)*DT];len=route.length;
+  }else if(goal)len=Math.round(Math.hypot(goal[0]-p.x,goal[1]-p.y)/DT);
+  const bearing=$('#bearing');
+  bearing.hidden=!goal||len<1;
+  if(goal)bearing.style.transform='rotate('+(Math.atan2(goal[0]-p.x,p.y-goal[1])-v.yaw)+'rad)';
+  o.classList.toggle('guided',!!guided);
+  o.title=dual('Toggle light trail','誘導の光を切り替え')+'  [T]';
+  const control=touchAim()?'':v.pad.length?'› ':'T · ';
+  hudTx($('#taskText'),pin?dual('Waypoint','ピンまで'):tr(D.objective));
+  hudTx($('#distText'),len?control+len+'m':'');
+}
+function breadcrumb(v,t){
+  const path=v.route,L=G.dg.L;
+  if(!path||G.boss)return;
+  for(let i=0;i<Math.min(10,path.length);i++){
+    const j=path[i],x=(j%L.W+.5)*DT,y=(Math.floor(j/L.W)+.5)*DT;
+    const glow=REDUCED?.9:.7+.3*Math.cos(9*t-i);
+    gp(x,7,y,'#ffcc4f',24,glow,.68);
+    gp(x,9,y,'#fff5ad',9,glow,1);
+  }
+}
+modal.addEventListener('click',e=>{
+  const kind=e.target.closest('[data-way]')?.dataset.way;
+  if(!kind||G?.state!=='survey')return;
+  const D=G.dg,{L,law:l}=D,v=G.view;
+  if(kind==='task'){
+    D.pin=null;D.trail=[];v.guided=true;v.routeT=0;
+    surveyToggle();headingHud(D,$('#dgobj'));return;
+  }
+  const sites=kind==='altar'?l.altars:kind==='shrine'?l.contract?[]:[l.shrine]:L.chests.filter(c=>!c.open).map(c=>({x:(c.x+.5)*DT,y:(c.y+.5)*DT}));
+  const candidates=sites.map(a=>tileAt(L,a.x,a.y)).filter(i=>D.seen[i]).map(i=>({i,path:surveyPath(D,i)})).filter(r=>r.path?.length).sort((a,b)=>a.path.length-b.path.length);
+  if(candidates.length){
+    v.guided=false;
+    D.pin=candidates[0].i;D.trail=candidates[0].path;
+    $('#surveyNote').textContent=tr('Follow the turquoise lights.');
+    surveyDraw();sfx('select');
+  }else $('#surveyNote').textContent=dual('No other known route. Explore to reveal more.','探索済みの範囲に、ほかの行き先がありません。');
+});
+
+/* ---------- Player settings ---------- */
+const CONTROL={rate:100,assist:'standard',invert:false,lock:true,still:false};
+try{
+  const user=JSON.parse(localStorage.getItem('ls-controls'));
+  if(user){
+    CONTROL.rate=limit(+user.rate||100,25,200);
+    for(const k of ['invert','lock','still'])if(typeof user[k]==='boolean')CONTROL[k]=user[k];
+    if(['standard','exact','wide'].includes(user.assist))CONTROL.assist=user.assist;
+  }
+}catch(_){}
+function applyComfort(){
+  REDUCED=CONTROL.still||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.toggleAttribute('data-still',REDUCED);
+}
+applyComfort();
+function aimWidth(d){
+  const pad=touchAim()||G.view.pad.length;
+  return CONTROL.assist==='exact'?0:CONTROL.assist==='wide'?Math.min(22,12+d*.042)
+    :pad?Math.min(15,5+d*.035):Math.min(7,3+d*.012);
+}
+function controlHint(){
+  return touchAim()?dual('Move on the left. Turn on the right. Drag on the fire button to aim while attacking. Tap the objective to get directions.',
+    '左側で移動、右側で視点を操作。射撃ボタンを押したまま指を動かすと狙いながら攻撃。画面上の目標タップで道案内。'):
+    G?.view?.pad.length?dual('R2 fire · L2 technique · A roll · X interact · Y flask · B Starfall · L1 / R1 / ↑ / ↓ abilities · → path · ← turn · Select map',
+    'R2 攻撃・L2 固有技・A 回避・X 拾う・Y 回復・B 星降り・L1 / R1 / ↑ / ↓ 能力・→ 誘導・← 反転・Select 地図'):
+    dual('WASD move · Mouse aim · Left / J fire · Right / K technique · E R C V abilities · F Starfall · X interact · Space roll · Q flask · T path · M map · Z turn · H center',
+    'WASD 移動・マウス 照準・左 / J 攻撃・右 / K 固有技・E R C V 能力・F 星降り・X 拾う・Space 回避・Q 回復・T 誘導・M 地図・Z 反転・H 水平に戻す');
+}
+function viewSettings(){
+  const check=(k,title)=>`<label><input type="checkbox" data-control="${k}" ${CONTROL[k]?'checked':''}>${title}</label>`;
+  return `<div class="control-fields" data-noi18n>
+    <label>${dual('Look speed','視点感度')}<input type="range" min="25" max="200" step="5" data-control="rate" value="${CONTROL.rate}"><output>${CONTROL.rate}%</output></label>
+    <label>${dual('Aim assist','照準補助')}<select data-control="assist">${['exact','standard','wide'].map((m,i)=>`<option value="${m}" ${CONTROL.assist===m?'selected':''}>${dual(['Off','Standard','Wide'][i],['なし','標準','強め'][i])}</option>`).join('')}</select></label>
+    ${check('invert',dual('Invert vertical aim','上下反転'))}
+    ${check('still',dual('Reduce motion','画面の揺れを軽減'))}
+    ${check('lock',dual('Capture mouse','マウスを固定'))}
+    <div>${dual('Without mouse capture, drag with the middle button to look or with the left to shoot while aiming.','マウス固定をオフにすると、中ボタンドラッグで視点操作、左ドラッグで射撃しながら照準を動かせます。')}</div>
+  </div>`;
+}
+modal.addEventListener('input',e=>{
+  const t=e.target,k=t.dataset.control;
+  if(!Object.hasOwn(CONTROL,k))return;
+  CONTROL[k]=t.type==='checkbox'?t.checked:k==='rate'?+t.value:t.value;
+  if(k==='rate')t.nextElementSibling.textContent=t.value+'%';
+  applyComfort();
+  try{localStorage.setItem('ls-controls',JSON.stringify(CONTROL));}catch(_){}
+});
+
+
+/* ---------- Controller menus: a shared edge detector across modal transitions ---------- */
+const padUI={buttons:[],focus:null,dir:-1,repeat:0};
+function padFocus(el){
+  if(padUI.focus===el)return;
+  padUI.focus?.classList.remove('pad-focus');
+  padUI.focus=el;
+  if(!el)return;
+  el.classList.add('pad-focus');
+  el.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+addEventListener('pointerdown',()=>padFocus(null),true);
+function padSelect(items,el,dx,dy){
+  if(!el)return items[0];
+  const a=el.getBoundingClientRect();
+  let score=Infinity,result;
+  for(const b of items){
+    if(b===el)continue;
+    const r=b.getBoundingClientRect(),x=r.x-a.x+(r.width-a.width)/2,y=r.y-a.y+(r.height-a.height)/2;
+    const d=x*dx+y*dy,side=Math.abs(x*dy-y*dx);
+    if(d<3)continue;
+    const rank=d+side*2.3+side*side/(d+1)*.65;
+    if(rank<score){score=rank;result=b;}
+  }
+  return result||items[(items.indexOf(el)+(dx+dy)+items.length)%items.length];
+}
+function menuGamepad(){
+  let pad;
+  try{pad=navigator.getGamepads?.()?.find(p=>p?.connected);}catch(_){}
+  if(!pad){padUI.buttons=[];padFocus(null);return;}
+  const held=pad.buttons.map(b=>b.pressed),prev=padUI.buttons,press=i=>held[i]&&!prev[i];
+  padUI.buttons=held;
+  const root=!modal.hidden?mbox:!titleEl.hidden?titleEl:!hub.hidden?hub:null;
+  if(!root)return;
+  const stick=[-(pad.axes[1]||0),pad.axes[1],-(pad.axes[0]||0),pad.axes[0]];
+  const dir=stick.findIndex((n,i)=>n>.62||held[i+12]),now=performance.now();
+  const move=dir>=0&&(dir!==padUI.dir||now>padUI.repeat);
+  if(move)padUI.repeat=now+(dir===padUI.dir?135:350);
+  padUI.dir=dir;
+  const action=[0,1,2,4,5,8,9].some(press);
+  if(!move&&!action&&(!padUI.focus||root.contains(padUI.focus)))return;
+  if(press(1)||press(9)&&G?.state==='paused'||press(8)&&G?.state==='survey'){
+    if(G?.state==='paused')togglePause();
+    else if(G?.state==='survey')surveyToggle();
+    else if(G?.state==='training')rangeMenuClose();
+    else if(G?.state==='contract')signContract('wait');
+    else if(G?.state==='portal')leaveGate();
+    else if(G?.state==='over')$('#backB')?.click();
+    else if(!modal.hidden)mbox.querySelector('[data-act="close"],[data-act="eraseBack"]')?.click();
+    else if(!hub.hidden)hub.querySelector('[data-act="title"]')?.click();
+    padFocus(null);return;
+  }
+  if(press(2)&&G?.state==='levelup'){mbox.querySelector('[data-act="reroll"]')?.click();return;}
+  if(!hub.hidden&&modal.hidden&&(press(4)||press(5))){
+    const tabs=[...hub.querySelectorAll('[data-act="tab"].on, .tabs [data-act="tab"]')];
+    if(tabs.length)tabs[(tabs.findIndex(b=>b.classList.contains('on'))+tabs.length+(press(5)?1:-1))%tabs.length].click();
+    padFocus(hub.querySelector('.tabs .on'));return;
+  }
+  const items=[...root.querySelectorAll('button:not(:disabled),summary,input:not(:disabled),select,[role=button]')].filter(b=>b.getClientRects().length);
+  if(!items.length)return;
+  let el=items.includes(padUI.focus)?padUI.focus:
+    items.find(b=>b.matches('[data-act="resume"],[data-act="survey"],[data-act="start"],[data-go="dungeon"],.gate-card.chosen,[data-act="back"],[data-act="close"]'))||items[0];
+  if(move){
+    const dx=[0,0,-1,1][dir],dy=[-1,1,0,0][dir];
+    if(dx&&el.matches('input[type=range],select')){
+      if(el.matches('select'))el.selectedIndex=limit(el.selectedIndex+dx,0,el.options.length-1);
+      else if(dx>0)el.stepUp();else el.stepDown();
+      for(const name of ['input','change'])el.dispatchEvent(new Event(name,{bubbles:true}));
+    }else el=padSelect(items,el,dx,dy);
+  }
+  padFocus(el);
+  if(press(0)||press(9)){
+    el.click();
+    if(!root.contains(el)||G?.state==='play'||root.hidden||!modal.hidden&&root!==mbox)padFocus(null);
+  }
+}
+
+
+function moveText(id){
+  return dual(...({
+    mage:['A piercing beam detonates on contact.','貫通光線で撃ち抜き、着弾点で爆発。'],
+    knight:['Dash behind a shield and slow targets.','盾を構えて突進し、敵を減速。'],
+    ranger:['Rain arrows over the reticle.','照準地点に矢の雨を降らせる。'],
+    rogue:['Pass through enemies for guaranteed crits.','敵をすり抜け、短時間会心が確定。'],
+    gunner:['Fire an explosive shell and leap back.','爆発弾を放ち、反動で跳び退く。'],
+    lancer:['Throw a long-range piercing spear.','遠方まで届く貫通槍を投げる。'],
+    priest:['Cleanse and heal in a holy field.','聖域を展開し、状態異常とHPを回復。'],
+    berserk:['Leap and slam the ground.','跳躍して地面を叩き割る。'],
+    elemental:['Trigger three elemental bursts.','3属性の爆発を連続で起こす。'],
+    necro:['Drain life from nearby enemies.','周囲の敵から生命力を奪う。']
+  })[id]);
+}
+
+
+Object.assign(I18N_JA,{
+  'Keep your build through red gates':'赤い門でビルド維持',
+  'Bank rewards at a blue gate':'青い門で報酬確保',
+  'Aim arcane bolts at weak spots. Every third shot deals extra damage.':'照準に向けて魔弾を放つ。弱点と3連撃目で大ダメージ。',
+  'Fire a beam and a healing pulse. Nearby hits restore HP.':'光線と波動を同時に放ち、周囲の敵に命中するとHPを回復。',
+  'Attack to spin blades around you.':'手動攻撃に連動して刃が周囲を回転。',
+  'Choose a sigil to carry through the dive. Then upgrade your gear.':'この冒険で使う刻印を選択。続いて装備を強化できます。',
+  'Kills and perfect dodges charge four strikes that clear bullets. Chests grant two sigil slots, plus one per red gate.':'撃破・ジャスト回避で溜め、敵弾を消す4連撃。宝箱から得る刻印は初期2枠で、赤い門ごとに1枠追加。',
+  'Each new medal pays 25 coins on your return.':'新しいメダル1枚につき帰還時に25コイン。',
+  'Master floors add a fixed handicap, tougher enemies, new attacks and extra rewards.':'各階に強制ハンデを追加。敵の強化、新しい攻撃、特別報酬が待つ高難度モード。',
+  'Enemy HP ×2.1, incoming damage ×1.45, speed ×1.25. Regular packs are doubled.':'敵のHPは2.1倍、被ダメージは1.45倍、移動・攻撃速度は1.25倍。通常の敵が倍増。',
+});
+TRC.clear();
+
+
+/* ---------- The yard: a self-contained, reward-free weapon test ---------- */
+function rangeFloor(){
+  const map=`
+#####################
+#p..,..,,.X.,,..,..p#
+#..p.............p..#
+#,.................,#
+#...,,.........,,...#
+#p.................p#
+#...................#
+#...p...........p...#
+#...................#
+#,,...............,,#
+#p.................p#
+#...................#
+#....,,.......,,....#
+#...................#
+#p........P........p#
+#..,.............,..#
+#p....p..,,,..p....p#
+#####################`;
+  return {...DG_FLOORS[0],map,trickle:null,zones:{},name:dual('The yard','訓練場')};
+}
+function rangeMenu(){
+  if(G&&!G.dg?.drill)return;
+  if(G){G.state='training';joy.active=false;setDuck(true);}
+  const r=G?.dg.drill,level=r?.level||1;
+  mbox.className='mbox practice-box';
+  mbox.innerHTML=`<small class="route-caption">ASTRA &nbsp; / &nbsp; TRAINING</small>
+    <h2>${dual('Training yard','訓練場')}</h2>
+    <p class="mnote">${dual('Test any class with your equipped abilities and positive traits. No risk or rewards. The moving target shoots back every few seconds.','全クラスを試せます。装備中の能力・プラス特性を持ち込み、報酬や攻略記録は変わりません。動く標的が撃ち返す弾で回避の練習もできます。')}</p>
+    ${r?`<div class="range-readout"><b>${tr(CHARACTERS[r.id].name)}</b> Lv${r.level} &nbsp; · &nbsp; ${dual('Total','累計')} ${Math.round(r.total)} &nbsp; · &nbsp; ${dual('Best hit','最大単発')} ${Math.round(r.best)} &nbsp; · &nbsp; ${dual('Perfect','ジャスト')} ${G.dg.star.dodges}</div>`:''}
+    <div class="range-mode">${[1,5].map(n=>`<button class="btn sm" data-rank="${n}" aria-pressed="${n===level}">Lv${n} &nbsp;${n===1?dual('Basic','初期状態'):dual('Final form','最終進化')}</button>`).join('')}</div>
+    <div class="range-classes">${Object.entries(CHARACTERS).map(([id,c])=>`<button class="range-class" style="--tint:${c.color}" data-target-class="${id}">${ico(id)}
+      <span><b>${tr(c.name)}</b><small>${dual(techniques[id][0],techniques[id][1])}</small></span></button>`).join('')}</div>
+    <div class="mfoot"><button class="btn" data-range="close">${r?dual('Resume','訓練を再開'):dual('Cancel','戻る')}</button>
+    ${r?`<button class="btn hot" data-range="leave">${dual('Finish training','訓練を終える')}</button>`:''}</div>`;
+  modal.hidden=false;mbox.scrollTop=0;
+}
+function rangeMenuClose(){
+  modal.hidden=true;
+  if(G?.dg?.drill){G.state='play';setDuck(false);}
+}
+function rangeLeave(){
+  if(!G?.dg?.drill)return;
+  const from=G.dg.drill.tab;
+  setDuck(false);backToHub();
+  if(from!=='dungeon')goHub(from);
+}
+async function rangeEnter(id,level){
+  if(!CHARACTERS[id]||!modal.querySelector('[data-rank]')||!['1','5'].includes(String(level)))return;
+  const from=G?.dg?.drill?.tab||tab;
+  const items=B.items.filter(k=>ITEMS[k].type!=='neg');
+  mbox.innerHTML=`<h2>${dual('Opening the yard…','訓練場へ移動中…')}</h2>`;
+  try{
+    await d3Load();d3Init();
+    modal.hidden=true;D3.frozen=null;
+    beginExpedition(1,{id,level:+level,items,tab:from,hits:[],best:0,total:0,weak:0,shot:3.5});
+  }catch(err){
+    console.error(err);
+    if(G?.dg?.drill)rangeLeave();
+    modal.hidden=false;
+    mbox.innerHTML=`<h2>${dual('Training unavailable','訓練場を開けませんでした')}</h2><button class="btn" data-act="close">OK</button>`;
+  }
+}
+hub.addEventListener('click',e=>{
+  if(e.target.closest('[data-range="open"]'))rangeMenu();
+});
+modal.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.dataset.rank)for(const el of modal.querySelectorAll('[data-rank]'))el.setAttribute('aria-pressed',b===el);
+  if(b.dataset.targetClass)rangeEnter(b.dataset.targetClass,$('[data-rank][aria-pressed="true"]').dataset.rank);
+  if(b.dataset.range==='close')rangeMenuClose();
+  if(b.dataset.range==='leave')rangeLeave();
+});
+function rangeStart(D){
+  const r=D.drill,p=G.p;
+  D.L.z.fill(0);D.L.boss=null;D.L.packs=[];D.L.chests=[];
+  G.level=G.weaponLvl=r.level;
+  for(const item of [G.ab,G.pos])for(const k in item)item[k]=r.level;
+  recalcStats();p.hp=p.maxHp;
+  G.view.yaw=0;G.view.pitch=.14;
+  D.star.charge=100;
+  D.law.blocks=[
+    {x:p.x-164,y:p.y-38,kind:0,key:'run'},
+    {x:p.x-95,y:p.y-54,kind:1,key:'bolt'}
+  ];
+  D.law.altars=[{x:p.x-218,y:p.y-228,angle:0,slots:[null,null]}];
+  D.law.shrine={x:p.x+226,y:p.y-158};
+  D.seen.fill(1);D.mapDirty=true;
+  for(const [dx,dy,scale] of [[32,196,1.3],[-88,330,1],[116,310,1],[0,480,1.7]]){
+    const e=dgSpawn('soldier',p.x+dx,p.y-dy,false);
+    e.hp=e.maxHp=1e8;e.xp=e.dmg=e.armor=e.rise=0;
+    e.r*=scale;e.noTouch=true;e.dummy={x:e.x,y:e.y,strife:dy===480};
+    if(e.dummy.strife)r.mover=e;
+  }
+  renderIcons();
+}
+function rangeStep(D,dt){
+  const r=D.drill,p=G.p;
+  p.hp=p.maxHp;
+  D.star.charge=Math.min(100,D.star.charge+dt*8);
+  compact(r.hits,z=>G.t-z[0]<3);
+  r.dps=r.hits.reduce((sum,x)=>sum+x[1],0)/3;
+  for(const e of G.enemies)if(e.dummy){
+    const q=e.dummy;
+    e.x=q.x+(q.strife?Math.sin(G.t*1.2)*175:0);e.y=q.y;
+    e.face=Math.atan2(p.y-e.y,p.x-e.x);
+  }
+  const e=r.mover;
+  if((r.shot-=dt)<0){
+    r.shot=3.5;
+    ebullet(e.x,e.y,Math.atan2(p.y-e.y,p.x-e.x),215,2,'#ff6c63',{r:10});
+    sfx('shoot');
   }
 }
 
