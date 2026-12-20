@@ -219,9 +219,6 @@ button.it:hover:not(:disabled){border-color:color-mix(in srgb,var(--tc) 65%,var(
 .gnum b{font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
 .gnum span{color:var(--mute);font-size:15px}
 .gnum.over b{color:var(--neg)}
-.gbar{height:10px;border-radius:5px;background:var(--panel2);margin:9px 0 7px;overflow:hidden;position:relative}
-.gbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--hot),var(--hot2));border-radius:5px;transition:width .2s}
-.gbar.over i{background:var(--neg)}
 .gsub{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center}
 .gsub b{color:var(--text)}
 .gsub .bad,.gsub .bad b{color:var(--neg)}
@@ -732,6 +729,76 @@ body.dg #icons{max-width:calc(100vw - 176px)}
   #firstMove{bottom:21%;max-width:55%}
 }
 
+
+.gauge{border-radius:10px;padding:12px;background:linear-gradient(150deg,#15263b,#0d1524);box-shadow:inset 0 1px #ffffff12}
+.meter-title,.socket-key,.move-card{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.meter-title{font-size:11px;color:var(--mute);align-items:baseline}
+.meter-title strong{font-weight:800;color:var(--text);font-size:14px}
+.meter-title b,.pt b{display:inline-block;font-variant-numeric:tabular-nums}
+.meter-title .gain{color:#ff83a9}
+.counter{margin-left:auto;color:#74ffcb;font-size:10px;font-weight:700}
+.counter b{font-size:22px;font-family:var(--display)}
+.gauge.negative .counter,.gauge small{color:#ff647c}
+.sockets{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:3px;margin:8px 0;color:var(--mute)}
+.sockets small{grid-column:1/-1}
+.socket{border:1px solid #485677;background:#050d1ce6;padding:2px;position:relative;height:21px;border-radius:4px;box-shadow:inset 0 2px 4px #050814}
+.socket b{position:absolute;inset:2px;border-radius:2px;background:linear-gradient(#ffdc85,#ff8d20);box-shadow:0 0 10px -3px #ffae39,inset 0 2px #fff8}
+.socket b.pos{background:linear-gradient(#9dffda,#25d987);box-shadow:0 0 10px -3px #28e797,inset 0 2px #fff8}
+.socket.extra{border-color:#ff689f;background:#ff4c9124;box-shadow:inset 0 1px #ffa1c976,0 0 9px #ff447834}
+.socket.overflow,.socket.debt{background:#7a0a33;border-color:#ff4269;color:white}
+.socket.overflow b{background:#ff395a;box-shadow:0 0 8px #ff2436}
+.socket.debt,.socket.paid{font-size:13px;display:grid;place-content:center}
+.socket.paid{background:#331c38;border-color:#ff8ca4;color:#fe86b4}
+.socket-key{font-size:10px;color:var(--mute)}
+.socket-key span:before{content:"";display:inline-block;width:8px;height:8px;background:#ffad32;border-radius:2px;margin-right:4px}
+.socket-key span:nth-child(2):before{background:#5cf3b1}
+.socket-key span:nth-child(3):before{background:none;border:1px solid #ff609a}
+.move-card{font-size:12px;margin-top:8px;border-radius:6px;padding:8px 10px;background:#0b1726;color:#f2ceff;gap:5px}
+.move-card span{margin-left:auto;color:var(--mute)}
+.launch .sockets{display:none}
+.launch .go{position:relative;overflow:hidden}
+.chained{position:absolute;inset:0;display:grid;place-items:center;color:#ffe5e8;background:#1a162742}
+.chained:before,.chained:after{content:"";position:absolute;width:130%;height:6px;background:repeating-linear-gradient(90deg,#e1869b 0 3px,#53263c 3px 8px);border:1px solid #b75875;transform:rotate(-14deg)}
+.chained:after{transform:rotate(14deg)}
+.chained svg{z-index:1;background:#832045;border:1px solid #ff647c;padding:6px;border-radius:8px;width:34px;height:32px}
+.fly-chip{position:fixed;width:32px;height:32px;margin:-16px;font-size:25px;background:currentColor;border-radius:50%;display:grid;place-items:center;z-index:150;pointer-events:none;box-shadow:0 0 22px currentColor}
+.fly-chip .ico{color:#102339}
+#forecast{position:fixed;inset:0;pointer-events:none;z-index:45}
+#forecast path{filter:drop-shadow(0 0 4px #bc47ff)}
+#forecast .net{position:absolute;font-family:var(--body);font-size:12px;color:white;background:#632392;box-shadow:0 2px 12px #14072695;padding:4px 10px;font-weight:700;border-radius:6px}
+.foreseen{outline:1px solid #d494ff!important;outline-offset:1px;box-shadow:0 0 20px #a945f353!important}
+@media(min-width:901px){
+  .rack{max-height:calc(100dvh - 185px);overflow:auto;scrollbar-width:thin;scrollbar-color:#546887 transparent;scroll-padding:120px}
+  .rack .gauge{position:sticky;top:-14px;z-index:2}
+}
+@media(max-width:900px){
+  .launch .sockets{display:grid;width:min(100%,320px);margin:3px 0 0}
+  .launch .socket{height:12px;padding:0;font-size:8px}
+  .launch .socket b{inset:1px}
+  .launch .lstat{flex:1;min-width:0}
+  .launch .lstat small{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .socket.extra{animation:connect .26s cubic-bezier(.2,1.6,.3,1)}
+  .socket b{animation:socketFill .26s cubic-bezier(.2,1.6,.3,1)}
+  .socket.overflow{animation:reject .43s ease-in-out 3,redBlink 1.22s ease-in-out infinite alternate}
+  .socket.paid{animation:disarm .38s ease-out}
+  .chained{animation:connect .24s ease-out}
+  .foreseen .pt b{animation:precombo .52s ease-in-out infinite alternate}
+  #forecast path{stroke-dasharray:21 6;animation:liveWire .65s linear infinite}
+}
+@keyframes connect{from{opacity:0;transform:translateX(35px)}}
+@keyframes socketFill{from{opacity:0;transform:translateY(-12px) scale(.5)}}
+@keyframes reject{15%,55%{transform:translateX(2px)}35%,75%{transform:translateX(-2px)}}
+@keyframes redBlink{to{filter:brightness(1.5);box-shadow:0 0 10px #ff2354}}
+@keyframes disarm{from{transform:scale(1.75) rotate(36deg);filter:brightness(3)}}
+@keyframes precombo{to{transform:scale(1.12);color:#f7aaff;text-shadow:0 0 10px #d685ff}}
+@keyframes liveWire{to{stroke-dashoffset:-54}}
+
+
+.debt-toggle[aria-pressed=true]{color:#ffb2ce;border-color:#ff5082;background:#741634}
+#forecast svg{opacity:.78}
+
 </style>
 </head>
 <body>
@@ -1084,7 +1151,7 @@ const DUPE_REFUND = 25;
 const UNUSED_POINT_COINS = 15;
 const TYPE_LABEL = {ability:'Abilities', pos:'Positive traits', neg:'Negative traits'};
 const TYPE_ONE = {ability:'Ability', pos:'Positive trait', neg:'Negative trait'};
-const TYPE_HINT = {ability:`Cost points · max ${MAX_ABILITIES} · attack automatically`, pos:'Cost points · passive bonus', neg:'Give points back · a handicap you can overcome'};
+const TYPE_HINT = {ability:'Equip up to 3 · Cast or link to fire', pos:'Cost points · passive bonus', neg:'Refund points · Mutate during a dive'};
 
 /* =====================================================================
    ICONS — 24×24 line icons, one SVG path each. Used in the UI as inline
@@ -1248,7 +1315,10 @@ function loadoutCost(items){
   return t;
 }
 function abilityCount(items){ return items.filter(id => ITEMS[id].type === 'ability').length; }
-function stageById(id){ return STAGES.find(s => s.id === id) || DG_STAGES.find(s => s.id === id); }
+function stageById(id){
+  const st=STAGES.find(s=>s.id===id)||DG_STAGES.find(s=>s.id===id);
+  return st?.dungeon && B.debt ? {...st,budget:-2} : st;
+}
 function stageTypes(st){ const s = new Set(); for(const [, m] of st.mix) for(const k in m) s.add(k); return [...s]; }
 function validate(stage, charId, items){
   const errs = [];
@@ -2929,7 +2999,7 @@ function itemCard(id, st, combos){
   const it = ITEMS[id];
   const sel = B.items.includes(id), forced = st.forced.includes(id), banned = st.banned.includes(id);
   const full = it.type === 'ability' && !sel && abilityCount(B.items) >= MAX_ABILITIES;
-  const eff = effCost(id, sel ? combos : activeCombos([...B.items, id]));
+  const eff = st.mfree===id ? 0 : effCost(id, sel ? combos : activeCombos([...B.items, id]));
   const ptxt = (eff !== it.cost ? `<s>${costTxt(id, it.cost)}</s> ` : '') + costTxt(id, eff);
   let tag = '';
   if(forced) tag = `<span class="tag">${ico('pin')} Forced by this stage</span>`;
@@ -2939,7 +3009,7 @@ function itemCard(id, st, combos){
     if(c) tag = `<span class="tag combo">${ico('spark')} ${c}</span>`;
     else if(full) tag = '<span class="tag">Ability slots are full</span>';
   }
-  return `<button class="it t-${it.type} ${sel ? 'sel' : ''} ${full ? 'dim' : ''}" data-act="item" data-id="${id}" ${banned ? 'disabled' : ''} ${forced ? 'aria-disabled="true"' : ''}>
+  return `<button aria-pressed="${sel}" class="it t-${it.type} ${sel ? 'sel' : ''} ${full ? 'dim' : ''}" data-act="item" data-id="${id}" ${banned ? 'disabled' : ''} ${forced ? 'aria-disabled="true"' : ''}>
     <span class="ic">${ico(id)}</span><span><span class="nm">${it.name}${fgStars(id) ? `<span class="lvstar">${fgStarTxt(id)}</span>` : ''}</span><span class="ds">${it.desc}</span></span>
     <span class="pt"><small>${it.type === 'neg' ? 'GIVES' : 'COST'}</small><b>${ptxt}</b></span>${tag}</button>`;
 }
@@ -3016,17 +3086,13 @@ function poolHtml(st, combos){
 
 const costTxt = (id, c) => (ITEMS[id].type === 'neg' ? '−' : '+') + c;
 function traitChip(id, combos, removable){
-  const it = ITEMS[id], c = effCost(id, combos);
+  const it = ITEMS[id], c = stageById(B.stage)?.mfree===id?0:effCost(id, combos);
   return `<${removable ? 'button' : 'span'} class="tc ${it.type}${removable ? '' : ' static'}" ${removable ? `data-act="item" data-id="${id}"` : ''} title="${esc(it.desc)}">${ico(id)} ${it.name} <em>${costTxt(id, c)}</em>${removable ? `<span class="x">${ico('close')}</span>` : ''}</${removable ? 'button' : 'span'}>`;
 }
 
 function rackHtml(st, combos){
-  const cost = loadoutCost(B.items);
-  let spent = 0, refund = 0;
-  for(const id of B.items){ const c = effCost(id, combos); if(ITEMS[id].type === 'neg') refund += c; else spent += c; }
-  const left = st.budget - cost, over = cost > st.budget;
-  const pct = over ? 100 : st.budget > 0 ? Math.max(0, Math.min(100, cost / st.budget * 100)) : 100;
-  let h = `<aside class="rack"><div class="rk-head"><h3>Your loadout</h3><button class="btn sm" data-act="decks">${ico('save')} Saved loadouts</button></div>`;
+  let h = `<aside class="rack"><div class="rk-head"><h3>${dual('Your loadout','装備構成')}</h3><button class="btn sm" data-act="decks">${ico('save')} ${dual('Saved sets','保存・読込')}</button></div>`;
+  h += pipGauge(st);
   h += '<div><div class="lbl">Character</div><div class="chars">';
   const locked = [];
   for(const [cid, c] of Object.entries(CHARACTERS)){
@@ -3036,13 +3102,11 @@ function rackHtml(st, combos){
     if(un) h += card;
     else locked.push(card);
   }
-  h += `</div><p class="class-desc">${esc(CHARACTERS[B.char].desc)}</p>`;
+  const tech=techniques[B.char];
+  h += `</div><p class="class-desc">${esc(CHARACTERS[B.char].desc)}</p>
+    <div class="move-card">${ico(B.char)} <b>${dual(tech[0],tech[1])}</b> <span>${dual('Right click','右クリック')} · ${tech[2]}s</span></div>`;
   if(locked.length) h += `<details class="locked-chars"><summary>${ico('lock')} <span>Locked classes</span> (${locked.length})</summary><div class="chars">${locked.join('')}</div></details>`;
   h += '</div>';
-  h += `<div class="gauge"><div class="lbl">Points</div><div class="gnum ${over ? 'over' : ''}"><b>${cost}</b><span>/ ${st.budget} budget</span></div>
-    <div class="gbar ${over ? 'over' : ''}"><i style="width:${pct}%"></i></div>
-    <div class="gsub"><span>Spent <b>${spent}</b></span><span>Refunded <b>${refund}</b></span>
-    ${over ? `<span class="bad">Over by <b>${-left}</b></span>` : st.dungeon ? `<span>Left <b>${left}</b></span>` : `<span>Left <b>${left}</b> → +${Math.min(10, left) * UNUSED_POINT_COINS} ${coinIco()} on clear</span>`}</div></div>`;
   const abl = B.items.filter(id => ITEMS[id].type === 'ability');
   h += `<div><div class="lbl"><span>Abilities</span><span>${abl.length} / ${MAX_ABILITIES}</span></div><div class="slots">`;
   for(let i = 0; i < MAX_ABILITIES; i++){
@@ -3068,6 +3132,7 @@ function previewHtml(st){
     <div class="rk-head"><h3>Your loadout</h3><button class="btn sm" data-act="decks">${ico('save')} Saved loadouts</button></div>
     <div class="pvrow"><span class="ci">${ico(B.char)}</span><span><b>${ch.name}</b><small>${ch.hp} HP · ${WEAPONS[ch.weapon].name}</small></span>
       <span class="pvpts ${over ? 'over' : ''}"><b>${cost} / ${st.budget}</b><small>${over ? `Over by ${cost - st.budget} pts` : 'points used'}</small></span></div>
+    ${pipGauge(st,true)}
     ${items.length ? `<div class="tchips">${items.map(id => traitChip(id, combos, false)).join('')}</div>` : '<div class="empty">Your loadout is empty. You can still start, but you will only have your weapon.</div>'}
     ${combos.map(c => `<div class="cmb"><b>${ico('spark')} ${c.name}</b>${c.desc}</div>`).join('')}
     <button class="btn wide" data-act="tab" data-id="loadout">${ico('edit')} Edit loadout</button>${starInfo()}</aside>`;
@@ -3078,6 +3143,7 @@ function renderLoadout(){
   let h = `<div class="target" style="--sc:${st.accent}"><span class="tn">B${n}</span>
     <span class="tt"><small>BUILDING FOR</small><b>Floor ${n} · ${dgThemeOf(n).name} · ${st.budget} pts</b></span>
     <span class="chips">${ruleChips(st)}</span>
+    <button class="btn sm debt-toggle" data-act="debt" aria-pressed="${!!B.debt}">${ico('lock')} ${dual('Debt trial','負債の試練')} −2pt · ${ico('coin')} ×1.6</button>
     <button class="btn sm" data-act="tab" data-id="dungeon">${ico('stairs')} Change floor</button></div>`;
   h += `<div class="play"><div>${poolHtml(st, combos)}</div>${rackHtml(st, combos)}</div>`;
   return h;
@@ -3178,13 +3244,7 @@ function renderHub(){
   }
   const launch = $('#launch');
   launch.hidden = tab !== 'loadout' && tab !== 'dungeon';
-  if(!launch.hidden){
-    const st = stageById(B.stage), errs = validate(st, B.char, B.items), cost = loadoutCost(B.items), ab = abilityCount(B.items);
-    if(!dgFloorUnlocked(B.floor)) errs.unshift('That floor is locked');
-    launch.innerHTML = `<div class="lstat"><span class="st ${errs.length ? 'bad' : 'good'}">${errs.length ? ico('warn') + ' ' + esc(errs[0]) : ico('check') + ' Ready to start'}</span>
-      <small>Floor ${B.floor} · ${cost} / ${st.budget} pts · ${ab} / ${MAX_ABILITIES} abilities</small></div>
-      <button class="go" data-act="start" ${errs.length ? 'disabled' : ''}>ENTER ${ico('play')}</button>`;
-  }
+  if(!launch.hidden)launch.innerHTML=launchStatus();
 }
 
 function discoverCombos(){
@@ -3224,6 +3284,7 @@ hub.addEventListener('click', e => {
     case 'title': showTitle(); return;
     case 'settings': openSettings(); return;
     case 'tab': tab = id; hub.scrollTop = 0; break;
+    case 'debt': B.debt=!B.debt;break;
     case 'char': B.char = id; break;
     case 'floor': {
       B.floor = +id;
@@ -3263,7 +3324,8 @@ hub.addEventListener('click', e => {
       resetArmed = false; save = defaultSave(); persist();
       B.stage = 'dg-ruins'; B.floor = 1; B.char = 'mage'; B.items = STARTER_LOADOUT.slice(); lastPulls = []; break;
   }
-  renderHub();
+  if(tab==='loadout' && ['item','clear','char'].includes(act))refreshRack(t,act,id);
+  else renderHub();
 });
 
 function openDecks(){
@@ -7977,7 +8039,7 @@ function starAura(a, p, time){
 
 function dgEnter(n){
   startRun(Object.assign({}, dgStageOf(n)), B.char, B.items.slice());
-  G.dg = {start:n, floor:0, carried:{coins:0, items:[]}, secured:{coins:0, items:[], chars:[]}, floorsCleared:0, roll:{t:0, cd:0, n:1, max:1, dx:0, dy:1},
+  G.dg = {start:n, debt:!!B.debt, floor:0, carried:{coins:0, items:[]}, secured:{coins:0, items:[], chars:[]}, floorsCleared:0, roll:{t:0, cd:0, n:1, max:1, dx:0, dy:1},
     sk:Object.assign({}, save.dg.skills)};   // the skill tree as it was when you went in
   document.body.classList.add('dg');
   $('#dgobj').hidden = $('#dgcarry').hidden = $('#rollBtn').hidden = false;
@@ -8453,7 +8515,7 @@ function dgFloorClear(){
   G.state = 'portal';
   joy.active = false; joy.dx = joy.dy = 0;
   sfx('portal');
-  const poorF = negF('poor'), fort = skV('fortune'), coins = Math.round(D.carried.coins * (1 - .5 * poorF) * (1 + fort) * (1 + posV('treasure')));
+  const poorF = negF('poor'), fort = skV('fortune'), coins = Math.round(D.carried.coins * (D.debt?1.6:1) * (1 - .5 * poorF) * (1 + fort) * (1 + posV('treasure')));
   const lines = [[`Coins you carried${poorF > 0 ? ' (Poor)' : ''}${fort ? ` (Treasure Hunter +${skPct(fort)})` : ''}`, coins]], unlocked = [];
   const skp = save.dg.cleared[n] ? 0 : skFloorPts(n), newChars = [];
   for(const id of D.carried.items) if(!isUnlocked(id)){ save.unlocked.push(id); unlocked.push(id); }
@@ -11531,7 +11593,7 @@ function regionAtlas(f){
 }
 function renderDungeon(){
   const f = DG_FLOORS[B.floor - 1];
-  return regionAtlas(f) + `<div class="play split">${dgBriefHtml(f)}${previewHtml(dgStageOf(B.floor))}</div>`;
+  return regionAtlas(f) + `<div class="play split">${dgBriefHtml(f)}${previewHtml(stageById(B.stage))}</div>`;
 }
 function dgStartFromHub(){
   const n = B.floor || 1;
@@ -21188,7 +21250,7 @@ function mFloorClear(){
   G.state = 'portal';
   joy.active = false; joy.dx = joy.dy = 0;
   sfx('portal');
-  const poorF = negF('poor'), fort = skV('fortune'), coins = Math.round(D.carried.coins * (1 - .5 * poorF) * (1 + fort) * (1 + posV('treasure')));
+  const poorF = negF('poor'), fort = skV('fortune'), coins = Math.round(D.carried.coins * (D.debt?1.6:1) * (1 - .5 * poorF) * (1 + fort) * (1 + posV('treasure')));
   const lines = [[`Coins you carried (Master ×${MASTER.coins})${poorF > 0 ? ' (Poor)' : ''}${fort ? ` (Treasure Hunter +${skPct(fort)})` : ''}`, coins]], unlocked = [];
   for(const id of D.carried.items) if(!isUnlocked(id)){ save.unlocked.push(id); unlocked.push(id); }
   const firstClear = !mCleared(n), skp = firstClear ? skFloorPts(n) : 0;
@@ -21280,7 +21342,7 @@ renderDungeon = function(){
   h += `<div class="pagehead"><div><h2>Master mode</h2><p>Every floor again, much harder: the same maps and enemies, with 5× HP, twice the damage, 1.5× speed and twice as many foes. Each master floor forces one negative trait.</p></div>
     <button class="btn ${sp ? 'hot' : 'ghost'}" data-act="tab" data-id="skills">${ico('skilltree')} Skill tree${sp ? ` · ${sp} point${sp > 1 ? 's' : ''} to spend` : ''}</button></div>`;
   h += regionAtlas(f);
-  h += `<div class="play split">${mBriefHtml(f)}${previewHtml(mStage(B.floor))}</div>`;
+  h += `<div class="play split">${mBriefHtml(f)}${previewHtml(stageById(B.stage))}</div>`;
   return h;
 };
 function mFloorCard(f){
@@ -21564,7 +21626,8 @@ hub.addEventListener('click', e => {
   const t = e.target.closest('[data-act="artPick"]');
   if(!t) return;
   const id = t.dataset.id;
-  B.art = B.art === id ? null : id; save.dg.art = B.art; persist(); sfx(B.art ? 'tick' : 'untick'); renderHub();
+  B.art = B.art === id ? null : id; save.dg.art = B.art; persist(); sfx(B.art ? 'tick' : 'untick');
+  for(const b of hub.querySelectorAll('.artchip')) b.classList.toggle('on',b.dataset.id===B.art);
 });
 (function(){
   const st = document.createElement('style');
@@ -22896,6 +22959,187 @@ function drawBlocks(){
   }
   for(const m of Object.values(D3.blocks))d3Used(m,m.count);
 }
+
+
+/* ---------- Loadout • one physical socket per point ---------- */
+Object.assign(I18N_JA,{
+  'Equip up to 3 · Cast or link to fire':'最大3枠 · 手動発動 / 射撃連動',
+  'Refund points · Mutate during a dive':'ポイント還元 · 探索中に変異できる'
+});
+function pipGauge(st,compact=false){
+  const combos=activeCombos(B.items),cells=[],debt=Math.max(0,-st.budget);
+  let refund=0;
+  for(const id of B.items){
+    const cost=effCost(id,combos),it=ITEMS[id];
+    if(it.type==='neg'){if(st.mfree!==id)refund+=cost;}
+    else for(let j=0;j<cost;j++)cells.push({id,type:it.type});
+  }
+  const capacity=Math.max(0,st.budget+refund),base=Math.max(st.budget,0),balance=st.budget+refund-cells.length;
+  const n=Math.max(capacity,cells.length),lock=Math.max(0,debt-refund);
+  let slots='';
+  for(let i=0;i<debt;i++)slots+=`<i class="socket ${i<refund?'paid':'debt'}">${ico(i<refund?'check':'lock')}</i>`;
+  for(let i=0;i<n;i++){
+    const c=cells[i],type=i>=capacity?'overflow':i>=base?'extra':'';
+    slots+=`<i class="socket ${type}" ${c?`title="${esc(tr(ITEMS[c.id].name))}"`:''}>${c?`<b class="${c.type}" data-cell="${c.id}"></b>`:''}</i>`;
+  }
+  const amount=balance<0?dual('OVER','超過'):dual('FREE','残り');
+  const row=`<div class="sockets" style="--count:${limit(n+debt,6,16)}" aria-label="${dual('Remaining','残り')} ${balance}">${slots||`<small>${dual('Equip a handicap to open sockets','ハンデを装備して枠を追加')}</small>`}</div>`;
+  if(compact)return row;
+  return `<section class="gauge ${balance<0?'negative':''}" aria-live="polite">
+    <div class="meter-title"><strong>${dual('Balance','天秤')}</strong>
+    <span>${dual('Base','基本')} <b>${st.budget}</b></span>
+    <span class="gain">${dual('Refund','還元')} <b>+${refund}</b></span>
+    <span>${dual('Cost','消費')} <b>−${cells.length}</b></span>
+    <div class="counter"><b>${Math.abs(balance)}</b> ${amount}</div></div>
+    ${row}
+    ${lock?`<small>${dual('Repay the red locks with handicaps first','先にハンデの還元で赤い負債を解除')}</small>`:''}
+    <div class="socket-key"><span>${dual('Ability','アビリティ')}</span><span>${dual('Trait','プラス特性')}</span><span>${dual('Extra slot','ハンデ枠')}</span></div>
+    </section>`;
+}
+function launchStatus(){
+  const st=stageById(B.stage),errs=validate(st,B.char,B.items),cost=loadoutCost(B.items),ab=abilityCount(B.items);
+  if(!dgFloorUnlocked(B.floor))errs.unshift('That floor is locked');
+  const status=B.master?'Master floor':'Floor';
+  return `<div class="lstat">
+    <span class="st ${errs.length?'bad':'good'}">${errs.length?ico('warn')+' '+esc(errs[0]):ico('check')+' Ready to start'}</span>
+    <small>${B.debt?dual('Debt trial · ','負債の試練 · '):''}${status} ${B.floor} · ${cost} / ${st.budget} pts · ${ab} / ${MAX_ABILITIES} abilities</small>
+    ${tab==='loadout'?pipGauge(st,true):''}</div>
+    <button class="go" data-act="start" ${errs.length?'disabled':''}>ENTER ${ico('play')}${cost>st.budget?`<span class="chained">${ico('lock')}</span>`:''}</button>`;
+}
+// Diff the parts that change. The scroll container, input, focus, open details and
+// equipped buttons stay in place, including during several rapid swaps.
+function patchNode(old,next){
+  if(old.nodeType!==next.nodeType||old.nodeName!==next.nodeName){
+    old.replaceWith(next);return;
+  }
+  if(old.nodeType===3){
+    if(old.data===next.data)return;
+    const p=old.parentElement;
+    if(!REDUCED&&p.matches('.gauge b,.pt b,.lvstar,.counter b')&&p.animate){
+      p.animate([{transform:'translateY(-45%)',opacity:.1},{transform:'translateY(12%)',offset:.67},{transform:'none',opacity:1}],{duration:210,easing:'ease-out'});
+    }
+    old.data=next.data;return;
+  }
+  if(old.nodeType!==1)return;
+  if(old.isEqualNode(next))return;
+  const was=old.className;
+  for(const a of old.getAttributeNames()){
+    if(a==='open'||(a==='hidden'&&old.matches('.it')))continue;
+    if(!next.hasAttribute(a))old.removeAttribute(a);
+  }
+  for(const a of next.getAttributeNames())if(old.getAttribute(a)!==next.getAttribute(a))old.setAttribute(a,next.getAttribute(a));
+  if(old.matches('.socket') && was!==old.className && !REDUCED && old.animate){
+    const unlocked=old.matches('.paid');
+    old.animate(unlocked?[{transform:'scale(1.6) rotate(26deg)',filter:'brightness(4)'},{transform:'none'}]:
+      [{transform:'translateX(14px)',opacity:.3},{transform:'none',opacity:1}],{duration:290,easing:'cubic-bezier(.2,1.6,.3,1)'});
+  }
+  const kids=[...next.childNodes];
+  for(let i=0;i<kids.length;i++){
+    if(!old.childNodes[i])old.append(kids[i]);
+    else patchNode(old.childNodes[i],kids[i]);
+  }
+  while(old.childNodes.length>kids.length)old.lastChild.remove();
+}
+function patchMarkup(el,markup,contents=false){
+  const frag=document.createRange().createContextualFragment(markup);
+  const next=contents?el.cloneNode(false):frag.firstElementChild;
+  if(contents)next.append(frag);
+  if(LANG==='ja')trNode(next);
+  patchNode(el,next);
+}
+function refreshRack(el,act,id){
+  const r=el.getBoundingClientRect(),st=stageById(B.stage),combos=activeCombos(B.items);
+  stopForecast();
+  const list=hub.querySelectorAll('.pool-group .it');
+  for(const b of list){
+    const k=b.dataset.id;
+    // Only the clicked card, combo partners, and the ability limit can change on a single selection.
+    if(act==='char'||(act==='item'&&k!==id&&ITEMS[k].type!=='ability'&&!COMBOS.some(c=>c.req.includes(k)&&c.req.includes(id))))continue;
+    patchMarkup(b,itemCard(k,st,combos));
+  }
+  patchMarkup($('.rack'),rackHtml(st,combos));
+  patchMarkup($('#launch'),launchStatus(),true);
+  filterPool();
+  save.cur={char:B.char,items:B.items.slice(),floor:B.floor};persist();
+  if(act==='item'&&B.items.includes(id))flyChip(r,id);
+}
+function flyChip(origin,id){
+  if(REDUCED||!Element.prototype.animate)return;
+  const target=hub.querySelector(`.rack [data-act=item][data-id="${id}"]`),rack=$('.rack');
+  if(!target||!rack)return;
+  let end=target.getBoundingClientRect(),area=target;
+  if(end.y<80||end.bottom>innerHeight-92){
+    area=innerWidth<=900?$('#launch .sockets'):$('.rack .gauge');
+    end=area.getBoundingClientRect();
+  }
+  const x=origin.x+28,y=origin.y+origin.height*.5,dx=end.x+end.width*.5-x,dy=end.y+end.height*.5-y;
+  const color={neg:'#ff6999',ability:'#ffb247',pos:'#5dedb2'}[ITEMS[id].type];
+  for(let i=0;i<5;i++){
+    const n=document.createElement('span');
+    n.className='fly-chip';n.style.cssText=`left:${x}px;top:${y}px;color:${color}`;
+    if(!i)n.innerHTML=ico(id);
+    document.body.append(n);
+    const anim=n.animate([
+      {transform:`translate(0,0) scale(${i?.26:1})`,opacity:1},
+      {transform:`translate(${dx*.47}px,${dy*.5-48}px) scale(${i?.18:1.12})`,offset:.48},
+      {transform:`translate(${dx}px,${dy}px) scale(.34)`,opacity:.2}
+    ],{duration:318,delay:i*16,easing:'cubic-bezier(.23,.56,.53,1)',fill:'both'});
+    anim.onfinish=()=>{
+      n.remove();
+      if(!i&&area.isConnected){
+        const weight=limit(effCost(id,activeCombos(B.items)),1,6);
+        const box=innerWidth>900?rack:area;
+        box.animate([{transform:'none'},{transform:`translateY(${weight*1.6}px)`,offset:.22},{transform:'none'}],
+          {duration:345,easing:'cubic-bezier(.2,1.6,.3,1)'});
+        area.animate([{filter:'brightness(1.85)'},{filter:'none'}],{duration:310});
+      }
+    };
+  }
+}
+
+
+function stopForecast(){
+  $('#forecast')?.remove();
+  for(const n of hub.querySelectorAll('.foreseen'))n.classList.remove('foreseen');
+}
+function forecast(card){
+  stopForecast();
+  const id=card.dataset.id;
+  if(card.disabled||B.items.includes(id)||!comboHint(id,false))return;
+  const all=activeCombos([...B.items,id]).filter(c=>c.req.includes(id));
+  const sparks=document.createElement('div');sparks.id='forecast';
+  const a=card.getBoundingClientRect(),x=a.right-22,y=a.y+5;
+  let lines='',diff=loadoutCost([...B.items,id])-loadoutCost(B.items);
+  const tag=document.createElement('div');tag.className='net';
+  const delta=stageById(B.stage).budget-loadoutCost(B.items)-diff;
+  tag.textContent=dual('After','装備後')+' '+(delta>=0?'+':'')+delta+' pt';
+  tag.style.left=limit(x-96,5,innerWidth-117)+'px';tag.style.top=limit(a.y-22,66,innerHeight-100)+'px';
+  card.classList.add('foreseen');
+  for(const k of new Set(all.flatMap(c=>c.req).filter(k=>k!==id))){
+    const targets=hub.querySelectorAll(`[data-act=item][data-id="${k}"]`);
+    let b=[...targets].reverse().find(el=>{
+      const box=el.getBoundingClientRect();return box.width&&box.y>64&&box.bottom<innerHeight-64;
+    });
+    if(!b)b=innerWidth>900?$('.rack .sockets'):$('#launch .sockets');
+    b.classList.add('foreseen');
+    const rect=b.getBoundingClientRect(),u=rect.x+rect.width/2,w=rect.y+6;
+    let path=`M${x} ${y}`;
+    for(let j=1;j<14;j++)path+=` L${x+(u-x)*j/14+rand(-8,8)} ${y+(w-y)*j/14+rand(-9,9)}`;
+    lines+=`<path d="${path} L${u} ${w}"/>`;
+  }
+  if(!REDUCED)sparks.innerHTML=`<svg width="100%" height="100%" fill="none" stroke="#edbbff" stroke-width="1.8">${lines}</svg>`;
+  sparks.append(tag);document.body.append(sparks);
+}
+for(const event of ['pointerover','focusin'])hub.addEventListener(event,e=>{
+  const b=e.target.closest('.it[data-id]');
+  if(b&&!b.contains(e.relatedTarget))forecast(b);
+});
+for(const event of ['pointerout','focusout'])hub.addEventListener(event,e=>{
+  const b=e.target.closest('.it[data-id]');
+  if(b&&!b.contains(e.relatedTarget))stopForecast();
+});
+hub.addEventListener('scroll',stopForecast,true);
+addEventListener('resize',stopForecast);
 
 /* ---------- performance monitor (test builds): live numbers to find what makes a long session heavy ----------
    Settings -> Performance monitor. A small panel in the corner: frame time and fps (average and worst of the last
