@@ -787,6 +787,10 @@ body.dg #icons{max-width:calc(100vw - 176px)}
   .foreseen .pt b{animation:precombo .52s ease-in-out infinite alternate}
   #forecast path{stroke-dasharray:21 6;animation:liveWire .65s linear infinite}
 }
+@media (max-width:680px) and (prefers-reduced-motion:no-preference){
+  .socket.extra{animation-name:socketJoin}
+}
+@keyframes socketJoin{from{opacity:0;transform:translateY(8px) scale(.75)}}
 @keyframes connect{from{opacity:0;transform:translateX(35px)}}
 @keyframes socketFill{from{opacity:0;transform:translateY(-12px) scale(.5)}}
 @keyframes reject{15%,55%{transform:translateX(2px)}35%,75%{transform:translateX(-2px)}}
@@ -983,6 +987,28 @@ body[data-still] *{animation-duration:.001ms!important;animation-delay:0s!import
 .start-stats span+span .ico{color:#ffca71}
 .start-stats span+span+span .ico{color:#6de8d9}
 @media(max-width:390px){.start-stats span .ico{display:none}.start-stats span{font-size:10px}}
+
+/* On landscape phones both rewards and the risk must fit above the fold. */
+@media (max-height:520px) and (min-width:540px){
+  #modal:has(.gate-panel){padding-block:5px}
+  .mbox.gate-panel{padding:10px 16px}
+  .gate-panel .route-caption{margin:0 0 3px;font-size:11px}
+  .gate-panel h2{font-size:21px;margin:0 0 5px}
+  .gate-panel .medals{margin:3px 0;font-size:12px}
+  .gate-panel .run-stats{font-size:12px}
+  .gate-panel .haul{padding:4px 0 9px}
+  .gate-panel .gate-card{padding:9px 12px;gap:4px}
+  .gate-panel .gate-card strong,.gate-panel .gate-card b{font-size:18px}
+  .gate-panel .gate-card small{font-size:12px;line-height:1.4;min-height:0}
+  .gate-panel .gate-card i{font-size:10px}
+  .gate-panel .mfoot{margin-top:8px}
+  .gate-panel .mfoot button{padding:7px 16px}
+}
+@media (max-height:360px) and (min-width:540px){
+  .gate-panel .gate-card:not([data-pact]){grid-template-columns:1fr auto;align-items:center}
+  .gate-panel .gate-card:not([data-pact]) i{display:none}
+  .gate-panel .gate-card small{grid-column:1/-1}
+}
 
 </style>
 </head>
@@ -23820,6 +23846,8 @@ function worldTag(x,h,y,color,label){
   ctx.textBaseline='middle';
   const w=ctx.measureText(label).width+23;
   s[0]=limit(s[0],w/2+4,W-w/2-4);
+  // Keep projected labels clear of the run timer and the loot counter.
+  if(s[0]-w/2<110 && s[1]>62 && s[1]<142) s[1]=142;
   ctx.fillStyle='#071225ed';ctx.strokeStyle=color;ctx.lineWidth=1.6;
   ctx.beginPath();ctx.roundRect(s[0]-w/2,s[1]-12,w,24,5);ctx.fill();ctx.stroke();
   ctx.fillStyle=color;ctx.fillText(label,s[0],s[1]);ctx.restore();

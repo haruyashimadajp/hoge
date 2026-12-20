@@ -1,68 +1,56 @@
-# Loadout Survivors
+# Loadout Survivors Dungeon · 6.3astra
 
-A browser survivor-like dungeon crawler with a deckbuilding twist. Open `index.html` in a modern browser with WebGL 2. The file contains the artwork, the game and [Three.js](https://threejs.org) 0.165.0. Browsers with gzip decompression and module loading from blob URLs can run the game offline. Two CDNs provide a fallback for the engine. Web fonts are optional.
+6つの地域、通常30階とマスター30階を攻略する、肩越し視点のアクションRPG。弱点を狙い、拾ったブロックでその階の法則を書き換えよう。ボスを倒したら、戦利品を持ち帰るか、さらに深く潜るかを選べます。
 
-## Playing this edition
+A single-file, third-person dungeon crawler. Aim for weak spots, build your own floor rules and decide how much treasure to risk on the way down. Choose from ten classes across six regions, with 30 Normal and 30 Master floors.
 
-- **Start** opens a region atlas. Pick a region to return to its deepest open floor, then choose any unlocked floor there. The briefing lists rewards, enemies and the current loadout. Normal and Master each have their own floor records.
-- **Loadout** lets you search unlocked items by name or effect. **Fits now** checks the resulting budget, combo discounts, slots and floor rules. **Forms a combo** finds partners for equipped items. Combine the filters to find a combo you can use immediately.
-- **Move** with WASD, the arrow keys or a drag. Attacks are automatic. Roll with Space, Shift or the roll button. Q or E uses a healing flask once unlocked. Esc or P pauses. Pick upgrade cards with the number keys or a tap.
-- **Map** pauses the floor. Press M or tap the minimap, then select explored ground and resume. Turquoise lights trace a walking route over discovered tiles. Changing gates, bridges and hazards can break that route. The map counts fixed treasure chests. It marks discovered, unopened ones in gold.
-- **Starfall** starts each floor at 70%. Kills give 5%, elite kills 18%, perfect dodges 18% once per roll, and chests 25%. A live kill chain or boss fight restores 3% per second. At full charge, press F or tap the star. It clears nearby shots, protects you for 0.45 s and strikes visible nearby targets four times as you move. Elites and bosses take double base damage.
-- **Sigils** come from the first two chests you open per floor, including dropped chests. Pick one, then take the usual chest upgrade. Mix two effects or choose the same one twice to evolve it. Solar Flare adds 50% damage, then doubles base damage and repeats the last hit. Moon Frost slows ordinary enemies and clears bullets with every pulse, then extends range and protection to 1.6 s. Tempest adds two hits per rank and at rank two returns 25% charge after the eighth hit.
-- **Medals** reward reaching the portal, opening all fixed chests and making three perfect dodges. Each new medal pays 25 coins once at the portal. You can earn them on different visits. The best floor time and medals are stored in `save.dg.records`, keyed by B or M and floor number. Defeat offers a fresh attempt on that floor.
+## 起動 / Run locally
 
-## Core idea
+リポジトリのルートで次のコマンドを実行し、WebGL 2 対応のブラウザで [localhost:3000](http://127.0.0.1:3000/) を開いてください。ビルドや依存パッケージの導入は不要です。
 
-- Before each dive, build a **loadout** of abilities and traits.
-- Pick one of ten **classes** (`part36_classes.js`), each with its own weapon and 3D model. Mage and Knight are there from the start (the Knight from floor 1); the others come with a first clear:
-  - Knight: Cleave's reach grows 15% a level, so it is 2.5× as long at Lv 10 (95 → 237.5).
-  - Ranger (floor 3): Longbow, piercing arrows at long range.
-  - Rogue (floor 5): Throwing Daggers in a fan, +20% crit chance on them, the fastest class; at Lv 10 each dagger pierces one enemy.
-  - Gunner (floor 7): Scattergun, 12 damage per pellet at Lv 1, short-range pellets that each go through one enemy, one knockback per blast.
-  - Lancer (floor 9): Spear Thrust, hits a whole line, 2 armor.
-  - Priest (floor 12): Holy Aura, burns everything around you and heals a little with every pulse that hits.
-  - Berserker (floor 14): Whirling Axe all around; damage up to ×2 as your HP runs out.
-  - Elementalist (floor 17): bolts that cycle fire (splash), ice (slow) and storm (chains to 2 more).
-  - Necromancer (floor 21): Soul Bolts; kills may rise as skeletons that fight for 10 s (up to 2–5 at once, by weapon level).
-  A save that already cleared those floors gets the classes when it loads. Multishot adds arrows, daggers, pellets, thrusts, bolts and skeletons.
-- Abilities and positive traits **cost** points, shown as +n. Negative traits **give points back**, shown as −n.
-- There are 15 abilities, 46 positive traits and 27 negative traits. The newer traits change how you play instead of adding to a stat, and several are modelled on the set effects of the L2 Artifacts Minecraft mod. For example:
-  - **Sword of Damocles** (+3): damage +100% at full HP, but you die if your HP drops below 40%.
-  - **Perfectionist** (+3): at full HP you build barriers that each block a whole hit.
-  - **Cold Blood** (+5): no single hit can take more than 12% of your max HP, but every kill costs you a little HP.
-  - **Ancient Scroll** (+4): keep moving for Wind (speed), stand still for Mountain (damage taken −50%).
-  - **Multishot** (+5): +1 projectile for the weapon and every counted ability (Arcane Bolt, Orbit Blades, Fireball, Drone, Lightning, Boomerang, Chain Lightning jumps, Meteor, Piercing Lance, Blade Storm); +2 at Lv 4, +3 at Lv 8. It cannot be forged.
-  - Also Loaded Dice, Frostbite, Spore Burst, Gilded, Lone Marksman, Saint's Vow, Powder Keg, Riposte (perfect dodges) and Glutton.
-  - The big, expensive ones: Overdrive (+6, every 18 s all cooldowns run 2.5× faster for 6 s), Titan (+6, barge through enemies), Phoenix (+5), Echo (+7, abilities fire twice), Midas Touch (+4, kills turn to gold) and Bullet Time (+6, rolls slow time).
-  - Negative traits work the same way. Doomed (−6) sends an unkillable Death after you 75 s into each floor. It drifts slowly (30% of the speed it once had) but its touch cannot be blocked: shields, barriers, wards and misses do not stop it. Others are Lingering Wounds (hits shrink your max HP), Volatile Foes (enemies burst on death), Restless Dead (kills rise again) and Withered (healing −70%).
-- The total must fit the **budget** of the theme you are diving into.
-- The loadout you are building (character, items and starting floor) is saved, so it is still there when you reopen the game.
-- Some pairs form **combos** (set bonuses) that change costs or effects, for example Perfect Edge (Damocles + Perfectionist), Bullet Dance (Bullet Time + Riposte) and Cheat Death (Phoenix + Doomed).
-- **Stat formulas** (`part35_formulas.js`): every stat is (sum of its flat values) × (each multiplier, multiplied together). For example max HP = (character HP + Glutton − Lingering Wounds) × character Forge × (1 + Tough) × (1 − 0.5 × Fragile) × (1 + Vitality), and Reservoir Heart ×1.6 on top. Cooldowns are (1 − Haste) × (1 + 0.4 × Slow Hands) × (1 − Quick Hands) and damage taken is (1 + 0.3 × Brittle) × (1 − Bulwark), each term at least 0.01. A hit on you deals max(1, (hit − armor) × (Master mode ? 2 : 1) × damage taken).
-- Negative trait numbers: Sluggish −40% speed, Cursed +60% enemy HP, Hunted +25% enemy speed, Slow Hands +40% cooldowns, Swarmed +40% enemies (each worth less XP, so a floor pays the same), Bad Omen +80% HP and +40% damage for elites and bosses (and elites use their special more often).
-- In a run, each level-up is a small upgrade: weapon and abilities go to Lv 10, positive traits to Lv 8, and a negative trait can be **overcome** in 10 steps (Rigid and Grounded, which are either on or off, in one). Cards show the exact before → after numbers. The step that takes a weapon, ability or positive trait to its top level counts double: every number moves twice as far as from the level below (counts too; caps still hold).
-- A card is only offered when picking it changes something on this floor (`upgUseless`). For example, Second Wind is not offered once you have revived, when Last Breath already brings you back at full HP, or when Phoenix revives you instead; roll upgrades wait until Grounded is overcome; Heal is not offered at full HP.
-- Runs have elites, treasure chests, drops (heal, magnet, bomb) and a kill chain that boosts XP.
-- New items come from first clears, relic drops and the **gacha**. The first clear of floor 1 also unlocks the Knight.
-- Loadouts can be saved to 6 slots.
-- **Language**: English or Japanese (Settings → Language). The first time, the game follows the browser's language. The choice is kept apart from the save (`ls-lang` in local storage), so erasing progress keeps it; changing it reloads the page, or applies the next time the game opens if a floor is in progress.
-- **Debug mode** (test builds only): builds made on the `dungeon-test` branch add Settings → Debug mode (`part33_debug.js`, `part34_debug_late.js`). It switches to a separate save (`loadout-survivors-v1-debug`) in which every item, character and artifact is unlocked, coins and master stars never run out, the Forge and Master mode are open and every floor can be played; the real save is not read or written while it is on. Builds on `dungeon` leave it out.
-- **Erasing progress**: only from Settings → Danger zone, and only after typing RESET (there is no reset button under the hub any more, where a quick double tap could erase a save). The erased save is kept in local storage (`loadout-survivors-v1-backup`), and Settings offers to restore it; restoring swaps the two, so it can be undone too.
-- **Watch demo** on the title screen plays a real dungeon floor. A hero walks the map, fights whatever comes and moves on to another floor every 40 seconds (`tdemoFrame`). It cannot die, saves nothing and makes no sound. Without WebGL the old 2D demo shows instead. **Cover art** returns to the illustrated menu.
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1
+```
 
-The game used to have a second, 2D mode of ten timed survival stages. It was removed so everything happens in the dungeon; its last version is kept for reference in `reference/stages-2d.html` (it still plays on its own). The stages' first-clear items moved to the dungeon floors with the same number, and the 2D engine underneath (movement, weapons, enemies, level-ups) is what the dungeon runs on.
+The game, art and [Three.js](https://threejs.org) r165 are bundled in `index.html`. Modern browsers can inflate the engine locally with `DecompressionStream` and import a blob URL. There are CDN fallbacks. Web fonts are optional. Music and effects use Web Audio.
 
-## The dungeon
+**セーブはブラウザ内に保存されます。** 同じ端末・ブラウザ・URLで遊んでください。ホスト名やポートが変わると別のセーブになります。訓練場では報酬や進行は記録されません。
 
-Seen from behind and above, in the style of Minecraft Dungeons. It follows the dungeon design notes on floor structure, the death penalty, the first theme and enemy families:
+Progress is stored in local storage for the current browser and origin. Use the same host and port next time. Training doesn't record rewards or progress.
 
-- 100 floors in 20 themes of 5 floors are planned. Six themes are built: **Mossy Ruins** (floors 1–5), **Flooded Aqueducts** (floors 6–10), **Ember Mines** (floors 11–15), **Sky Archipelago** (floors 16–20), **Candy Factory** (floors 21–25) and **Neon Night City** (floors 26–30). The plan for all 100 floors is a shared document that is edited by hand.
-- Every floor is a large hand-made map (about 7–10 minutes for a full clear) with its own floor boss. The last floor of a theme ends with the floor boss and then the theme boss, back to back.
-- Enemy HP grows with the floor: the extra over floor 1 is doubled from the hand-set values (`DG_HP_GROW`), so ×2.4 on floor 5, ×3.5 on floor 10, ×4 on floor 15 and ×5.6 on floor 20. Bosses grow by the same factor, and from floor 11 on they have 2.5× that HP on top (`DG_BOSS_HP_DEEP`, the Forge King's arms included): 58,500 on floor 11, 84,000 on floor 15, 93,300 + 131,500 on floor 20.
-- Each floor starts you back at level 1 with your bare loadout, and each level needs 1.1× the XP of the one before (`DG_XP_GROWTH`). XP gems stay where enemies fall.
-- Every boss has several attacks of its own (for example the Broodmother's web shots, egg sacs, web field, pounce, venom spray and spiderlings); the attack list is `patterns` in its `SKINS` entry, and the attacks live in `bossStep()`. Bosses never throw just one thing: boulders, anchors, pearls, coral javelins and wreckage come in volleys, often bursting into shards where they land, and each thrown object has its own 3D model.
-- Enemies get tougher the farther they are from the floor's start: from ×0.8 next to the start up to ×4 health and ×2 damage at the far end, rising evenly in between (`DG_DIST`). Every enemy hit (touch, shots, hazards, boss attacks) also grows 2% a floor, compounding: ×1.2 on floor 10, ×1.61 on floor 25. Far-away enemies are also bigger and give up to twice the XP.
+## 最初の冒険 / First run
+
+1. **訓練場**で各キャラの通常攻撃と固有技を試せます。Lv1 と最終進化の Lv5 を切り替えて、ダメージや使い勝手を比べてください。訓練中は Y で再選択できます。
+2. **ロードアウト**では1マスが1ポイント。ハンデを入れるとピンクの枠が増えます。アビリティは3つまで。組み合わせによる割引と開始時の能力値を確認してから出発しましょう。負債の試練は予算−2で、持ち帰るコインが60％増えます。
+3. **1階の祭壇**では水色のブロックを X で拾い、同じ色の穴を狙って攻撃。橙色も同様に装填すると3秒後に法則が発動します。まずは走り続けて落雷を起こしてみましょう。別のブロックで上書きできます。
+4. **現地契約**では天使から Lv3 の能力を借りるか、最大 HP の12％を支払って悪魔の武器を得られます。契約も法則もその階に限り有効です。
+5. **戦闘**では弱点を狙って経験値を引き寄せ、敵の攻撃が当たる直前に回避して反撃。エリートとボスには弱点・連撃の締め・固有技・反撃で照準の4マスをためると、2.4秒間ダメージが35％増えます。武器と能力はそれぞれ Lv5 で最終進化し、プレイヤーが Lv5 に達した後も熟練強化を選べます。
+6. **青い門で帰還**すると報酬が確定します。赤い門で進むとビルドを引き継ぎ、敵も強くなります。同じ地域で最大5階連続、報酬倍率は ×1 → ×1.5 → ×2.2 → ×3.5 → ×5。倒れたり途中で諦めたりすると、未確定の戦利品や踏破記録を失います。
+
+Try a class in Training at level 1 or 5. In Loadout, take handicaps for more points and combine compatible items for discounts. On B1, carry the blue cube to the altar, aim for the blue socket and fire. Repeat with orange and wait three seconds. Keep moving to call lightning. Swap cubes to change the rule. Pacts and rules last one floor.
+
+Hit weak spots, finish combos and roll just before impact. Four marks break an elite or boss's guard for 2.4 seconds. After the boss, take **blue** to bank your haul or **red** to carry your build deeper into the region. Cash out after up to five floors for up to ×5 rewards. Death or abandonment forfeits all unbanked loot and records.
+
+## 操作 / Controls
+
+| アクション / Action | PC | 標準パッド / Gamepad |
+| --- | --- | --- |
+| 移動・照準 / Move and aim | WASD・矢印 / Mouse | 左・右スティック / L・R |
+| 攻撃・固有技 / Fire and technique | 左長押し・右クリック / J・K | RT・LT |
+| 回避 / Roll | Space・Shift | A |
+| 拾う・置く・契約 / Interact | X | X |
+| アビリティ / Abilities | E・R・C・V | LB・RB・↑・↓ |
+| 星降り・回復薬 / Starfall and flask | F・Q | B・Y |
+| 道案内・振り向く / Route and quick turn | T・Z | →・← |
+| 地図・一時停止 / Map and pause | M・P または Esc | Select・Start |
+
+- H で視点を水平に戻します。強化は1〜4で選択、R で引き直し。LINK は攻撃連動、GUARD は自動防御です。地図で探索済みの場所を選ぶと経路が表示されます。
+- **タッチ**は左側をドラッグして移動、右側で視点操作。照準ボタンを押したまま指を動かすと狙いながら攻撃できます。
+- **Touch** uses the left side for movement and the right for aim. Drag the fire button to aim while shooting. On PC, H levels the camera, 1–4 select upgrades and R rerolls. LINK abilities follow attacks and GUARD is passive. Choose explored ground on the map to plot a route.
+
+<details>
+<summary>地域ごとの仕掛けとボス / Floor mechanics and bosses (spoilers)</summary>
+
 - Floor 5 is a long sealed corridor: iron gates drop in front of you and behind you, and four waves attack in each section. There is no way back.
 - Mossy Ruins gimmicks: spider webs slow you (floor 2), cracked floor falls away (floor 3), moss pools poison you (floor 4). Enemy families: Ruin Revenants (melee), Stone-eater Spiders (poison), Ruin Archers (ranged).
 - In the Flooded Aqueducts every floor has a job to do before its boss gate unlocks (`objective` in each `DG_FLOORS` entry), its own map shape, its own light and colours (`look`, see `D3FLOOR`), and a signature enemy:
@@ -71,7 +59,7 @@ Seen from behind and above, in the style of Minecraft Dungeons. It follows the d
   - Floor 8, Lightless Channels: a dark labyrinth. Light all six lanterns. **Lurking Anglers** wait at dead ends with lures that glow like lanterns, then lunge. Bubble Sirens, Electric Eels and Glow Jellyfish fill the channels.
   - Floor 9, Flood Halls: three great halls flood and drain on a cycle. Restart three pumps by staying next to each until it runs while eels and **Tide Wraiths** come out of the water; a running pump drains its hall for good.
   - Floor 10, Bottom of the Great Reservoir: a black lake of walkways and islands, and something enormous swims after anyone in the water (stay on the walkways). Board the Drowned Admiral's wreck and beat him on its deck; the reservoir then drains, the lair gates open, and the Leviathan waits in its pool. **Leviathan Spawn** leap out of the lake at you.
-- The Ember Mines are an old dwarven mine over a sea of magma, and the hardest theme so far: tougher enemies (Kobold Miners in swarms, Kobold Sappers with dynamite, Magma Slimes that leave burning ground and split, Ember Bats that swoop, armored Rock Golems with shockwaves, Crystal Golems that burst into shards, blinking Forge Imps), higher floor multipliers and a 2-point loadout budget. Lava (`%`) blocks walking but not shots. Every floor has its own job (`objective`):
+- The Ember Mines are an old dwarven mine over a sea of magma, with tougher enemies (Kobold Miners in swarms, Kobold Sappers with dynamite, Magma Slimes that leave burning ground and split, Ember Bats that swoop, armored Rock Golems with shockwaves, Crystal Golems that burst into shards, blinking Forge Imps), higher floor multipliers and a 2-point loadout budget. Lava (`%`) blocks walking but not shots. Every floor has its own job (`objective`):
   - Floor 11, The Cart Line: escort the ore cart up a long rail line. It only rolls while you stay next to it and no enemy blocks it, and at three stations the kobolds attack it. Runaway carts race down the side tracks (`runaway` in the floor's entry) and hit anything in their way, kobolds included. Boss: Gearjaw on his drill cart.
   - Floor 12, Blasting Galleries: take dynamite from a crate, carry it (slower, and a hit knocks it out of your hands) to one of four rubble seams, and get clear before it blows. Boss: Blastback, the demolition golem.
   - Floor 13, Furnace Halls: a heat meter fills near furnaces and on hot grates; past 100 you burn until you cool off in a trough. Vent three furnaces by staying in their rings while the heat climbs. Boss: the Furnace Heart, which never moves and sweeps the room with turning flame jets.
@@ -97,28 +85,12 @@ Seen from behind and above, in the style of Minecraft Dungeons. It follows the d
   - Floor 30, Megacorp Penthouse: a stepped tower of four office floors ringed by glass walls, each stair on a different side. Unlock the security lock on floors one to four. Then the CEO (laser cane, briefcase bombs, ninja guards, contract rain, a dash), and the Mecha Suit in three phases (missiles, a sweeping gatling, stomps, a rocket punch, a swinging mega laser).
 - Height floors are flagged by `D3.hi` (the Sky, floors 24–25 and floors 26 and 30): the height map, cliffs and clouds below come from the Sky's code, with candy materials swapped in.
 - From floor 20 on, enemies can carry **traits** of their own, modelled on the L2 Hostility mod (`HTRAITS`): Fiery, Invisible, Protection, Regenerate, Speedy, Tank, Seeker, Gravity, Counter Strike, Adaptive, Reflect, Grenade, Split, Drain, Blinder, Stray, Poisonous, and for elites and bosses Dementor, Teleport, Repelling, Pulling, Undying and Killer Aura. Some normal enemies get one, elites always get one or two, and bosses at least one. In Master mode traits appear on every floor. Their names float over them and sit next to the boss's name.
-- **Elites** are much tougher than normal enemies (about 12.6× HP and +1 armor), and each enemy type's elite has one special attack of its own, named in the floor brief and shouted when it is used: for example the Revenant's Grave Slam (a leap onto you), the Siren's Siren Song (drags you in), the Sapper's Bundle Charge (lobbed dynamite) and the Kobold Miner's Foreman's Call (calls more kobolds). Every special shows a warning first. The data is `ELITE_SP`.
-- Elites and bosses drop **relics**, locked items that match their family.
-- Coins and relics you pick up are only kept when you step into the exit portal after the boss. If you die you go back to base and lose only what you had not secured.
-- Each portal you reach lets you start from the next floor later (fast travel).
-- First-clear rewards are also handed over when the game loads for floors a save had already cleared before the reward existed (for example the Knight on floor 1, which was a 2D-stage reward before the stages were removed).
-- The dodge roll (Space or the roll button) makes you untouchable for a moment and breaks webs. You move in steps of at most 8 px with a wall check after each (a roll covers up to 35 px in a frame, and used to slip through one-tile walls and closed gates).
-- On a touch screen, a long press selects no text, and swipes never reach the browser (some in-app browsers closed the page on a downward swipe), except where a list can still scroll.
-- Each theme has one point budget for the loadout: 5 points for Mossy Ruins, 3 for Flooded Aqueducts, 2 for the Ember Mines and the Sky Archipelago. A theme can also force or ban items (the Sky Archipelago forces Marked and bans Grounded and Heavy Feet).
-- **The Forge** (the Forge tab) turns coins into permanent upgrades (`part25_forge.js` in the build, saved as `save.forge`). It opens once floor 10 is cleared; until then its tab shows a lock and what it will offer, and when it opens the tab says NEW:
-  - Stars open with depth (`FG_STAR_FLOOR`): ★1–3 when floor 10 is cleared, ★4 with floor 15, ★5 with floor 20, ★6 (the first master star) with floor 25, then one more every 5 floors up to ★10 with floor 45. Until a star's floor is cleared its button shows that floor.
-  - Abilities and positive traits get stars, ★1 to ★5, for 200 / 400 / 800 / 1600 / 3200 coins (6200 for all five). Stars 1–4 make every number of the item 10% stronger each and star 5 20% (+60% at ★5), what each level-up adds included: damage, radius, chances and bonuses are multiplied by 1 + the bonus, cooldowns and other lower-is-better numbers divided by it. With **master stars** (from Master mode) a ★5 item goes on to ★6–★10: 6400 / 12800 / 25600 / 51200 coins + 1 master star each, then 102400 coins + 2 master stars; +15% each for ★6–★9 and +80% for ★10 (+200% in all, `FG_STAR_BONUS`). Counts (blades, fireballs, drones, chain jumps, barriers) stay whole and do not change, and a few numbers are capped so they stay sane (for example Haste and Bulwark at 60%, Second Wind at 100%). Forged items show their stars in the loadout.
-  - Characters can be upgraded 30 times, each +5% max HP and +5% damage. Upgrade k costs 100 + 50·k·(k − 1): 100, 200, 400, 700, 1100, 1600, 2200 … 43,600 for the 30th (452,500 in all).
-  - Negative traits cannot be forged.
-- **Master mode** (`part31_master.js`) opens once floor 20 is cleared: a Normal / Master switch at the top of the Dungeon tab. Every floor gets a master version with the same map, enemies and layout, but:
-  - enemies have 5× HP, all damage you take is doubled, enemies move and attack 1.5× as fast (their AI clock runs 1.5×), and every floor spawn gets a twin (elites and what bosses or elites call in do not);
-  - any monster can carry traits, elites and bosses always; bosses' and elites' shots fly 20% faster and their circles, beams and waves are 20% larger; every boss gets one new attack (Master Nova, Starfall, Cross Beams, Seeker Orbs or Quake) and every elite a second special it alternates with its own;
-  - XP ×1.5 and every coin ×3;
-  - each master floor forces one negative trait (`MASTER_NEG`) that gives no points back, so the budget is the same as on the normal floor;
-  - master floor n needs floor n and master floor n − 1 cleared (master floor 1: floor 20); within a theme you can descend to the next master floor, and the forced trait changes with the floor;
-  - the first clear gives a master star, the floor's artifact, ×3 the floor's first-clear coins and the floor's skill points. Progress is `save.dg.m`, stars `save.dg.mstars`.
-- **Artifacts** (`part32_artifacts.js`): one per master floor, `save.dg.arts`. Equip one at a time in the Loadout tab (no points), on normal and master floors: Mossheart (healing ×2), Bone Abacus (+1% damage per 5 kills on the floor, up to +150%), Hawk's Eye (the first hit on each enemy ×3), Shieldwall Sigil (a ward every 10 s blocks a hit), Revenant Crown (enemies near you when you are hurt take +50% from you for 5 s), Tide Charm (rolls recharge 40% faster and send out a wave), Siren's Mirror (every third shot that hits you is turned back for triple its damage), Drowned Locket (pickup range ×3, XP +50%), Deepglass Lens (+50% on bosses and elites, +2% per enemy near you), Reservoir Heart (max HP +60%, and 60% of each hit spread over 3 s), Ember Core (burning hits), Blasting Cap (a wide explosive hit every 2.5 s), Furnace Bellows (abilities −25% cooldown, +25% damage), Prism Shard (hits in a row on one enemy ramp up: +6% each to +60%, on a boss +1% each to +200%), Forge Hammer (every 4th hit ×3), Featherfall Cloak (+30% speed, a 90% smaller hitbox, free falls), Gust Echo (weapon hits strike again for 40% on the target and enemies close to it), Anchor Knot (no slows, roots or drags, free falls, +4 armor), Thunder Rod (lightning on the toughest enemy every 1.8 s, and +50% damage and +25% speed after being hurt), Admiral's Compass (more choices and rerolls), Sugar Rush Pop (kill streak speed and cooldowns), Chocolate Box (one more pick per treasure), Secret Recipe (level-ups overcome negative traits), Cloud Bell (25% of hits miss), Cake Knife (+50% on enemies below half HP), and from Neon Night City (`part41_artifacts_neon.js`): Zip Cord (every 5 s a roll becomes a dash that hits for 3× weapon), Credit Chip (+1% damage per 15 unsecured coins, up to +60%), Road Flare (a burning flare every 4 s), Backdoor (every 4th weapon attack also hits the toughest enemy nearby for 3× weapon) and Stock Options (each elite killed on a floor: +12% damage, +8% speed, up to 5).
-- **Skill tree** (the Skills tab): the first clear of a floor gives 1 skill point, and every fifth floor gives 2 (master floors the same again). Each rank of a skill costs one point more than the rank before it (1, then 2, then 3 …); the three capstones cost a flat 3. Three branches: Agility (roll cooldown, roll distance, move speed, longer i-frames, Tailwind, Water Strider, and Double Roll at the end), Might (damage, cooldowns, crits, Giant Slayer, Head Start, XP, and Overkill) and Survival (max HP, armor, pickup range, a Healing Flask, coins, Lantern Bearer, and Last Stand). A branch's middle row opens after 4 points in its first row, its last row after 10. You can take points back out at any time. Skills only work in the dungeon; the data is `DG_SKILLS`.
+
+</details>
+
+## Development
+
+Edit `index.html` directly. To test a change, reload the page, try the class in Training, then play a regular floor and return through the blue exit. Check saved progress after reloading. Changes to combat or rewards should also be checked on a red descent and a failed run.
 
 ## Performance
 
@@ -128,7 +100,7 @@ Seen from behind and above, in the style of Minecraft Dungeons. It follows the d
 - Only five point lights exist: four for the torches nearest the camera (an open portal borrows one) and one on the player. The count never changes during play, so materials are never recompiled mid-run. Shadows use plain PCF filtering.
 - Phones skip MSAA.
 - Instanced meshes send only the instances in use to the GPU each frame, and a mesh with none in use is skipped (`d3Used`). Every enemy model ever met keeps 220 slots per body part, and all of them used to be re-sent every frame, so the per-frame upload grew with each new floor's enemies (242 KB → 831 KB after nine floors in a test; now 3 KB either way). This was the slowdown that built up over long sessions.
-- The menus' backdrop is drawn once and only again when the screen size or the stage behind it changes (`part37_perf.js`). Redrawn every frame under the blurred header and footer, it made phones re-blur the screen every frame (about 12 fps headless before, 60 after).
+- The menus' backdrop is drawn once and only again when the screen size or the stage behind it changes. Redrawn every frame under the blurred header and footer, it made phones re-blur the screen every frame (about 12 fps headless before, 60 after).
 - Screens faster than about 100 Hz (120 Hz phones) are drawn at 60 fps, every other refresh, instead of doing all the work twice as often.
 - Less garbage per frame, so fewer garbage-collection pauses: the per-frame lists are cleaned in place (`compact`), character colours are kept per rig and skin, and one animation-state object is reused.
 - The minimap only paints newly seen tiles; the whole map is repainted only when tiles change. The enemies' path map (`dgFlow`) reaches 48 tiles around you instead of the whole floor.
@@ -136,10 +108,6 @@ Seen from behind and above, in the style of Minecraft Dungeons. It follows the d
 - The ground layer (warning circles, pools, rings) is a canvas re-uploaded every frame, so it is kept at 768 px (512 on phones). Magma slimes only leave trails near you, lava glows once per 2×2 block, and when Auto has already lowered the resolution, big glows shrink too.
 - Settings → Graphics cycles through three modes. **Auto** (default) lowers the resolution while the game runs under about 48 fps and raises it again once there is room (`d3AutoRes`). Every change resizes the drawing buffer, which freezes the game for 50–100 ms, so it never changes in the middle of play: a step down (8–20% per side, never below 60%) is decided after 1.5 s under 48 fps and applied at the next pause (level-up cards, pause menu) or floor load. Only when the game is really struggling (6 s under 30 fps with no pause) does it change on the spot, in one bigger step (up to 30%). A step up (×1.15) is also only tried at a pause or floor load, after 6 s at 54 fps or better; one that does not hold goes back down and is not tried again on that floor. **Sharp** always draws at full resolution. **Fast** always draws at 70% resolution without shadows.
 - A resize reallocates the drawing buffer once (`setDrawingBufferSize`; `setPixelRatio` then `setSize` did it twice) and not at all when the size is unchanged, which phones' sliding browser bars used to trigger.
-- When the level is rebuilt in the middle of a floor (drained canals, blasted seams), the shader warm-up and the resolution step are skipped: they belong to floor loads.
-- The HUD (HP, XP, level, kills, coins, objective, roll and flask buttons) is refreshed every 80 ms, but each piece is written only when its value changes (`hudTx`, `hudHt`, `hudW`). Rewriting it all every time made the browser lay out the page again about 12 times a second: a few ms each time, 8–10 ms with Japanese text, and a skipped frame on phones.
-- Nothing is left running once its job is done. Long tests (10+ minutes, floors 1–6, 11–16, and level 28 on one floor) show a flat heap, frame cost and 3D object count. Every sound effect and music note unplugs its chain of audio nodes when it ends (`audFree`): Safari otherwise kept them in the audio graph, about 80 a second, and a long session got slower until a reload.
-- While the game is paused, the 3D view still draws but adds no particles (furnace sparks, steam and the like used to pile up and fly off together when play resumed).
 
 ## Sound
 
@@ -147,7 +115,7 @@ All sound effects and music are synthesized in the browser with the Web Audio AP
 
 ## Translation
 
-The game is written in English and translated where text reaches the screen (`part26_i18n.js` in the build), so the game code itself never changes with the language:
+The game is written in English and translated where text reaches the screen, so the game code itself never changes with the language:
 
 - DOM text, tooltips, labels and placeholders go through a MutationObserver; canvas text (banners, floating text, names over heads, boss attack names) through `fillText` / `strokeText`.
 - `tr()` looks a string up in `I18N_JA`: first exactly, then with its numbers replaced by `{0}`, `{1}` … (so "Max HP −25%" and "Max HP −40%" share one entry), then as an ALL-CAPS version of an entry, then through the patterns in `I18N_JA_RX` for text with a name inside ("Overcome Fragile", "Moss Sentinel awakens"), then part by part around " · ". Text that is already Japanese is left alone. Results are cached.
