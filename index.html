@@ -975,6 +975,15 @@ body[data-still] *{animation-duration:.001ms!important;animation-delay:0s!import
   .practice-box{padding:12px}
 }
 
+
+.start-stats{display:flex;align-items:center;justify-content:space-between;font-size:11px;gap:6px;line-height:1.2;font-variant-numeric:tabular-nums}
+.start-stats span{border:1px solid #7ca8ca29;background:#0c1927a8;padding:7px 4px;flex:1 1 auto;text-align:center;border-radius:6px;color:#94acbf;white-space:nowrap}
+.start-stats span b{color:#fff;display:inline-block;font-size:13px}
+.start-stats span .ico{color:#ff8b9f;vertical-align:-2px}
+.start-stats span+span .ico{color:#ffca71}
+.start-stats span+span+span .ico{color:#6de8d9}
+@media(max-width:390px){.start-stats span .ico{display:none}.start-stats span{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -3277,13 +3286,13 @@ function traitChip(id, combos, removable){
 
 function rackHtml(st, combos){
   let h = `<aside class="rack"><div class="rk-head"><h3>${dual('Your loadout','装備構成')}</h3><button class="btn sm" data-act="decks">${ico('save')} ${dual('Saved sets','保存・読込')}</button></div>`;
-  h += pipGauge(st);
+  h += pipGauge(st)+statStrip();
   h += '<div><div class="lbl">Character</div><div class="chars">';
   const locked = [];
   for(const [cid, c] of Object.entries(CHARACTERS)){
     const un = save.chars.includes(cid);
     const card = `<button class="chr ${B.char === cid ? 'on' : ''}" title="${esc(c.desc)}" ${un ? `data-act="char" data-id="${cid}"` : 'disabled'}>
-      <span class="ci">${ico(un ? cid : 'lock')}</span><span><b>${c.name}</b><small>${un ? `${c.hp} HP · ${WEAPONS[c.weapon].name}` : `Clear floor ${c.unlock || 1}`}</small></span></button>`;
+      <span class="ci">${ico(un ? cid : 'lock')}</span><span><b>${c.name}</b><small>${un ? `${cid===B.char?startingStats().hp:c.hp} HP · ${WEAPONS[c.weapon].name}` : `Clear floor ${c.unlock || 1}`}</small></span></button>`;
     if(un) h += card;
     else locked.push(card);
   }
@@ -3316,9 +3325,9 @@ function previewHtml(st){
   const items = B.items.slice().sort((a, b) => order[ITEMS[a].type] - order[ITEMS[b].type]);
   return `<aside class="preview">
     <div class="rk-head"><h3>Your loadout</h3><button class="btn sm" data-act="decks">${ico('save')} Saved loadouts</button></div>
-    <div class="pvrow"><span class="ci">${ico(B.char)}</span><span><b>${ch.name}</b><small>${ch.hp} HP · ${WEAPONS[ch.weapon].name}</small></span>
+    <div class="pvrow"><span class="ci">${ico(B.char)}</span><span><b>${ch.name}</b><small>${tr(WEAPONS[ch.weapon].name)} · ${dual(techniques[B.char][0],techniques[B.char][1])}</small></span>
       <span class="pvpts ${over ? 'over' : ''}"><b>${cost} / ${st.budget}</b><small>${over ? `Over by ${cost - st.budget} pts` : 'points used'}</small></span></div>
-    ${pipGauge(st,true)}
+    ${pipGauge(st,true)}${statStrip()}
     ${items.length ? `<div class="tchips">${items.map(id => traitChip(id, combos, false)).join('')}</div>` : '<div class="empty">Your loadout is empty. You can still start, but you will only have your weapon.</div>'}
     ${combos.map(c => `<div class="cmb"><b>${ico('spark')} ${c.name}</b>${c.desc}</div>`).join('')}
     <button class="btn wide" data-act="tab" data-id="loadout">${ico('edit')} Edit loadout</button>${starInfo()}</aside>`;
@@ -3421,9 +3430,12 @@ function renderGuide(){
       'Borrow a Lv 3 ability, or pay 12% of max HP to bind a random weapon. Both the floor law and the pact end at the exit.',
       '天使からLv3の能力を借りるか、悪魔に最大HPの12％を支払ってランダム武器を契約。法則と契約はこの階だけで有効。'),'#e4a3ff')+
       card('spark',dual('Final forms','最終進化と変異'),dual(
-      'Collect XP gems. At Lv 5 weapons and abilities evolve. Mastery keeps offering cards after level 5. Mutations give a powerful benefit while keeping the penalty.',
-      '経験値の宝石を拾って成長。武器と能力はLv5で最終進化。プレイヤーがLv5になったあとも熟練強化を選べる。変異はハンデを残したまま強力な恩恵を加える。'),'#ffd16f'))}
+      'Weak-point kills draw XP gems to you. At Lv 5 weapons and abilities evolve. Mastery keeps offering cards after level 5. Mutations give a powerful benefit while keeping the penalty.',
+      '弱点で倒すと経験値の宝石を自動回収。武器と能力はLv5で最終進化。プレイヤーがLv5になったあとも熟練強化を選べる。変異はハンデを残したまま強力な恩恵を加える。'),'#ffd16f'))}
     ${step('03','Extraction','ボスと帰還',
+      card('power',dual('Break the guard','ブレイク'),dual(
+      'Weak hits, finishers, direct techniques and counters fill four marks against elites and bosses. Break the guard for +35% damage for 2.4 seconds.',
+      'エリートとボスには、弱点・3撃目・固有技・ジャスト回避からの反撃が有効。照準の4マスを満たすと、2.4秒間ダメージが35％増える。'),'#76ffdb')+
       card('skull',dual('Hunt the boss','ボスを探す'),dual(
       'Follow the objective. Watch for ambushes and glowing danger zones. Sprint automatically between fights. Every fifth floor ends a region.',
       '画面上の目標を追い、ボス部屋へ。待ち伏せと赤く光る予兆に注意。敵が遠ざかると自動で走る。5階ごとに地域の最終戦が待つ。'))+
@@ -4031,6 +4043,8 @@ function hitEnemy(e, base, src){
   if(G.dg && SKINS[e.skin].shell) m *= dgShell(e);
   if(G.dg && (e.boss || e.elite)) m *= 1 + skV('slayer');
   if(e.guardMul) m *= e.guardMul;
+  if(G.view?.heavy&&src==='weapon')pressureHit(e,false);
+  if(G.view&&e.exposedUntil>G.t) m*=1.35;
   let crit = false;
   if(G.view?.focus > 0 || Math.random() < s.crit){ m *= s.critMul; crit = true; }
   if(G.view && (crit || G.view.heavy)) impact(crit ? .032 : .045);
@@ -4066,7 +4080,7 @@ function killEnemy(e){
   }
   G.chain++; G.chainT = 2.2;
   if(G.chain > G.maxChain) G.maxChain = G.chain;
-  G.gems.push({x:e.x, y:e.y, v:e.xp * (1 + Math.min(G.t, G.stage.dur) / 150) * (e.elite ? 8 : 1), mag:false});
+  G.gems.push({x:e.x, y:e.y, v:e.xp * (1 + Math.min(G.t, G.stage.dur) / 150) * (e.elite ? 8 : 1), mag:!!(G.view&&(G.view.precise===e||G.view.focus>0))});
   if(e.elite){ dropPickup('chest', e.x, e.y); G.fx.push({type:'ring', x:e.x, y:e.y, r:10, maxR:140, life:0.5, max:0.5, color:'#ffd84a'}); G.shake = 0.25; }
   else {
     const r = Math.random();
@@ -6002,6 +6016,7 @@ function update(dt){
     if(e.slow > 0) e.slow -= dt;
     if(e.flash > 0) e.flash -= dt;
     if(e.dummy)continue;
+    if(e.stunT>0&&!e.boss&&!SKINS[e.skin].ai){e.stunT-=dt;continue;}
     if(e.rise > 0){ e.rise -= dt; continue; }     // dungeon enemies climb out of the floor first
     const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
     const sp = e.speed * (e.slow > 0 ? 0.5 : 1) * s.enemySpeed * (g.bt || 1);
@@ -6152,7 +6167,7 @@ function update(dt){
 
   for(const gm of g.gems){
     const dx = p.x - gm.x, dy = p.y - gm.y, d = Math.hypot(dx, dy) || 1;
-    if(gm.mag || d < s.pickup){
+    if(gm.mag || d<s.pickup*(g.view?.sprint?1.85:1) || (g.view?.focus>0&&d<310&&dgLos(p.x,p.y,gm.x,gm.y))){
       gm.mag = true;
       const sp = (460 + (g.won ? 500 : 0)) * dt;
       gm.x += dx / d * Math.min(d, sp); gm.y += dy / d * Math.min(d, sp);
@@ -6167,6 +6182,12 @@ function update(dt){
   compact(g.gems, gm => !gm.taken);
   for(const pk of g.pickups){
     pk.t += dt;
+    if(g.view&&!pk.taken&&pk.kind==='relic'){
+      const dx=p.x-pk.x,dy=p.y-pk.y,d=Math.hypot(dx,dy);
+      if(d>1&&d<Math.max(150,s.pickup)&&dgLos(p.x,p.y,pk.x,pk.y)){
+        const k=Math.min(1,dt*430/d);pk.x+=dx*k;pk.y+=dy*k;
+      }
+    }
     if(!pk.taken && Math.hypot(pk.x - p.x, pk.y - p.y) < p.r + 16){ pk.taken = true; collectPickup(pk); }
   }
   compact(g.pickups, pk => !pk.taken);
@@ -8629,7 +8650,7 @@ function dgBossDead(b){
   D.portal=exitPair(D);
   // The defeated boss drops its relic beside the exit, even when it died in a pit.
   for(const pk of G.pickups)if(pk.kind==='relic'&&!pk.taken){
-    pk.x=D.portal.x;pk.y=D.portal.y;
+    pk.x=D.portal.x;pk.y=D.portal.y;pk.atGate=true;
   }
   dgMinesBossDead(b);
   dgObjective();
@@ -8825,7 +8846,7 @@ function dgEndRun(win){
   const D = G.dg, def = D.def;
   $('#bossbar').hidden = true;
   setMusic(null); setDuck(false); sfx(win ? 'clear' : 'defeat');
-  const lost={...D.carried,coins:packValue(D)};
+  const lost={...D.carried,coins:packValue(D),rate:+diveRate(D).toFixed(2),floors:D.legs.map(r=>r.key)};
   if(!win){D.carried={coins:0,items:[]};D.legs=[];D.offer=null;}
   if(!win){ const b = save.dg.best[def.n]; if(!b) save.dg.best[def.n] = 'Reached'; }
   persist();
@@ -8845,9 +8866,9 @@ function dgEndRun(win){
     ${D.secured.items.length || D.secured.chars.length ? `<div class="unl">${D.secured.chars.map(c => `<span class="rchip rew">${ico(c)} ${CHARACTERS[c].name} (character)</span>`).join('')}${D.secured.items.map(id => `<span class="rchip rew">${ico(id)} ${ITEMS[id].name}</span>`).join('')}</div>` : ''}
     ${!win && (lost.coins >= 1 || lostItems.length) ? `<h3>Lost (not secured)</h3><div class="row lost"><span>Coins</span><b>−${Math.floor(lost.coins)}</b></div>
       ${lostItems.length ? `<div class="unl">${lostItems.map(id => `<span class="rchip lostc">${ico(id)} ${ITEMS[id].name}</span>`).join('')}</div>` : ''}
-      <p class="note">Rewards are only kept once you step into an exit portal.</p>` : ''}
+      <p class="note">${lost.floors.length?lost.floors.join(' → ')+' · ×'+lost.rate+' · ':''}${dual('Use a blue gate to secure your haul and records.','青い門で帰還すると、報酬と攻略記録を確保できます。')}</p>` : ''}
     <div class="mfoot"><button class="btn" id="backB" data-act="back">Back to base</button>
-      ${!win ? `<button class="btn hot" data-act="retry">${ico('reroll')} <span>${dual('Restart','再挑戦')} B${D.start}</span></button>` : ''}</div>`;
+      ${!win ? `<button class="btn hot" data-act="retry">${ico('reroll')} <span>${dual('Restart','再挑戦')} ${floorKey(D.start,D.master)}</span></button>` : ''}</div>`;
   modal.hidden = false;
 }
 function dgClockText(){ return G.dg.drill?dual('TRAINING','訓練場'):'FLOOR ' + G.dg.floor; }
@@ -16636,16 +16657,40 @@ DG_RELICS.crystal.items.push('timewarp', 'midas', 'phoenix');
    STAT FORMULAS: (sum of the flat values) x (every multiplier, multiplied together)
    Cooldowns and damage taken keep their own shape, each term floored at 0.01
    ===================================================================== */
+// Shared by the live rack and the simulation. Conditional buffs apply only during play.
+function basicStats(ch,rank,benefit,handicap,skill,hpDelta=0){
+  return {
+    hp:Math.max(10,Math.round((ch.hp+hpDelta)*rank*(1+benefit('tough'))*(1-.5*handicap('fragile'))*(1+skill('vit')))),
+    speed:ch.speed*(1+benefit('swift'))*(1-.4*handicap('sluggish'))*(1+skill('fleet')),
+    damage:(1+benefit('power'))*(1+skill('sharp'))*rank,
+    weapon:1-.4*handicap('feeble')
+  };
+}
+function startingStats(){
+  const has=id=>Number(B.items.includes(id)),ch=CHARACTERS[B.char];
+  const stats=basicStats(ch,fgCharMul(B.char),id=>has(id)?ITEMS[id].lv(1).v/100:0,has,id=>skRank(id)*DG_SKILLS[id].per);
+  if(B.art==='reservoir')stats.hp=Math.round(stats.hp*1.6);
+  if(B.art==='featherfall')stats.speed*=1.3;
+  return stats;
+}
+function statStrip(){
+  const s=startingStats();
+  return `<div class="start-stats">
+    <span>${ico('heart')} HP <b>${s.hp}</b></span>
+    <span>${ico('power')} ${dual('Weapon','武器')} <b>${Math.round(s.damage*s.weapon*100)}%</b></span>
+    <span>${ico('swift')} ${dual('Speed','速さ')} <b>${Math.round(s.speed)}</b></span></div>`;
+}
 const fm = x => Math.max(.01, x);
 recalcStats = function(){
   const p = G.p, ch = CHARACTERS[G.char], s = G.s, I = G.itm, cm = fgCharMul(G.char);
   const oldMax = p.maxHp;
-  p.maxHp = Math.max(10, Math.round((ch.hp + (I ? I.glut - I.wound : 0)) * cm * (1 + posV('tough')) * (1 - 0.5 * negF('fragile')) * (1 + skV('vit'))));
+  const start=basicStats(ch,cm,posV,negF,skV,I?I.glut-I.wound:0);
+  p.maxHp=start.hp;
   if(oldMax) p.hp = Math.min(p.maxHp, p.hp + Math.max(0, p.maxHp - oldMax));
-  p.speed = ch.speed * (1 + posV('swift')) * (1 - 0.4 * negF('sluggish')) * (1 + skV('fleet'));
-  s.dmgMul = (1 + posV('power')) * (1 + skV('sharp')) * cm;
+  p.speed=start.speed;
+  s.dmgMul=start.damage;
   s.cdMul = fm(1 - posV('haste')) * fm(1 + 0.4 * negF('slowhands')) * fm(1 - skV('quick'));
-  s.pickup = 70 * (1 + posV('magnet')) * (1 + skV('magnet')) * (1 - 0.5 * negF('clumsy'));
+  s.pickup = 99 * (1 + posV('magnet')) * (1 + skV('magnet')) * (1 - 0.5 * negF('clumsy'));
   s.crit = (0.05 + posV('lucky') + skV('keen')) * (1 - negF('unlucky'));
   s.critMul = G.pos.precision ? ITEMS.precision.lv(G.pos.precision).v / 100 : 2;
   s.dropMul = 1 - 0.5 * negF('unlucky');
@@ -16656,7 +16701,7 @@ recalcStats = function(){
   s.dmgTaken = fm(1 + 0.3 * negF('brittle')) * fm(1 - posV('bulwark'));
   s.enemyHp = 1 + 0.6 * negF('cursed');
   s.vision = visionFor(negF('nearsighted'));
-  s.weaponMul = 1 - 0.4 * negF('feeble');
+  s.weaponMul=start.weapon;
   s.berserkThr = G.combos.has('glass') ? 0.5 : 0.3;
   s.berserkMul = 1 + posV('berserker');
   s.momentum = posV('momentum') * (G.combos.has('perpetual') ? 2 : 1);
@@ -22663,10 +22708,11 @@ function strike(e,dmg,weak=false,pr=null){
   if(e.dead)return;
   const v=G.view;
   v.hit=.19;v.weak=weak||v.weak;
+  pressureHit(e,weak);
   if(weak){impact(.04);sfx('crit');}
-  WPR=pr;HITFROM=G.p;
+  WPR=pr;HITFROM=G.p;v.precise=weak?e:null;
   try{hitEnemy(e,dmg*(weak?1.85:1),'weapon');}
-  finally{HITFROM=null;WPR=null;}
+  finally{HITFROM=null;WPR=null;v.precise=null;}
 }
 function closeStep(len,side=0){
   const p=G.p, L=G.dg.L;
@@ -22901,7 +22947,8 @@ function shoulderEffects(){
   }
 }
 function shoulderOverlay(){
-  const v=G.view,p=G.p, ray=sightRay(795),t=ray.hits[0];
+  const v=G.view,p=G.p,range={ranger:1060,gunner:345,rogue:440,priest:570}[G.char]||795;
+  const t=G.dg.law?.carry?null:sightRay(range,0,G.char==='gunner'?5:3).hits[0];
   if(G.dg.law)loomLabels(G.dg.law);
   if(G.dg.portal)gateLabels();
   ctx.save();ctx.translate(W/2,H/2);
@@ -22917,11 +22964,25 @@ function shoulderOverlay(){
     ctx.translate(0,-Math.min(W,H)*.29);
     ctx.fillStyle=e.elite?'#ffd54f':'#ff6f65';ctx.beginPath();ctx.moveTo(-5,6);ctx.lineTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.closePath();ctx.fill();ctx.restore();count++;
   }
+  drawDodgeCue(v,p);
   if(t){
     const w=50;ctx.fillStyle='#040921ba';ctx.fillRect(-w/2-1,-32,w+2,5);
     ctx.fillStyle=t.weak?'#ffe180':'#ff5478';ctx.fillRect(-w/2,-31,w*t.e.hp/t.e.maxHp,3);
+    if(t.e.boss||t.e.elite)drawPressure(t.e);
   }
   ctx.strokeStyle=t?.weak?'#ffc354':t?'#ff7889':v.focus>0?'#ffe76a':'#ffffff';
+  if(v.focus>0){
+    ctx.save();ctx.strokeStyle='#ffda78';
+    ctx.beginPath();ctx.arc(0,0,22,-Math.PI/2,-Math.PI/2+TAU*v.focus/(2.15+skV('counter')));ctx.stroke();ctx.restore();
+  }
+  if(G.t-v.last<1.25&&v.combo!==2){
+    ctx.save();ctx.globalAlpha=Math.min(1,(1.25-G.t+v.last)*4);
+    for(let i=-1;i<=1;i++){
+      ctx.fillStyle=i<=v.combo-1?'#fff2a4':'#08172dbb';
+      ctx.fillRect(i*8-3,25,6,3);
+    }
+    ctx.restore();
+  }
   const gap=6+v.kick*92;
   ctx.beginPath();
   for(let i=0;i<4;i++){ctx.moveTo(gap,0);ctx.lineTo(gap+6,0);ctx.rotate(Math.PI/2);}
@@ -22930,7 +22991,7 @@ function shoulderOverlay(){
     ctx.strokeStyle=v.weak?'#ffdb58':'white';ctx.rotate(Math.PI/4);
     ctx.beginPath();for(let i=0;i<4;i++){ctx.moveTo(7,0);ctx.lineTo(13+v.hit*24,0);ctx.rotate(Math.PI/2);}ctx.stroke();
     ctx.rotate(-Math.PI/4);
-    if(v.weak){ctx.fillStyle='#ffdf77';ctx.font='bold 11px system-ui';ctx.fillText(dual('WEAK POINT','弱点'),0,-41);}
+    if(v.weak){ctx.textAlign='center';ctx.fillStyle='#ffdf77';ctx.font='bold 11px system-ui';ctx.fillText(dual('WEAK POINT','弱点'),0,-41);}
   }
   ctx.restore();
 }
@@ -23211,9 +23272,10 @@ function drawBlocks(){
       if(e.dead||e.hidden||e.rise>0||Math.hypot(G.p.x-e.x,G.p.y-e.y)>720)continue;
       const shape=enemyShape(e),col=e.boss?'#ff5d32':e.elite?'#ffbe37':SKINS[e.skin].glow;
       if(e.boss||e.elite){
+        const exposed=e.exposedUntil>G.t;
         for(let j=0;j<5;j++){
           const a=j*TAU/5+G.t*.84;
-          vox('glow',col,e.x+e.r*.72*Math.cos(a),shape.base+shape.h+8+3*Math.sin(a*3),e.y+e.r*.72*Math.sin(a),4,8,4,0,a,.38);
+          vox('glow',exposed?'#89ffe9':col,e.x+e.r*.72*Math.cos(a),shape.base+shape.h+8+3*Math.sin(a*3),e.y+e.r*.72*Math.sin(a),4,exposed?14:8,4,0,a,.38);
         }
         _gp0(e.x,shape.base+shape.h,e.y,col,e.r*4,.32,.26);
       }
@@ -23290,7 +23352,7 @@ function patchNode(old,next){
   if(old.nodeType===3){
     if(old.data===next.data)return;
     const p=old.parentElement;
-    if(!REDUCED&&p.matches('.gauge b,.pt b,.lvstar,.counter b')&&p.animate){
+    if(!REDUCED&&p.matches('.gauge b,.pt b,.lvstar,.counter b,.start-stats b')&&p.animate){
       p.animate([{transform:'translateY(-45%)',opacity:.1},{transform:'translateY(12%)',offset:.67},{transform:'none',opacity:1}],{duration:210,easing:'ease-out'});
     }
     old.data=next.data;return;
@@ -23669,7 +23731,7 @@ function dgFloorClear(color){
   const D=G.dg;
   if(G.state!=='play'||!D.portal||D.offer)return;
   // The gate pulls the relics left by the boss before tallying the haul.
-  for(const pk of G.pickups)if(pk.kind==='relic'&&!pk.taken&&pk.x===D.portal.x&&pk.y===D.portal.y){
+  for(const pk of G.pickups)if(pk.kind==='relic'&&!pk.taken&&(pk.atGate||pk.x===D.portal.x&&pk.y===D.portal.y)){
     pk.taken=true;dgCollectRelic(pk);
   }
   G.state='portal';joy.active=false;setDuck(true);sfx('portal');
@@ -23681,7 +23743,7 @@ function dgFloorClear(color){
   const deep=color==='red'&&next;
   const rate=diveRate(D,1);
   mbox.className='mbox gate-panel';
-  mbox.innerHTML=`<small class="route-caption">${D.master?'MASTER':'DUNGEON'} &nbsp; / &nbsp; ${D.legs.map(r=>'B'+r.n+' → ').join('')}B${D.floor}</small>
+  mbox.innerHTML=`<small class="route-caption">${D.master?'MASTER':'DUNGEON'} &nbsp; / &nbsp; ${D.legs.map(r=>r.key+' → ').join('')}${floorKey(D.floor,D.master)}</small>
     <h2>${dual('Choose your exit','帰還か、深層か')}</h2>
     ${offer.html}
     <div class="haul"><span>${dual('At risk','未確保')} · ×${+diveRate(D).toFixed(2)}</span>
@@ -23753,10 +23815,11 @@ function bankDive(){
 
 function worldTag(x,h,y,color,label){
   const s=d3Project(x,h,y);
-  if(!s||s[0]<-100||s[0]>W+100||s[1]<12||s[1]>H)return;
+  if(!s||s[0]<0||s[0]>W||s[1]<12||s[1]>H-12)return;
   ctx.save();ctx.font='bold 12px system-ui';ctx.textAlign='center';
   ctx.textBaseline='middle';
   const w=ctx.measureText(label).width+23;
+  s[0]=limit(s[0],w/2+4,W-w/2-4);
   ctx.fillStyle='#071225ed';ctx.strokeStyle=color;ctx.lineWidth=1.6;
   ctx.beginPath();ctx.roundRect(s[0]-w/2,s[1]-12,w,24,5);ctx.fill();ctx.stroke();
   ctx.fillStyle=color;ctx.fillText(label,s[0],s[1]);ctx.restore();
@@ -23910,7 +23973,7 @@ function lawAct(l){
   }else if(what==='shock'){
     splashAt(p,272,115*scale,'#ff6889',null,'law');
   }else if(what==='freeze'){
-    splashAt(p,250,53*scale,'#84eaff',e=>{e.slow=2;if(!e.boss)e.stun=1;},'law');
+    splashAt(p,250,53*scale,'#84eaff',e=>{e.slow=2;if(!e.boss)e.stunT=1;},'law');
   }else{
     const t=dgNearest(p.x,p.y,440);
     if(!t)return;
@@ -24046,7 +24109,7 @@ modal.addEventListener('click',e=>{
   if(b)signContract(b.dataset.pact);
 });
 addEventListener('keydown',e=>{
-  if(G?.state==='training'&&e.code==='Escape'&&!e.repeat){rangeMenuClose();return;}
+  if((G?.state==='training'||!G&&mbox.querySelector('[data-rank]'))&&e.code==='Escape'&&!e.repeat){rangeMenuClose();return;}
   if(G?.state!=='contract'||e.repeat)return;
   if(e.code==='Digit1')signContract('angel');
   if(e.code==='Digit2')signContract('devil');
@@ -24366,7 +24429,7 @@ function menuGamepad(){
     else if(G?.state==='contract')signContract('wait');
     else if(G?.state==='portal')leaveGate();
     else if(G?.state==='over')$('#backB')?.click();
-    else if(!modal.hidden)mbox.querySelector('[data-act="close"],[data-act="eraseBack"]')?.click();
+    else if(!modal.hidden)mbox.querySelector('[data-act="close"],[data-act="eraseBack"],[data-range="close"]')?.click();
     else if(!hub.hidden)hub.querySelector('[data-act="title"]')?.click();
     padFocus(null);return;
   }
@@ -24543,6 +24606,62 @@ function rangeStep(D,dt){
     ebullet(e.x,e.y,Math.atan2(p.y-e.y,p.x-e.x),215,2,'#ff6c63',{r:10});
     sfx('shoot');
   }
+}
+
+
+/* ---------- Weak points and counter windows ---------- */
+function pressureHit(e,weak){
+  const v=G.view;
+  if((!e.boss&&!e.elite)||e.exposedUntil>G.t||e.nextMark>G.t)return;
+  if(!weak&&!v.heavy&&v.focus<=0)return;
+  e.nextMark=G.t+.13;  // A shotgun volley counts once.
+  e.marks=(e.marks||0)+(v.focus>0?2:1);
+  if(e.marks<4)return;
+  e.marks=0;e.exposedUntil=G.t+2.4;
+  const shape=enemyShape(e);
+  for(let i=0;i<13;i++){
+    const a=i*TAU/13;
+    v.shards.push({x:e.x,y:e.y,h:shape.h*.7+shape.base,glow:i%3===0,col:i%3===0?'#76ffe5':'#ffca71',
+      vx:Math.cos(a)*133,vy:Math.sin(a)*133,vh:130+rand(-22,83),angle:a,spin:rand(3,8),size:rand(4,9),life:.92});
+  }
+  impact(.066);G.shake=Math.max(G.shake,.16);
+  addText(e.x,e.y-24,dual('BREAK +35%','ブレイク +35%'),2);
+  sfx('crack');sfx('combo');
+}
+function drawPressure(e){
+  const open=e.exposedUntil-G.t;
+  ctx.save();
+  if(open>0){
+    ctx.fillStyle='#73ffe1';
+    ctx.fillRect(-25,-26,50*open/2.4,3);
+    ctx.font='bold 11px system-ui';ctx.textAlign='center';
+    ctx.fillText('BREAK +35%',0,-57);
+  }else for(let k=0;k<4;k++){
+    ctx.fillStyle=k<e.marks?'#fff38a':'#715852';
+    ctx.fillRect(-25+13*k,-26,11,3);
+  }
+  ctx.restore();
+}
+function drawDodgeCue(v,p){
+  if(G.dg.roll.t>0||negF('grounded')||!G.dg.roll.n)return;
+  // Predict only the most imminent collision. Shots passing by or behind a wall don't warn.
+  let danger=null,soon=.4;
+  for(const b of G.ebullets){
+    const dx=b.x-p.x,dy=b.y-p.y;
+    if(b.life<=0||dx*dx+dy*dy>160000)continue;
+    const rx=b.vx*(G.bt||1)-p.vx,ry=b.vy*(G.bt||1)-p.vy;
+    const len=rx*rx+ry*ry;
+    if(len<1)continue;
+    const t=-(dx*rx+dy*ry)/len;
+    if(t<=0||t>soon||Math.hypot(dx+rx*t,dy+ry*t)>p.r+b.r+4)continue;
+    if(!dgLos(p.x,p.y,b.x,b.y))continue;
+    soon=t;danger=b;
+  }
+  if(!danger)return;
+  ctx.save();ctx.rotate(Math.atan2(danger.x-p.x,p.y-danger.y)-v.yaw);
+  ctx.strokeStyle=soon<.235?'#fff6b4':'#ff744e';ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(0,0,46+(REDUCED?0:soon*50),-2.04,-1.1);ctx.stroke();
+  ctx.restore();
 }
 
 /* ---------- performance monitor (test builds): live numbers to find what makes a long session heavy ----------
