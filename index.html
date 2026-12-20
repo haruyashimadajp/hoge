@@ -857,6 +857,47 @@ body.dg .chain.pop{animation:none}
 .evolution.final{background:#4d2f18;color:#ffe49a;border:1px solid #e49f46;box-shadow:0 0 22px #ff980026}
 .choice .clines .wide{white-space:normal}
 
+
+.gate-panel{max-width:680px;text-align:center;background:linear-gradient(150deg,#14253a,#060e1b);border:1px solid #506583}
+.gate-panel .route-caption{display:block;color:#adc5dc;font:700 13px var(--display);letter-spacing:.18em;margin-bottom:8px}
+.gate-panel h2{font-size:clamp(22px,4vw,38px);margin-bottom:12px}
+.haul{padding:15px 0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;flex-wrap:wrap}
+.haul b{display:flex;align-items:center;gap:6px;color:#ffda76;font-size:18px}
+.gate-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.gate-card{--c:#62d8ff;position:relative;padding:20px 18px;display:grid;gap:10px;text-align:left;color:var(--c);border:1px solid var(--c);border-radius:10px;overflow:hidden;
+background:radial-gradient(ellipse at 85% 0,#0c689f,#0b2a45 56%,#0a1d32);box-shadow:inset 0 1px #ffffff47,0 6px 15px #0004;transition:.2s}
+.gate-card:after{content:'';position:absolute;right:-40px;bottom:-80px;width:134px;height:211px;border:9px double currentColor;border-radius:100%;opacity:.13;transform:rotate(24deg)}
+.gate-card.risk{--c:#ff98ad;background:radial-gradient(ellipse at 85% 0,#b31b48,#53182e 56%,#2a1224)}
+.gate-card.chosen{outline:2px solid var(--c);outline-offset:2px}
+.gate-card:hover{filter:brightness(1.2);transform:translateY(-3px)}
+.gate-card strong{font-size:clamp(19px,3vw,26px);color:white}
+.gate-card b{font-size:24px;display:flex;align-items:center;gap:5px}
+.gate-card small{color:#eef6ff;font-size:13px;line-height:1.6;align-self:start;min-height:4.8em}
+.gate-card i{font:700 12px var(--display);letter-spacing:.14em}
+.gate-panel .mfoot{justify-content:center}
+.gate-options.solo{align-items:center}
+.bank-slip{margin:14px 0;padding:14px;background:#102c3b;color:#7eeaff;border-radius:7px;font-size:14px;line-height:1.9}
+.boost{color:#ff7887}
+@media(max-width:600px){
+  .gate-card{padding:13px 10px;gap:7px}
+  .gate-card i{font-size:10px}
+  .gate-card small{font-size:12px}
+  .gate-card b{font-size:19px}
+  .gate-panel .haul{font-size:11px}
+}
+@media(max-width:380px){.gate-options{grid-template-columns:1fr}.gate-card small{min-height:0}}
+
+
+#lawPulse{position:absolute;left:13px;top:126px;font:bold 12px/1.35 system-ui;max-width:230px;background:#070d23cc;border-left:3px solid currentColor;padding:6px 9px;box-shadow:0 2px 6px #0003}
+.wild-slots{display:flex;gap:5px;align-items:stretch;flex-wrap:wrap}
+.wild-slots b{flex:1 0 max-content;padding:6px;text-align:center;border:1px solid #ff8dab80;background:#220d20;color:#ffd6df;font-size:12px;border-radius:5px;animation:pactRoll .45s calc(var(--i)*170ms) cubic-bezier(.17,1.5,.36,1) both}
+@keyframes pactRoll{from{opacity:0;transform:perspective(200px) rotateX(-160deg) translateY(-15px)}to{transform:rotateX(0)}}
+.pact-notes{padding:12px 15px;border:1px solid #6fe4cd55;color:#c1dfe7;line-height:1.6;border-radius:9px;margin-top:12px;font-size:13px}
+.pact-notes b{display:block;color:#a2f5da}
+#interact{touch-action:none}
+@media(max-width:600px),(max-height:520px){#lawPulse{font-size:10px;max-width:44vw;top:114px;left:7px;padding:4px}}
+@media(max-height:520px){#interact{bottom:22%;padding:6px 10px}#lawPulse{top:99px}}
+
 </style>
 </head>
 <body>
@@ -877,6 +918,7 @@ body.dg .chain.pop{animation:none}
   <div id="arsenal"></div>
   <button type="button" id="trigger" class="act" aria-label="Fire"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="10"/><path d="M16 1v9m0 12v9M1 16h9m12 0h9"/><circle cx="16" cy="16" r="2"/></svg></button>
   <button type="button" id="tech" class="act"></button>
+  <div id="lawPulse" hidden></div>
   <button type="button" id="interact" hidden></button>
   <div id="cinema" data-noi18n aria-hidden="true"></div>
   <div id="kinetic" data-noi18n aria-hidden="true"></div>
@@ -3458,7 +3500,8 @@ modal.addEventListener('click', e => {
     case 'retry': retryFloor(); break;
     case 'back': backToHub(); break;
     case 'dgNext': dgNext(); break;
-    case 'dgHome': if(G && G.dg && G.state === 'portal') endRun(true); break;
+    case 'dgHome': bankDive(); break;
+    case 'leaveGate': leaveGate();break;
   }
 });
 
@@ -3658,6 +3701,12 @@ addEventListener('keydown', e => {
   if(G.dg && e.code === 'KeyQ' && G.state === 'play' && !e.repeat) dgFlask();
   if(!e.repeat && (e.code === 'KeyM' || (G.state === 'survey' && e.code === 'Escape'))) surveyToggle();
   if(G.state === 'play' && e.code === 'KeyF' && !e.repeat) castStar();
+  if(G.state==='portal'&&!e.repeat){
+    if(e.code==='Digit1')bankDive();
+    if(e.code==='Digit2')dgNext();
+    if(e.code==='Escape')leaveGate();
+    return;
+  }
   if(G.state === 'sigil'){
     if(!e.repeat && /^Digit[1-3]$/.test(e.code)) starPick(+e.code.slice(5)-1);
     return;
@@ -3864,7 +3913,7 @@ function burst(x, y, color, n, speed, size){
 function hitEnemy(e, base, src){
   if(e.dead) return;
   const s = G.s, p = G.p;
-  let m = s.dmgMul*(G.view?mutationPower(e,src):1);
+  let m = s.dmgMul*(G.view?mutationPower(e,src)*lawMultiplier():1);
   if(src === 'weapon') m *= s.weaponMul;
   if(G.pos.berserker && p.hp / p.maxHp < s.berserkThr) m *= s.berserkMul;
   if(G.pos.momentum){ const sp = Math.hypot(p.vx, p.vy); m *= 1 + s.momentum * Math.min(1.5, sp / 150); }
@@ -5809,7 +5858,8 @@ function update(dt){
 
   if(g.dg){
     dgTick(dt);
-    if(g.state === 'play') starTick(dt);
+    if(g.state !== 'play')return;
+    starTick(dt);
   }
   else if(!g.won){
     if(!g.boss && g.t >= st.dur) spawnBoss();
@@ -5885,6 +5935,7 @@ function update(dt){
   updateHazards(dt);
   if(g.state !== 'play') return;
 
+  if(g.view&&g.dg.law){lawTick(g.dg.law,dt);if(g.state!=="play")return;}
   if(g.view) manualAttack(dt);
   else {
   g.cd.weapon = (g.cd.weapon || 0) - dt;
@@ -6151,6 +6202,7 @@ function togglePause(){
     mbox.innerHTML = `<h2>Paused</h2><p class="mnote">${G.stage.name} · ${fmtTime(G.t)} · Level ${G.level} · ${G.kills} kills</p>
       <div class="lbl">Your build</div><div class="tchips">${rows.map(r => `<span class="tc static">${r}</span>`).join('')}</div>
       ${G.combos.size ? '<div class="lbl" style="margin-top:12px">Combos</div>' + [...G.combos].map(id => { const c = COMBOS.find(x => x.id === id); return `<div class="cmb"><b>${ico('spark')} ${c.name}</b>${c.desc}</div>`; }).join('') : ''}
+      ${loomInfo(G.dg.law)}
       ${starInfo(G.dg.star)}
       <details class="pset"><summary class="lbl" style="margin-top:14px;cursor:pointer">Sound</summary>${volumeHtml()}</details>
       <div class="mfoot"><button class="btn ghost" data-act="quit">${G.dg ? 'Give up (lose what you carry)' : 'Give up'}</button><button class="btn hot" data-act="resume">${ico('play')} Resume</button></div>`;
@@ -6165,6 +6217,9 @@ function togglePause(){
 document.addEventListener('visibilitychange', () => { if(document.hidden && G && G.state === 'play') togglePause(); });
 
 function srcLabel(k){
+  if(k==='law')return ico('spark')+' '+dual('Floor law','フロア法則');
+  if(k==='contract')return ico('spark')+' '+dual('Pact weapon','契約武器');
+  if(k==='mutation')return ico('gem')+' '+dual('Mutation','変異');
   if(k === 'weapon'){ const wid = CHARACTERS[G.char].weapon; return ico(wid) + ' ' + WEAPONS[wid].name; }
   if(k === 'starfall') return ico('starfall') + ' ' + tr('Starfall');
   if(k === 'bomb') return ico('bomb') + ' Bomb';
@@ -8034,7 +8089,7 @@ function starGain(amount){
 function starChest(){
   const a = G.dg.star;
   if(!a) return;
-  if(a.sigils.length + a.pending < 2) a.pending++;
+  if(a.sigils.length+a.pending<Math.min(6,2+(G.dg.legs?.length||0)))a.pending++;
   starGain(25);
 }
 function starChoices(){
@@ -8044,7 +8099,7 @@ function starChoices(){
   mbox.className = 'mbox lvbox';
   mbox.innerHTML = `<div class="lvhead"><div class="lvtitle tre">Starfall</div>
     <div class="lvsub">Choose a sigil for this floor. Your chest upgrade comes next.</div></div>
-    <div class="choices">${SIGILS.map((r,i) => `<button class="choice sigil" style="--cc:${r.color}" data-act="sigil" data-i="${i}">
+    <div class="choices">${SIGILS.map((r,i) => `<button class="choice sigil" ${a[r.id]>=2?'disabled':''} style="--cc:${r.color}" data-act="sigil" data-i="${i}">
       <span class="ck">${i+1}</span><span class="cic">${ico(r.icon)}</span>
       <span class="ckind">${a[r.id] ? 'Evolve' : 'Bind sigil'}</span>
       <span class="cname">${r.name}</span><span>${a[r.id] ? r.evolve : r.effect}</span></button>`).join('')}</div>
@@ -8053,7 +8108,7 @@ function starChoices(){
 }
 function starPick(index){
   const r = SIGILS[index];
-  if(G?.state !== 'sigil' || !r) return;
+  if(G?.state !== 'sigil' || !r || G.dg.star[r.id]>=2) return;
   const a = G.dg.star;
   a[r.id]++;
   a.sigils.push(r);
@@ -8145,7 +8200,7 @@ function starAura(a, p, time){
 
 function dgEnter(n){
   startRun(Object.assign({}, dgStageOf(n)), B.char, B.items.slice());
-  G.dg = {start:n, debt:!!B.debt, floor:0, carried:{coins:0, items:[]}, secured:{coins:0, items:[], chars:[]}, floorsCleared:0, roll:{t:0, cd:0, n:1, max:1, dx:0, dy:1},
+  G.dg = {start:n, debt:!!B.debt, legs:[], floor:0, carried:{coins:0, items:[]}, secured:{coins:0, items:[], chars:[]}, floorsCleared:0, roll:{t:0, cd:0, n:1, max:1, dx:0, dy:1},
     sk:Object.assign({}, save.dg.skills)};   // the skill tree as it was when you went in
   document.body.classList.add('dg');
   $('#dgobj').hidden = $('#dgcarry').hidden = $('#rollBtn').hidden = false;
@@ -8171,21 +8226,26 @@ function dgLoadFloor(n){
   p.rootT = 0; p.poisonT = 0; p.poisonDps = 0;
   D.safe = {x:p.x, y:p.y};
   dgSkillsFloor();
-  dgResetBuild();
+  G.wells=[];p.jump=null;p.airH=0;p.pull=null;p.tailT=0;
+  if(D.resume){
+    restoreDive(D.resume);
+    D.resume=null;
+  }else dgResetBuild();
   dgDistField();
   dgWaterInit();
   dgObjInit();
   G.view = TDEMO_RUN ? null : shoulderStart();
+  D.law=newLoom(D);
   G.state = 'play';
   d3BuildLevel();
   setMusic(dgThemeOf(n).song, 0); setDuck(false);
-  const hs = skV('headstart');
-  showBanner(`FLOOR ${n}`, '', n > D.start ? `${def.name} · back to level ${1 + hs}` : def.name);
+  const hs = n===D.start?skV('headstart'):0;
+  showBanner(`FLOOR ${n}`, '', def.name);
   dgObjective();
   // Head Start: the first level-ups are waiting for you as the floor begins
   if(hs){ for(let i = 0; i < hs; i++){ G.level++; G.pendingLevels++; G.xpNeed = needXp(G.level); } G.xp = 0; sfx('levelup'); openLevelUp(); }
 }
-// every floor starts from your bare loadout: level 1, every upgrade back to Lv 1, full HP
+// Only a new expedition starts from the base loadout.
 function dgResetBuild(){
   const g = G, p = g.p;
   g.level = 1; g.xp = 0; g.xpNeed = needXp(1); g.pendingLevels = 0; g.pendingTreasure = 0;
@@ -8302,7 +8362,12 @@ function dgTick(dt){
   }
   if(D.portal){
     D.portal.t += dt;
-    if(D.portal.t > .8 && Math.hypot(D.portal.x - p.x, D.portal.y - p.y) < 48) dgFloorClear();
+    if(D.portal.t>.8&&G.state==='play'){
+      const d=Math.hypot(D.portal.x-p.x,D.portal.y-p.y);
+      const red=D.portal.red, d2=red?Math.hypot(red.x-p.x,red.y-p.y):Infinity;
+      if(D.portal.left&&Math.min(d,d2)>62)D.portal.left=false;
+      if(!D.portal.left&&Math.min(d,d2)<43)dgFloorClear(d2<d?'red':'blue');
+    }
   }
 }
 function dgNearGate(i){
@@ -8427,7 +8492,11 @@ function dgBossDead(b){
   showBanner(def.themeEnd ? 'THEME CLEAR' : 'FLOOR CLEAR', 'elite', `${sk.name} defeated! Step into the portal`);
   sfx('clear'); setMusic(dgThemeOf(D.floor).song, 0);
   dgClearZone(D.zones[def.lairZone || 10]);
-  D.portal = {x:(L.exit.x + .5) * DT, y:(L.exit.y + .5) * DT, t:0, home:!!def.themeEnd || !DG_FLOORS[D.floor]};
+  D.portal=exitPair(D);
+  // The defeated boss drops its relic beside the exit, even when it died in a pit.
+  for(const pk of G.pickups)if(pk.kind==='relic'&&!pk.taken){
+    pk.x=D.portal.x;pk.y=D.portal.y;
+  }
   dgMinesBossDead(b);
   dgObjective();
 }
@@ -8435,6 +8504,7 @@ function dgOnKill(e){
   starGain(e.elite ? 18 : 5);
   const D = G.dg;
   D.carried.coins += .3 * D.def.coinMul * (e.elite ? 6 : 1);
+  if(e.elite)lawDrop(e.x,e.y,G.dg.floor%2?1:0);
   if(e.elite) G.pickups.push({kind:'relic', x:e.x, y:e.y + 26, t:0, family:DG_FAMILY[e.type] || 'melee'});
   dgOverkill(e);
   dgObjKill(e);
@@ -8459,6 +8529,7 @@ function dgOpenChest(c){
   const D = G.dg, x = (c.x + .5) * DT, y = (c.y + .5) * DT, coins = 12 + 6 * D.floor;
   c.open = true; c.t = 0;
   starChest();
+  lawDrop(x,y,Math.random()<.5?1:0);
   D.carried.coins += coins;
   addText(x, y - 40, `+${coins} coins`, 2);
   burst(x, y, '#ffd84a', 26, 240);
@@ -8561,7 +8632,7 @@ function dgContact(e){
 function dgObjective(){
   const D = G.dg;
   let s = '';
-  if(D.portal) s = D.portal.home ? 'Step into the portal to return to base' : 'Step into the portal';
+  if(D.portal)s=D.portal.red?dual('Blue to bank · Red to dive','青で確保・赤で深層へ'):dual('Return at the blue gate','青い門で帰還');
   else if(G.boss || D.bossQ) s = '';
   else {
     const Z = dgActiveZone();
@@ -8580,7 +8651,7 @@ function floorResult(D){
   const a = D.star, chests = D.L.chests, opened = chests.filter(c => c.open).length;
   const time = Math.round((G.t-D.entered)*100);
   const key = floorKey(D.floor,D.master);
-  const records = save.dg.records ||= {};
+  const records = save.dg.records || {};
   const old = records[key];
   const medals = [
     {name:'Portal reached', done:true},
@@ -8589,13 +8660,13 @@ function floorResult(D){
   ];
   const earned = medals.map((m,i)=>m.done || !!old?.earned[i]);
   const fresh = medals.filter((m,i)=>m.done && !old?.earned[i]).length;
-  records[key] = {earned, time:Math.min(old?.time ?? Infinity, time)};
+  const record={earned,time:Math.min(old?.time??Infinity,time)};
   const html = `<div class="run-stats">
     <div><span>${ico('hourglass')} ${recordTime(time)}</span>
       <span>${!old || time < old.time ? tr('New personal best') : tr('Best time')+' '+recordTime(old.time)}</span></div>
     <div><span>${ico('chest')} ${opened}/${chests.length}</span><span>${ico('roll')} ${a.dodges}</span><span>${ico('starfall')} ${a.casts}</span></div>
     </div><div class="medals">${medals.map((m,i)=>`<span class="${earned[i] ? 'earned' : ''}">${earned[i]?'★':'☆'} ${tr(m.name)}</span>`).join('')}</div>`;
-  return {html, bonus:25*fresh};
+  return {html,bonus:25*fresh,record,key,n:D.floor,time};
 }
 function recordTime(cs){
   return fmtTime(cs/100)+'.'+String(cs%100).padStart(2,'0');
@@ -8607,7 +8678,7 @@ function recordBadge(n){
 }
 function retryFloor(){
   if(G?.state !== 'over') return;
-  const floor = G.dg.floor;
+  const floor = G.dg.start;
   backToHub();
   B.floor = floor;
   renderHub();
@@ -8615,59 +8686,12 @@ function retryFloor(){
 }
 
 
-function dgFloorClear(){
-  if(TDEMO_RUN){ TDEMO.next = true; return; }   // the title demo moves on to another floor instead
-  const D = G.dg, def = D.def, n = D.floor;
-  G.state = 'portal';
-  joy.active = false; joy.dx = joy.dy = 0;
-  sfx('portal');
-  const poorF = negF('poor'), fort = skV('fortune'), coins = Math.round(D.carried.coins * (D.debt?1.6:1) * (1 - .5 * poorF) * (1 + fort) * (1 + posV('treasure')));
-  const lines = [[`Coins you carried${poorF > 0 ? ' (Poor)' : ''}${fort ? ` (Treasure Hunter +${skPct(fort)})` : ''}`, coins]], unlocked = [];
-  const skp = save.dg.cleared[n] ? 0 : skFloorPts(n), newChars = [];
-  for(const id of D.carried.items) if(!isUnlocked(id)){ save.unlocked.push(id); unlocked.push(id); }
-  let first = 0;
-  if(!save.dg.cleared[n]){
-    save.dg.cleared[n] = true; first = def.reward.coins;
-    lines.push([`First clear of floor ${n}`, first]);
-    for(const id of def.reward.items) if(!isUnlocked(id)){ save.unlocked.push(id); unlocked.push(id); }
-    for(const c of def.reward.chars || []) if(!save.chars.includes(c)){ save.chars.push(c); newChars.push(c); }
-  }
-  const result = floorResult(D);
-  if(result.bonus) lines.push(['New medals',result.bonus]);
-  const total = coins + first + result.bonus;
-  save.coins += total;
-  save.dg.reached = Math.max(save.dg.reached, Math.min(n + 1, DG_FLOORS.length));
-  if(def.themeEnd) save.dg.themes[dgThemeOf(n).id] = true;
-  persist();
-  D.secured.coins += total; D.secured.items.push(...unlocked); D.secured.chars.push(...newChars); D.floorsCleared++;
-  D.carried = {coins:0, items:[]};
-  const next = !def.themeEnd && DG_FLOORS[n] ? n + 1 : 0;
-  mbox.className = 'mbox res';
-  mbox.innerHTML = `<h2 class="win">${def.themeEnd ? `${dgThemeOf(n).name.toUpperCase()} CLEARED` : `FLOOR ${n} SECURED`}</h2>
-    <div class="sub">${esc(def.name)}</div>
-    ${result.html}
-    <p class="mnote" style="text-align:center">Everything you carried is now safe in your base. ${next ? 'You can also start from floor ' + next + ' next time. On the next floor your level starts again from 1.' : ''}</p>
-    <h3>Secured</h3>${lines.map(l => `<div class="row"><span>${l[0]}</span><b>+${l[1]}</b></div>`).join('')}
-    <div class="row total"><span>Total</span><b>+${total} ${ico('coin')}</b></div>
-    ${unlocked.length || newChars.length ? `<h3>Unlocked</h3><div class="unl">${newChars.map(c => `<span class="rchip rew">${ico(c)} ${CHARACTERS[c].name} (character)</span>`).join('')}${unlocked.map(id => `<span class="rchip rew">${ico(id)} ${ITEMS[id].name}</span>`).join('')}</div>` : ''}
-    ${skp ? `<h3>Skill tree</h3><div class="row skrow"><span>${ico('skilltree')} First clear of floor ${n}</span><b>+${skp} skill point${skp > 1 ? 's' : ''}</b></div>
-      <p class="note">Spend ${skp > 1 ? 'them' : 'it'} in the Skills tab at base. You have ${skFree()} to spend.</p>` : ''}
-    ${def.themeEnd ? (DG_FLOORS[n] ? `<p class="note" style="margin-top:12px">Floor ${n + 1} is open: ${esc(dgThemeOf(n + 1).name)} starts there, with its own loadout budget.</p>`
-      : `<p class="note" style="margin-top:12px">You reached the deepest built floor. Floors ${DG_FLOORS.length + 1}–${DG_FLOORS_TOTAL} (${DG_THEMES_TOTAL - DG_THEMES.length} more themes) are not built yet.</p>`) : ''}
-    <div class="mfoot"><button class="btn ${next ? 'ghost' : 'hot'}" data-act="dgHome">Return to base</button>
-    ${next ? `<button class="btn hot" data-act="dgNext">${ico('stairs')} Descend to floor ${next}</button>` : ''}</div>`;
-  modal.hidden = false;
-}
-function dgNext(){
-  if(!G || !G.dg || G.state !== 'portal') return;
-  modal.hidden = true;
-  dgLoadFloor(G.dg.floor + 1);
-}
 function dgEndRun(win){
   const D = G.dg, def = D.def;
   $('#bossbar').hidden = true;
   setMusic(null); setDuck(false); sfx(win ? 'clear' : 'defeat');
-  const lost = D.carried;
+  const lost={...D.carried,coins:packValue(D)};
+  if(!win){D.carried={coins:0,items:[]};D.legs=[];D.offer=null;}
   if(!win){ const b = save.dg.best[def.n]; if(!b) save.dg.best[def.n] = 'Reached'; }
   persist();
   const dm = Object.entries(G.dmgBy).sort((a, b) => b[1] - a[1]), top = dm.length ? dm[0][1] : 1;
@@ -8681,13 +8705,14 @@ function dgEndRun(win){
     <div class="tiles"><div class="tile"><small>FLOORS CLEARED</small><b>${D.floorsCleared}</b></div><div class="tile"><small>LEVEL</small><b>${G.level}</b></div>
     <div class="tile"><small>KILLS</small><b>${G.kills}</b></div><div class="tile"><small>TIME</small><b>${fmtTime(G.t)}</b></div></div>
     ${dm.length ? `<h3>Damage dealt</h3>${dm.slice(0, 6).map(([k, v]) => `<div class="dmr"><span>${srcLabel(k)}</span><div><i style="width:${v / top * 100}%"></i></div><b>${fmtNum(v)}</b></div>`).join('')}` : ''}
+    ${win&&D.receipt?D.receipt:''}
     <h3>Secured this dive</h3><div class="row"><span>Coins</span><b>+${D.secured.coins}</b></div>
     ${D.secured.items.length || D.secured.chars.length ? `<div class="unl">${D.secured.chars.map(c => `<span class="rchip rew">${ico(c)} ${CHARACTERS[c].name} (character)</span>`).join('')}${D.secured.items.map(id => `<span class="rchip rew">${ico(id)} ${ITEMS[id].name}</span>`).join('')}</div>` : ''}
     ${!win && (lost.coins >= 1 || lostItems.length) ? `<h3>Lost (not secured)</h3><div class="row lost"><span>Coins</span><b>−${Math.floor(lost.coins)}</b></div>
       ${lostItems.length ? `<div class="unl">${lostItems.map(id => `<span class="rchip lostc">${ico(id)} ${ITEMS[id].name}</span>`).join('')}</div>` : ''}
       <p class="note">Rewards are only kept once you step into an exit portal.</p>` : ''}
     <div class="mfoot"><button class="btn" id="backB" data-act="back">Back to base</button>
-      ${!win ? `<button class="btn hot" data-act="retry">${ico('reroll')} <span>Retry floor</span></button>` : ''}</div>`;
+      ${!win ? `<button class="btn hot" data-act="retry">${ico('reroll')} <span>${dual('Restart','再挑戦')} B${D.start}</span></button>` : ''}</div>`;
   modal.hidden = false;
 }
 function dgClockText(){ return 'FLOOR ' + G.dg.floor; }
@@ -8695,7 +8720,7 @@ function dgHud(){
   const D = G.dg, o = $('#dgobj');
   o.textContent = D.objective; o.hidden = !D.objective;
   const c = D.carried;
-  $('#dgcarry').innerHTML = `${ico('coin')} <b>${Math.floor(c.coins)}</b>${c.items.length ? ` ${ico('gem')} <b>${c.items.length}</b>` : ''}<small>not yet secured</small>`;
+  $('#dgcarry').innerHTML = `${ico('coin')} <b>${Math.floor(c.coins)}</b>${D.legs?.length||D.debt?` <b class="boost">×${diveRate(D).toFixed(2).replace(/0$/,'')}</b>`:''}${c.items.length ? ` ${ico('gem')} <b>${c.items.length}</b>` : ''}<small>not yet secured</small>`;
   dgSkillHud();
 }
 /* ---------- dungeon: distance from the start, water, currents, lanterns ---------- */
@@ -10368,7 +10393,12 @@ function d3BuildLevel(){
   portal.position.set(L.exit.x * DT + 32, 0, L.exit.y * DT + 32);
   portal.visible = false;
   D3.level.add(portal);
-  D3.portal = {grp:portal, ring, swirl};
+  const twin=portal.clone();
+  const crimson=D3.crimson||(D3.crimson={ring:M.ring.clone(),swirl:M.swirl.clone()});
+  crimson.ring.color.set('#ff2459');crimson.swirl.color.set('#ff5236');
+  twin.children[0].material=crimson.ring;twin.children[1].material=crimson.swirl;
+  D3.level.add(twin);
+  D3.portal={grp:portal,ring,swirl,twin};
   D3.snap = true; D3.lightT = 0;
   if(D3.q) D3.q.hold = 2;   // the first frames of a new floor compile shaders: do not judge the frame rate on them
 }
@@ -10679,20 +10709,25 @@ function d3UpdateLevel(dt, ts){
   if(D3.rune){ D3.rune.rotation.y = ts * .15; D3.M.rune.opacity = G.boss ? .85 + .15 * Math.sin(ts * 6) : .35; }
   const P = D3.portal, po = D.portal;
   let portal = null;
+  P.grp.visible=P.twin.visible=false;
   if(po){
-    if(!P.grp.visible){
-      P.grp.visible = true;
-      const c = po.home ? '#ffd84a' : '#7df9ff';
-      D3.M.ring.color.set(c); D3.M.swirl.color.set(c);
+    const scale=Math.max(.01,Math.min(1,po.t*1.6))*(po.red?.68:.86);
+    D3.M.ring.color.set('#37beff');D3.M.swirl.color.set('#76ecff');
+    for(const [node,pt,col] of [[P.grp,po,'#47bfff'],[P.twin,po.red,'#ff3156']]){
+      if(!pt)continue;
+      node.visible=true;node.scale.setScalar(scale);
+      const ground=D3.hi?d3SkyH(pt.x,pt.y)||0:0;
+      node.position.set(pt.x,ground,pt.y);
+      const a=node.rotation.y=Math.atan2(G.p.x-pt.x,G.p.y-pt.y);
+      node.children[1].rotation.z=(node===P.grp?-2.2:2.2)*ts;
+      for(let i=0;i<19;i++){
+        const angle=ts*1.6+TAU*i/19,dx=Math.cos(angle)*55*scale;
+        _gp0(pt.x+dx*Math.cos(a),ground+(70+55*Math.sin(angle))*scale,pt.y-dx*Math.sin(a),col,28,1.45,.57);
+      }
+      _gp0(pt.x,ground+70*scale,pt.y,col,225,.73,0);
     }
-    const s = Math.min(1, po.t * 1.6);
-    P.grp.scale.setScalar(Math.max(.01, s));
-    P.swirl.rotation.z = -ts * 2.2;
-    const pc = po.home ? '#ffd84a' : '#7df9ff';
-    portal = {x:P.grp.position.x, z:P.grp.position.z + 30, c:pc, i:2.6 * s};
-    for(let k = 0; k < 3; k++){ const a = ts * 2 + k * 2.1; gp(P.grp.position.x + Math.cos(a) * 56, 70 + Math.sin(a) * 56, P.grp.position.z, pc, 30, .8 * s, .6); }
-    gp(P.grp.position.x, 70, P.grp.position.z + 4, pc, 150, .35 * s, 0);
-  } else P.grp.visible = false;
+    portal={x:po.x,z:po.y+30,c:'#65bfff',i:2.7*scale};
+  }
   // the torches nearest the camera get real lights (the portal takes the first one while it is open); all of them flicker
   D3.lightT -= dt;
   if(D3.lightT <= 0){
@@ -11214,13 +11249,18 @@ function dgMinimap(ts, bounds){
   ctx.imageSmoothingEnabled = true;
   const at = (x, y) => [mx + x / DT * s, my + y / DT * s];
   surveyTrail(D, at, bounds);
+  if(D.law)loomMap(D.law,at,bounds);
   for(const c of L.chests){
     if(c.open || !D.seen[c.y * L.W + c.x]) continue;
     const [x,y] = at((c.x+.5)*DT, (c.y+.5)*DT);
     ctx.beginPath(); polyPath(x, y, bounds ? 6 : 3.5, 4, 0);
     ctx.fillStyle = '#ffd84a'; ctx.fill();
   }
-  if(D.portal){ const [x, y] = at(D.portal.x, D.portal.y); dot(x, y, 4 + Math.sin(ts * 6), D.portal.home ? '#ffd84a' : '#7df9ff'); }
+  if(D.portal){
+    const [x,y]=at(D.portal.x,D.portal.y);
+    dot(x,y,4+Math.sin(ts*6),'#42ccff');
+    if(D.portal.red)dot(...at(D.portal.red.x,D.portal.red.y),3.6,'#ff4155');
+  }
   else if(L.boss && D.zones[10] && D.zones[10].state !== 'cleared'){
     const [x, y] = at((L.boss.x + .5) * DT, (L.boss.y + .5) * DT);
     drawIcon('skull', x, y, 13, G.boss ? '#ff4f7b' : 'rgba(255,120,140,.9)', 2.2);
@@ -20915,7 +20955,7 @@ dgHud = function(){
   const D = G.dg, o = $('#dgobj');
   hudTx(o, D.objective || ''); hudHide(o, !D.objective);
   const c = D.carried;
-  hudHt($('#dgcarry'), `${ico('coin')} <b>${Math.floor(c.coins)}</b>${c.items.length ? ` ${ico('gem')} <b>${c.items.length}</b>` : ''}<small>not yet secured</small>`);
+  hudHt($('#dgcarry'), `${ico('coin')} <b>${Math.floor(c.coins)}</b>${D.legs?.length||D.debt?` <b class="boost">×${diveRate(D).toFixed(2).replace(/0$/,'')}</b>`:''}${c.items.length ? ` ${ico('gem')} <b>${c.items.length}</b>` : ''}<small>not yet secured</small>`);
   dgSkillHud();
 };
 dgSkillHud = function(){
@@ -20924,7 +20964,7 @@ dgSkillHud = function(){
   const D = G.dg;
   hudTx($('#floorTime'),fmtTime(G.t-D.entered));
   if(D.learning && (G.view?.last>=0 || G.t-D.entered > 12 || Math.hypot(G.p.x-(D.L.start.x+.5)*DT,G.p.y-(D.L.start.y+.5)*DT) > DT*2)) D.learning = false;
-  hudHide($('#firstMove'), !D.learning);
+  hudHide($('#firstMove'), !D.learning||!$('#interact').hidden);
   const R = D.roll, rb = $('#rollBtn');
   const cd = R.n < R.max && R.cd > 0 ? Math.round(R.cd / D.rollCd * 100) + '%' : '0%';
   if(rb._cd !== cd){ rb._cd = cd; rb.style.setProperty('--cd', cd); }
@@ -21205,6 +21245,10 @@ let M_NOTWIN = false, MSRC = null;
 const _dgSpawnM0 = dgSpawn;
 dgSpawn = function(type, x, y, elite, zone){
   const e = _dgSpawnM0(type, x, y, elite, zone);
+  if(e && G.dg?.legs?.length && !ENEMIES[type]?.fixed){
+    e.hp*=1+G.dg.legs.length*.25;e.maxHp=e.hp;
+    e.speed*=1+G.dg.legs.length*.045;e.dmg*=1+G.dg.legs.length*.085;
+  }
   if(!e || !mOn()) return e;
   const fixed = ENEMIES[type] && ENEMIES[type].fixed;
   e.xp *= MASTER.xp;
@@ -21220,7 +21264,9 @@ const _killEnemyM0 = killEnemy;
 killEnemy = function(e){ const o = M_NOTWIN; M_NOTWIN = true; try{ return _killEnemyM0(e); } finally { M_NOTWIN = o; } };
 const _dgSpawnBossM0 = dgSpawnBoss;
 dgSpawnBoss = function(skin, hp, second){
-  _dgSpawnBossM0(skin, mOn() ? hp * MASTER.hp : hp, second);
+  const depth=G.dg.legs?.length||0;
+  _dgSpawnBossM0(skin,hp*(mOn()?MASTER.hp:1)*(1+.21*depth),second);
+  if(G.boss)G.boss.dmg*=1+.07*depth;
   if(mOn() && G.boss) G.boss.speed *= MASTER.speed;
 };
 // their clock runs 1.5x: movement and every attack timer
@@ -21349,53 +21395,7 @@ function mCoins(fn){
 }
 dgOnKill = mCoins(dgOnKill); dgOpenChest = mCoins(dgOpenChest); dgBossDead = mCoins(dgBossDead); dgCollectRelic = mCoins(dgCollectRelic);
 
-/* ---------- clearing a master floor ---------- */
-const _dgFloorClearM0 = dgFloorClear;
-dgFloorClear = function(){ return G && G.dg && G.dg.master && !TDEMO_RUN ? mFloorClear() : _dgFloorClearM0(); };
-function mFloorClear(){
-  const D = G.dg, def = D.def, n = D.floor;
-  G.state = 'portal';
-  joy.active = false; joy.dx = joy.dy = 0;
-  sfx('portal');
-  const poorF = negF('poor'), fort = skV('fortune'), coins = Math.round(D.carried.coins * (D.debt?1.6:1) * (1 - .5 * poorF) * (1 + fort) * (1 + posV('treasure')));
-  const lines = [[`Coins you carried (Master ×${MASTER.coins})${poorF > 0 ? ' (Poor)' : ''}${fort ? ` (Treasure Hunter +${skPct(fort)})` : ''}`, coins]], unlocked = [];
-  for(const id of D.carried.items) if(!isUnlocked(id)){ save.unlocked.push(id); unlocked.push(id); }
-  const firstClear = !mCleared(n), skp = firstClear ? skFloorPts(n) : 0;
-  let first = 0, art = null;
-  if(firstClear){
-    MS().cleared[n] = true; first = def.reward.coins * MASTER.coins;
-    lines.push([`First clear of master floor ${n}`, first]);
-    save.dg.mstars = (save.dg.mstars || 0) + 1;
-    art = artOfFloor(n);
-    if(art) artGive(art);
-  }
-  const result = floorResult(D);
-  if(result.bonus) lines.push(['New medals',result.bonus]);
-  const total = coins + first + result.bonus;
-  save.coins += total;
-  persist();
-  D.secured.coins += total; D.secured.items.push(...unlocked); D.floorsCleared++;
-  D.carried = {coins:0, items:[]};
-  const next = !def.themeEnd && DG_FLOORS[n] && mUnlocked(n + 1) ? n + 1 : 0;
-  const nextWhy = !def.themeEnd && DG_FLOORS[n] && !next ? `Master floor ${n + 1} opens once you have cleared floor ${n + 1}.` : '';
-  mbox.className = 'mbox res';
-  mbox.innerHTML = `<h2 class="win">MASTER FLOOR ${n} SECURED</h2>
-    <div class="sub">${esc(def.name)}</div>
-    ${result.html}
-    <p class="mnote" style="text-align:center"><span>Everything you carried is now safe in your base.</span> <span>${next ? `You can also start from master floor ${next} next time.` : nextWhy}</span></p>
-    <h3>Secured</h3>${lines.map(l => `<div class="row"><span>${l[0]}</span><b>+${l[1]}</b></div>`).join('')}
-    <div class="row total"><span>Total</span><b>+${total} ${ico('coin')}</b></div>
-    ${firstClear ? `<h3>First clear</h3><div class="row mrow"><span>${ico('mstar')} Master star</span><b>+1</b></div>
-      ${art ? `<div class="artcard" style="--ac:${ARTIFACTS[art].color}">${ico('artifact')}<span><b>${esc(ARTIFACTS[art].name)}</b><small>${esc(ARTIFACTS[art].desc)}</small></span></div>
-      <p class="note">Artifact found. Equip one artifact in the Loadout tab.</p>` : ''}
-      <p class="note">Master stars take 5-star items in the Forge on to stars 6-10. You have ${save.dg.mstars}.</p>` : ''}
-    ${unlocked.length ? `<h3>Unlocked</h3><div class="unl">${unlocked.map(id => `<span class="rchip rew">${ico(id)} ${ITEMS[id].name}</span>`).join('')}</div>` : ''}
-    ${skp ? `<h3>Skill tree</h3><div class="row skrow"><span>${ico('skilltree')} First clear of master floor ${n}</span><b>+${skp} skill point${skp > 1 ? 's' : ''}</b></div>
-      <p class="note">Spend ${skp > 1 ? 'them' : 'it'} in the Skills tab at base. You have ${skFree()} to spend.</p>` : ''}
-    <div class="mfoot"><button class="btn ${next ? 'ghost' : 'hot'}" data-act="dgHome">Return to base</button>
-    ${next ? `<button class="btn hot" data-act="dgNext">${ico('stairs')} Descend to master floor ${next}</button>` : ''}</div>`;
-  modal.hidden = false;
-}
+/* Master and normal now share the extraction transaction. */
 // master first clears give skill points too
 const _skEarnedM0 = skEarned;
 skEarned = function(){ let n = _skEarnedM0(); const c = MS().cleared; for(const k in c) if(c[k]) n += skFloorPts(+k); return n; };
@@ -22675,7 +22675,7 @@ function manualAttack(dt){
     if(!(G.cd.tech>0)){signature();v.skill=0;}
     else v.skill-=dt;
   }
-  if((v.fire||v.padFire||v.key||v.shot>0) && !(G.cd.weapon>0) && !(G.dg.roll.t>0)){
+  if(!G.dg.law?.waitRelease&&!G.dg.law?.carry&&(v.fire||v.padFire||v.key||v.shot>0) && !(G.cd.weapon>0) && !(G.dg.roll.t>0)){
     G.cd.weapon=fireWeapon();v.shot=0;
   }else if(v.shot>0)v.shot-=dt;
   if(v.cast!=null){
@@ -22734,6 +22734,7 @@ function shoulderHud(){
   };
   badge(tech,'tech',touchAim()?dual(t[0],t[1]):(pad?'L2':dual('RMB','右'))+' · '+dual(t[0],t[1]));
   ab.forEach((id,i)=>badge(list.children[i],id,linked(id)?id==='shield'?'GUARD':'LINK':pad?['L1','R1','▲','▼'][i]:manualSlots[i]));
+  if(G.dg.law)lawHud(G.dg.law);
   if(v.focus>0)list.style.filter='drop-shadow(0 0 8px #ffd676)';else list.style.filter='';
 }
 function shoulderEffects(){
@@ -22757,6 +22758,8 @@ function shoulderEffects(){
 }
 function shoulderOverlay(){
   const v=G.view,p=G.p, ray=sightRay(795),t=ray.hits[0];
+  if(G.dg.law)loomLabels(G.dg.law);
+  if(G.dg.portal)gateLabels();
   ctx.save();ctx.translate(W/2,H/2);
   ctx.lineWidth=2;ctx.shadowBlur=3;ctx.shadowColor='black';
   // Nearby threats outside the camera. Angles remain relative to the camera, not movement.
@@ -23054,6 +23057,7 @@ function drawBlocks(){
   for(const m of Object.values(D3.blocks))m.count=0;
   const v=G.view;
   if(v){
+    if(G.dg.law)drawLoom(G.dg.law);
     if(v.root&&v.arm>=.47&&G.state!=='over')drawKit(v.root);
     for(const b of v.shards){
       const size=b.size*Math.min(1,b.life*3);
@@ -23466,6 +23470,565 @@ function mutationPower(e,src){
   if(m.near&&Math.hypot(e.x-p.x,e.y-p.y)<190)bonus+=m.near;
   if(m.machine&&ABIL_SRC.has(src))bonus+=m.machine;
   return 1+bonus;
+}
+
+
+/* ---------- Twin gates • only banking commits carried loot and pending clears ---------- */
+const diveSteps=[1,1.5,2.2,3.5,5];
+function diveRate(D,extra=0){return (diveSteps[Math.min(4,(D.legs?.length||0)+extra)]||1)*(D.debt?1.6:1);}
+function packValue(D){
+  return Math.round(D.carried.coins*diveRate(D)*(1-.5*negF('poor'))*(1+skV('fortune'))*(1+posV('treasure')));
+}
+function canDive(D){
+  const next=D.floor+1;
+  return !D.def.themeEnd && !!DG_FLOORS[next-1] && dgThemeOf(next)===dgThemeOf(D.floor) &&
+    (!D.master||DEBUG_MODE||!!save.dg.cleared[next]);
+}
+function exitPair(D){
+  const L=D.L,{x,y}=L.exit,blue={x:(x+.5)*DT,y:(y+.5)*DT,t:0,home:!canDive(D),red:null};
+  if(!blue.home){
+    // Look for a clear patch following the exit corridor. Never place a ring in a wall or behind a gate.
+    for(const [i,j] of [[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]]){
+      if(dgWalkBlocked(L,x+i,y+j))continue;
+      const a=blue.x+i*DT,b=blue.y+j*DT;
+      if(!dgLos(blue.x,blue.y,a,b))continue;
+      if(Math.abs(i)+Math.abs(j)===2&&!(i*j)&&dgWalkBlocked(L,x+i/2,y+j/2))continue;
+      blue.red={x:a,y:b};break;
+    }
+  }
+  return blue;
+}
+function diveGear(){
+  const g=G,a=g.dg.star;
+  return {weaponLvl:g.weaponLvl,level:g.level,xp:g.xp,xpNeed:g.xpNeed,mastery:g.mastery||0,
+    rerolls:g.rerolls,ab:{...g.ab},pos:{...g.pos},mutations:{...g.mutations},hp:g.p.hp/g.p.maxHp,
+    sigils:a.sigils.slice(),sun:a.sun,moon:a.moon,storm:a.storm};
+}
+function restoreDive(gear){
+  const g=G,D=g.dg,p=g.p;
+  dgResetBuild();
+  for(const k of ['weaponLvl','level','xp','xpNeed','mastery','rerolls','ab','pos','mutations'])g[k]=gear[k];
+  for(const id in g.mutations)if(!(id in g.neg))delete g.mutations[id];
+  for(const k of ['sigils','moon','sun','storm'])D.star[k]=gear[k];
+  g.combos=new Set(activeCombos([...Object.keys(g.ab),...Object.keys(g.neg),...Object.keys(g.pos)]).map(c=>c.id));
+  recalcStats();dgSkillsFloor();
+  p.hp=Math.min(p.maxHp,Math.max(1,Math.ceil(p.maxHp*(gear.hp+.25))));
+  p.inv=1.5;renderIcons();
+}
+function leaveGate(){
+  if(G?.state!=='portal')return;
+  G.dg.portal.left=true;G.dg.offer=null;modal.hidden=true;G.state='play';setDuck(false);
+}
+function dgFloorClear(color){
+  if(TDEMO_RUN){TDEMO.next=true;return;}
+  const D=G.dg;
+  if(G.state!=='play'||!D.portal||D.offer)return;
+  // The gate pulls the relics left by the boss before tallying the haul.
+  for(const pk of G.pickups)if(pk.kind==='relic'&&!pk.taken&&pk.x===D.portal.x&&pk.y===D.portal.y){
+    pk.taken=true;dgCollectRelic(pk);
+  }
+  G.state='portal';joy.active=false;setDuck(true);sfx('portal');
+  const offer=D.offer=floorResult(D),next=canDive(D);
+  const haul=packValue(D),first=[...D.legs,offer].reduce((total,r)=>{
+    const fresh=D.master?!mCleared(r.n):!save.dg.cleared[r.n];
+    return total+r.bonus+(fresh?DG_FLOORS[r.n-1].reward.coins*(D.master?MASTER.coins:1):0);
+  },0);
+  const deep=color==='red'&&next;
+  const rate=diveRate(D,1);
+  mbox.className='mbox gate-panel';
+  mbox.innerHTML=`<small class="route-caption">${D.master?'MASTER':'DUNGEON'} &nbsp; / &nbsp; ${D.legs.map(r=>'B'+r.n+' → ').join('')}B${D.floor}</small>
+    <h2>${dual('Choose your exit','帰還か、深層か')}</h2>
+    ${offer.html}
+    <div class="haul"><span>${dual('At risk','未確保')} · ×${+diveRate(D).toFixed(2)}</span>
+      <b>${ico('coin')} ${haul} &nbsp; ${ico('gem')} ${D.carried.items.length}</b>
+      <span>${dual('Clear bonuses','突破ボーナス')} +${first}</span></div>
+    <div class="gate-options ${next?'':'solo'}">
+      <button data-act="dgHome" class="gate-card bank ${deep?'':'chosen'}">
+        <i>01 · EXTRACT</i><strong>${dual('Return safely','安全帰還')}</strong>
+        <b>+${haul+first} ${ico('coin')}</b>
+        <small>${dual('Secure all loot, first clears and records.','戦利品・初回報酬・記録をすべて確保。')}</small>
+      </button>
+      ${next?`<button data-act="dgNext" class="gate-card risk ${deep?'chosen':''}">
+        <i>02 · DIVE</i><strong>${dual('Dive to floor ','深層へ · ')}${D.floor+1}${dual('','階')}</strong>
+        <b>×${+rate.toFixed(2)} ${ico('coin')}</b>
+        <small>${dual('Keep your build. Heal 25%. Tougher foes. Death loses the entire haul.','ビルド維持・HP25%回復。敵が強化され、死亡時は全階の未確保報酬を失います。')}</small>
+      </button>`:`<p>${D.def.themeEnd?dual('Region complete. Bank your expedition.','地域踏破。今回の戦利品を確保しよう。'):dual('Clear the next normal floor first.','次の通常階を先にクリアしよう。')}</p>`}
+    </div>
+    <div class="mfoot"><button class="btn ghost" data-act="leaveGate">${dual('Keep exploring','探索に戻る')}</button></div>`;
+  modal.hidden=false;
+}
+function dgNext(){
+  if(G?.state!=='portal'||!G.dg.offer||!canDive(G.dg))return;
+  const D=G.dg;
+  D.legs.push(D.offer);D.offer=null;
+  D.floorsCleared++;
+  if(D.law?.contract==="angel") delete G.ab[D.law.ability];
+  D.resume=diveGear();
+  modal.hidden=true;setDuck(false);sfx('dash');
+  dgLoadFloor(D.floor+1);
+}
+function bankDive(){
+  if(G?.state!=='portal'||!G.dg.offer)return;
+  const D=G.dg,sec=D.secured,route=[...D.legs,D.offer],collected=[],stars=[];
+  D.offer=null;
+  const haul=packValue(D);
+  let total=haul,skills=0;
+  const unlock=id=>{if(!isUnlocked(id)){save.unlocked.push(id);sec.items.push(id);}};
+  D.carried.items.forEach(unlock);
+  for(const step of route){
+    const n=step.n,def=DG_FLOORS[n-1];
+    (save.dg.records||={})[step.key]=step.record;
+    total+=step.bonus;
+    if(D.master){
+      if(mCleared(n))continue;
+      MS().cleared[n]=true;
+      save.dg.mstars=(save.dg.mstars||0)+1;stars.push(n);
+      const art=artOfFloor(n);
+      if(art){artGive(art);collected.push(art);}
+      total+=def.reward.coins*MASTER.coins;
+    }else{
+      save.dg.reached=Math.max(save.dg.reached,Math.min(n+1,DG_FLOORS.length));
+      if(def.themeEnd)save.dg.themes[dgThemeOf(n).id]=true;
+      if(save.dg.cleared[n])continue;
+      save.dg.cleared[n]=true;total+=def.reward.coins;
+      def.reward.items.forEach(unlock);
+      for(const c of def.reward.chars||[])if(!save.chars.includes(c)){save.chars.push(c);sec.chars.push(c);}
+    }
+    skills+=skFloorPts(n);
+  }
+  D.receipt=`<div class="bank-slip"><b>${dual('Extraction','確保完了')} · ${route.map(r=>r.key).join(' → ')} · ×${+diveRate(D).toFixed(2)}</b>
+    <div>${dual('Haul','戦利品')} +${haul} &nbsp; ${dual('Bonuses','ボーナス')} +${total-haul}
+    ${skills?' · '+ico('skilltree')+' +'+skills:''} ${stars.length?' · '+ico('mstar')+' +'+stars.length:''}</div>
+    ${collected.map(id=>`<div>${ico('artifact')} ${tr(ARTIFACTS[id].name)}</div>`).join('')}</div>`;
+  sec.coins=total;save.coins+=total;D.floorsCleared=route.length;
+  D.carried={coins:0,items:[]};D.legs=[];
+  endRun(true);
+}
+
+
+function worldTag(x,h,y,color,label){
+  const s=d3Project(x,h,y);
+  if(!s||s[0]<-100||s[0]>W+100||s[1]<12||s[1]>H)return;
+  ctx.save();ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  const w=ctx.measureText(label).width+23;
+  ctx.fillStyle='#071225ed';ctx.strokeStyle=color;ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.roundRect(s[0]-w/2,s[1]-12,w,24,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle=color;ctx.fillText(label,s[0],s[1]);ctx.restore();
+}
+function gateLabels(){
+  const D=G.dg,blue=D.portal;
+  for(const pt of [blue,blue.red]){
+    if(!pt || !dgLos(G.p.x,G.p.y,pt.x,pt.y))continue;
+    const red=pt!==blue, h=(D3.hi?d3SkyH(pt.x,pt.y):0)||0;
+    worldTag(pt.x,h+(red?115:97),pt.y,red?'#ff7791':'#83d9ff',red?dual('DIVE','深層')+' ×'+(+diveRate(D,1).toFixed(2)):dual('EXTRACT','安全帰還'));
+  }
+}
+
+
+/* ---------- The loom: spatial puzzles that write one global law per floor ---------- */
+const LAW_KEYS=[['run','air','hurt','roll','attack'],['bolt','triple','shock','freeze','fire']];
+const LAW_NAMES={
+  run:['Keep moving','連続移動'],air:['Airborne','空中'],hurt:['Take damage','被ダメージ'],
+  roll:['Roll','回避'],attack:['Attack','攻撃'],bolt:['Lightning','落雷'],triple:['Damage ×3','火力3倍'],
+  shock:['Shockwave','衝撃波'],freeze:['Ice prison','氷結'],fire:['Firestorm','火炎嵐'],
+  foe:['Nearest foe','近くの敵'],self:['Your position','自分の周囲'],giant:['Strongest foe','最強の敵'],
+  spikes:['Spears','光槍'],vamp:['Drain','吸血'],push:['Repulse','吹き飛ばし']
+};
+const lawName=k=>dual(...LAW_NAMES[k]);
+const lawColor=k=>k?'#ffb64c':'#52f4e2';
+const lawText=keys=>keys.map(lawName).join(' → ');
+const lawDist=(a,b=G.p)=>Math.hypot(a.x-b.x,a.y-b.y);
+const lawHeight=a=>D3.hi?d3SkyH(a.x,a.y)||0:0;
+const lawRandom=arr=>pick(Math.random,arr);
+function newLoom(D){
+  $('#interact').hidden=true;
+  const p=G.p,v=G.view,L=D.L;
+  if(!v)return null;
+  dgFlow();
+  const sites=[];
+  for(let i=0;i<D.flow.length;i++){
+    const tx=i%L.W,ty=Math.floor(i/L.W),d=D.flow[i];
+    if(d<1||d>23||L.t[i]!==TT.FLOOR||!dgSafeOk(L,D,tx,ty,true)||L.chests.some(c=>c.x===tx&&c.y===ty))continue;
+    const x=(tx+.5)*DT,y=(ty+.5)*DT,angle=Math.atan2(x-p.x,p.y-y);
+    sites.push({x,y,d,f:Math.cos(angle-v.yaw),s:Math.sin(angle-v.yaw),los:dgLos(p.x,p.y,x,y),zone:L.z[i]});
+  }
+  const reserve=score=>{
+    let best=Infinity,j=-1;
+    sites.forEach((a,i)=>{const n=score(a);if(n<best){best=n;j=i;}});
+    if(j>=0)return sites.splice(j,1)[0];
+    return {x:p.x,y:p.y};
+  };
+  const place=(angle=0,depth=4)=>reserve(a=>Math.abs(depth-a.d)*.75+(a.los?0:8)+(1-a.f*Math.cos(angle)-a.s*Math.sin(angle))*4+(a.zone?2:0));
+  const makeAltar=a=>({...a,slots:[null,null],angle:Math.atan2(a.x-p.x,p.y-a.y)});
+  const main=makeAltar(place(.14,5));
+  const altars=[main];
+  const start=negF('bleeding')?2:negF('kickback')?1:negF('restless')||D.floor===1?0:Math.floor(Math.random()*5);
+  const blocks=[{...place(-.54,2),kind:0,key:LAW_KEYS[0][start]},{...place(.65,2),kind:1,key:LAW_KEYS[1][start]}];
+  const shrine=place(lawRandom([-1,1])*.96,6);
+  if(sites.some(a=>a.d>=13&&!a.zone)){
+    const side=reserve(a=>Math.abs(a.d-16)+(a.zone?10:0)+Math.random()*2);
+    altars.push(makeAltar(side));
+    for(const kind of [0,1]){
+      const at=reserve(a=>lawDist(a,side)+(dgLos(a.x,a.y,side.x,side.y)?0:300));
+      blocks.push({...at,kind,key:lawRandom(LAW_KEYS[kind].filter((_,i)=>i!==start))});
+    }
+  }
+  const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].type==='ability'&&!(id in G.ab));
+  const locked=pool.filter(id=>!isUnlocked(id));
+  const ability=lawRandom(locked.length?locked:pool);
+  const reels=[lawRandom(['attack','run','roll','hurt']),lawRandom(['self','foe','giant']),lawRandom(['spikes','push','vamp'])];
+  const carry=skV('courier')?{kind:0,key:lawRandom(LAW_KEYS[0].filter((_,i)=>i!==start))}:null;
+  return {altars,blocks,carry,shrine,ability,reels,rule:null,count:0,hot:0,hurt:0,move:0,cd:0,next:0,fly:null,contract:null};
+}
+function lawDrop(x,y,kind,key){
+  const l=G.dg.law,L=G.dg.L;
+  if(!l)return;
+  if(!dgSafeOk(L,G.dg,Math.floor(x/DT),Math.floor(y/DT),true)){
+    x=G.dg.safe.x;y=G.dg.safe.y;
+  }
+  const keys=LAW_KEYS[kind];
+  l.blocks.push({x,y,kind,key:key||lawRandom(keys)});
+  burst(x,y,lawColor(kind),10,92);
+}
+function lawSlot(a,kind){
+  const dx=(kind?1:-1)*18;
+  return {x:a.x+dx*Math.cos(a.angle),y:a.y+dx*Math.sin(a.angle),h:lawHeight(a)+46};
+}
+function lockSlot(l){
+  if(!l.carry||l.count>0)return;
+  const o=shoulderPose(0),sin=Math.sin(o.yaw),cos=Math.cos(o.yaw);
+  for(const a of l.altars){
+    const pt=lawSlot(a,l.carry.kind),x=pt.x-o.x,y=pt.y-o.y,d=x*sin-y*cos;
+    if(d<12||lawDist(a)>580||!dgLos(G.p.x,G.p.y,pt.x,pt.y))continue;
+    const err=Math.hypot(x*cos+y*sin,pt.h-o.h+d*Math.tan(o.pitch));
+    if(err<48+d*(touchAim()||G.view.pad.length?.14:.078))return {a,pt};
+  }
+}
+function lawThrow(l){
+  const block=l.carry,lock=lockSlot(l),p=G.p,v=G.view;
+  let pt=lock?.pt;
+  if(!pt){
+    const o=shoulderPose(0),L=G.dg.L;
+    pt={x:p.x,y:p.y,h:lawHeight(p)+18};
+    for(let d=12;d<=340;d+=12){
+      const x=p.x+Math.sin(o.yaw)*d,y=p.y-Math.cos(o.yaw)*d;
+      if(dgShotBlocked(L,x,y))break;
+      if(!dgSafeOk(L,G.dg,Math.floor(x/DT),Math.floor(y/DT),true))continue;
+      pt={x,y,h:lawHeight({x,y})+18};
+      if(d*Math.tan(o.pitch)>=50)break;
+    }
+  }
+  l.fly={block,a:lock?.a,pt,start:{x:p.x,y:p.y,h:lawHeight(p)+54},t:0,dur:.18+lawDist(pt)/950};
+  l.carry=null;l.waitRelease=true;v.shot=0;sfx('dash');
+}
+function lawLand(l){
+  const {a,block,pt}=l.fly,{kind,key}=block;
+  l.fly=null;
+  if(!a){lawDrop(pt.x,pt.y,kind,key);return;}
+  if(a.slots[kind])lawDrop(a.x+26*Math.sin(a.angle),a.y-26*Math.cos(a.angle),kind,a.slots[kind]);
+  a.slots[kind]=key;
+  burst(pt.x,pt.y,lawColor(kind),18,160);sfx('relic');
+  if(a.slots.every(Boolean)){l.count=3;l.pending=a;l.beat=4;}
+}
+function lawCondition(l,key){
+  const v=G.view;
+  switch(key){
+    case 'run': return l.move>.3;
+    case 'air': return v.shift>0||G.p.airH>0||!!G.p.jump;
+    case 'hurt': return l.hurt>0;
+    case 'roll': return G.dg.roll.t>0;
+    case 'attack':return G.t-v.last<.23;
+  }
+}
+function lawMultiplier(){
+  const l=G.dg?.law;
+  return l?.rule?.[1]==='triple'&&(l.hot>0||lawCondition(l,l.rule[0]))?3:1;
+}
+function lawAct(l){
+  const [when,what]=l.rule,p=G.p;
+  if(!lawCondition(l,when))return;
+  if(what==='triple'){
+    if(l.hot<=0)burst(p.x,p.y,'#ffc955',12,105);
+    l.hot=when==='air'?.12:when==='run'?.25:.85;return;
+  }
+  if(l.cd>0)return;
+  const scale=1+.13*G.dg.floor;
+  if(what==='bolt'){
+    const foes=G.enemies.filter(e=>!e.dead&&!e.hidden&&!(e.rise>0)&&lawDist(e)<390&&dgLos(p.x,p.y,e.x,e.y)).sort((a,b)=>lawDist(a)-lawDist(b)).slice(0,4);
+    if(!foes.length)return;
+    for(const e of foes){
+      const h=lawHeight(e);
+      G.view.traces.push({from:{x:e.x+rand(-50,50),h:h+390,y:e.y},pt:{x:e.x,h:h+10,y:e.y},wide:2,color:'#90f4ff',life:.16});
+      hitEnemy(e,62*scale,'law');
+    }
+  }else if(what==='shock'){
+    splashAt(p,272,115*scale,'#ff6889',null,'law');
+  }else if(what==='freeze'){
+    splashAt(p,250,53*scale,'#84eaff',e=>{e.slow=2;if(!e.boss)e.stun=1;},'law');
+  }else{
+    const t=dgNearest(p.x,p.y,440);
+    if(!t)return;
+    G.view.zones.push({mode:'flame',x:t.x,y:t.y,t:1.85,next:0,r:145,dmg:122*scale,col:'#ff7838'});
+  }
+  l.cd=what==='fire'?1.55:.78;
+}
+function slotWeapon(l){
+  const [when,who,what]=l.reels,p=G.p;
+  if(l.next>0||!lawCondition(l,when))return;
+  const foes=G.enemies.filter(e=>!e.dead&&!e.hidden&&!(e.rise>0)&&lawDist(e)<555&&dgLos(p.x,p.y,e.x,e.y));
+  if(!foes.length)return;
+  const at=who==='self'?p:foes.sort((a,b)=>who==='giant'?b.maxHp-a.maxHp:lawDist(a)-lawDist(b))[0];
+  if(at===p&&!foes.some(e=>lawDist(e)<200))return;
+  const color=what==='vamp'?'#ff4187':what==='push'?'#ffc677':'#e08fff';
+  for(let i=-2;i<=2;i++){
+    const x=at.x+29*i,y=at.y,h=lawHeight(at);
+    G.view.traces.push({from:{x:x-60,h:h+245,y:y-40},pt:{x,h,y},color,wide:1.5,life:.23});
+  }
+  const power=what==='spikes'?134:what==='push'?100:58;
+  splashAt(at,198,power*(1+G.dg.floor*.1),color,e=>{
+    if(what==='push'&&!e.boss){
+      const a=Math.atan2(e.y-p.y,e.x-p.x);
+      for(let i=0;i<6;i++){
+        const x=e.x+Math.cos(a)*15,y=e.y+Math.sin(a)*15;
+        if(dgWalkBlocked(G.dg.L,Math.floor(x/DT),Math.floor(y/DT)))break;
+        e.x=x;e.y=y;
+      }
+      dgCollide(e,e.r);
+    }
+  },'contract');
+  if(what==='vamp')p.hp=Math.min(p.maxHp,p.hp+3);
+  l.next=1.45;
+}
+
+
+function loomNear(l){
+  if(l.carry||l.fly)return;
+  let dist=80,target;
+  for(const a of l.contract?l.blocks:[...l.blocks,l.shrine]){
+    const d=lawDist(a);
+    if(d>dist||!dgLos(G.p.x,G.p.y,a.x,a.y))continue;
+    dist=d;target=a;
+  }
+  return target;
+}
+function lawTick(l,dt){
+  const p=G.p,v=G.view;
+  if(v.interact){
+    v.interact=false;
+    const target=loomNear(l);
+    if(l.carry){
+      lawDrop(p.x,p.y,l.carry.kind,l.carry.key);
+      l.carry=null;sfx('untick');
+    }else if(target===l.shrine){
+      localContract(l);return;
+    }else if(target){
+      l.carry=target;
+      l.blocks.splice(l.blocks.indexOf(target),1);
+      sfx('tick');v.shot=0;l.waitRelease=true;
+    }
+  }
+  const pressed=v.fire||v.key||v.padFire;
+  if(!pressed&&!(v.shot>0))l.waitRelease=false;
+  if(l.carry&&!l.waitRelease&&(pressed||v.shot>0))lawThrow(l);
+  if(l.count>0){
+    l.count-=dt;
+    if(l.count<=0){
+      l.rule=l.pending.slots.slice();l.source=l.pending;l.pending=null;l.cd=l.hot=0;
+      showBanner(dual('LAW REWRITTEN','法則改変'),'elite',lawText(l.rule));
+      sfx('levelup');burst(l.source.x,l.source.y,lawColor(0),30,220);
+    }else if(Math.ceil(l.count)<l.beat){
+      l.beat=Math.ceil(l.count);sfx('tick');
+    }
+  }
+  if(l.fly&&(l.fly.t+=dt)>=l.fly.dur)lawLand(l);
+  if(l.lastHp>p.hp+.0001||G.s.bleed&&p.hp>1)l.hurt=.22;
+  l.lastHp=p.hp;
+  l.move=Math.hypot(p.vx,p.vy)>12?l.move+dt:0;
+  for(const key of ['cd','next','hot','hurt'])if(l[key]>0)l[key]-=dt;
+  if(l.rule)lawAct(l);
+  if(l.contract==='devil')slotWeapon(l);
+}
+function localContract(l){
+  if(l.contract||G.state!=='play')return;
+  G.state='contract';joy.active=false;setDuck(true);sfx('relic');
+  const id=l.ability,item=ITEMS[id],cost=Math.ceil(G.p.maxHp*.12);
+  const key=linked(id)?dual('Linked','連動'):manualSlots[Object.keys(G.ab).length];
+  mbox.className='mbox gate-panel';
+  mbox.innerHTML=`<small class="route-caption">B${G.dg.floor} &nbsp; / &nbsp; PACT</small>
+    <h2>${dual('A local pact','天使と悪魔の契約')}</h2>
+    <p class="mnote">${dual('Choose one gift. It expires at the next gate.','選べるのは一つだけ。契約はこの階を出ると消滅します。')}</p>
+    <div class="gate-options">
+      <button data-pact="angel" class="gate-card bank">
+        <i>01 · ANGEL</i>
+        <strong>${ico(id)} ${tr(item.name)}</strong>
+        <b>${dual('Borrow at Lv 3','Lv3 で借りる')} · ${key}</b>
+        <small>${tr(item.desc)}</small>
+      </button>
+      <button data-pact="devil" class="gate-card risk" ${G.p.hp<=cost?'disabled':''}>
+        <i>02 · DEVIL &nbsp; −${cost} HP</i>
+        <strong>${dual('Wild weapon','三連スロット武器')}</strong>
+        <div class="wild-slots">${l.reels.map((r,i)=>`<b style="--i:${i}">${lawName(r)}</b>`).join('')}</div>
+        <small>${G.p.hp<=cost?dual('Insufficient HP','HP が足りません'):dual('Automatic area attack · 1.45 s cooldown','条件を満たすと自動で範囲攻撃・再発動 1.45秒')}</small>
+      </button>
+    </div><div class="mfoot"><button class="btn ghost" data-pact="wait">${dual('Decide later','あとで決める')}</button></div>`;
+  modal.hidden=false;
+}
+function signContract(answer){
+  if(G?.state!=='contract')return;
+  const l=G.dg.law,p=G.p;
+  if(answer==='angel'){
+    G.ab[l.ability]=3;
+    if(l.ability==='shield')p.shield=true;
+    G.combos=new Set(activeCombos([...Object.keys(G.ab),...Object.keys(G.neg),...Object.keys(G.pos)]).map(c=>c.id));
+    recalcStats();renderIcons();l.contract=answer;
+  }else if(answer==='devil'){
+    const cost=Math.ceil(p.maxHp*.12);
+    if(p.hp<=cost)return;
+    p.hp-=cost;l.contract=answer;
+  }
+  if(l.contract){
+    sfx('treasure');showBanner(dual('PACT SEALED','契約成立'),'elite',pactTitle(l));
+    burst(l.shrine.x,l.shrine.y,'#ffd361',24,172);
+  }
+  modal.hidden=true;G.state='play';setDuck(false);
+}
+function pactTitle(l){
+  return l.contract==='angel'?tr(ITEMS[l.ability].name):lawText(l.reels);
+}
+modal.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pact]');
+  if(b)signContract(b.dataset.pact);
+});
+addEventListener('keydown',e=>{
+  if(G?.state!=='contract'||e.repeat)return;
+  if(e.code==='Digit1')signContract('angel');
+  if(e.code==='Digit2')signContract('devil');
+  if(e.code==='Escape')signContract('wait');
+});
+function loomInfo(l){
+  if(!l)return '';
+  return `<div class="pact-notes">
+    <b>${dual('Floor law','フロア法則')} &nbsp; ${l.rule?lawText(l.rule):dual('None','未設定')}</b>
+    ${l.contract?`<b>${l.contract==='angel'?'ANGEL':'DEVIL'} &nbsp; ${pactTitle(l)}</b>`:''}
+    <span>${dual('Pick up a cube with X. Aim at the socket of the same color and shoot. Fill both sockets and wait 3 seconds. Laws and pacts last for one floor.',
+    'X でブロックを拾い、祭壇の同じ色の穴を狙って射撃。条件と結果が揃うと3秒後に法則が発動します。法則と契約はこの階限定です。')}</span></div>`;
+}
+function lawHud(l){
+  const v=G.view,b=$('#interact'),r=$('#lawPulse'),target=loomNear(l);
+  const key=touchAim()?'':v.pad.length?'□  ':'X  ';
+  let hint='',status='',col='#bbf8ee';
+  if(l.carry){
+    const lock=lockSlot(l);
+    col=lawColor(l.carry.kind);
+    hint=key+dual('Drop','置く')+'  ·  '+lawName(l.carry.key);
+    status=(lock?'◎  ':'◇  ')+(lock?dual('Shoot to socket','射撃で装填'):dual('Aim at matching socket','同色の穴を狙おう'));
+  }else if(target===l.shrine){
+    hint=key+dual('Make a pact','現地契約を開く');col='#e0b5ff';
+  }else if(target){
+    col=lawColor(target.kind);
+    hint=key+dual('Lift','担ぐ')+'  ·  '+(target.kind?dual('Effect','結果'):dual('Trigger','条件'))+'  '+lawName(target.key);
+  }
+  if(l.count>0)status='◈  '+lawText(l.pending.slots)+'  /  '+Math.ceil(l.count);
+  else if(!status&&l.rule){status='◈  '+lawText(l.rule);if(l.hot>0)col='#ffe571';}
+  else if(!status&&l.contract)status='✦  '+pactTitle(l);
+  b.hidden=!hint;r.hidden=!status;
+  if(hint){hudTx(b,hint);b.style.borderColor=col;}
+  if(status){hudTx(r,status);r.style.color=col;}
+}
+
+
+function drawLoom(l){
+  const v=G.view,t=G.t,lock=lockSlot(l);
+  function cube(x,h,y,kind,scale=1,root=null){
+    const c=lawColor(kind),a=root?.3:t*1.3,r=scale*16;
+    vox('glass',kind?'#c85c19':'#079087',x,h,y,r,r,r,.18,a,.16,root);
+    for(let i=0;i<3;i++){
+      const dims=[r*1.06,r*1.06,r*1.06];dims[i]*=.2;
+      vox('glow',c,x,h,y,...dims,.18,a,.16,root);
+    }
+    if(!root)_gp0(x,h,y,c,62,.6,.3);
+  }
+  if(l.carry&&v.arm>=.47&&v.root)cube(-17,38,-1,l.carry.kind,.84,v.root);
+  for(const b of l.blocks){
+    if(lawDist(b)>700)continue;
+    const h=lawHeight(b);
+    cube(b.x,h+19+3*Math.sin(t*3+b.y),b.y,b.kind);
+    vox('glow',lawColor(b.kind),b.x,h+2,b.y,18,1,18,0,.78);
+  }
+  if(l.fly){
+    const {pt,start,block,t,dur}=l.fly,k=t/dur,f=1-k;
+    cube(start.x*f+pt.x*k,start.h*f+pt.h*k+120*f*k,start.y*f+pt.y*k,block.kind);
+  }
+  for(const a of l.altars){
+    if(lawDist(a)>850)continue;
+    const h=lawHeight(a),rot=-a.angle,lit=l.pending===a||l.source===a;
+    vox('steel','#202845',a.x,h+5,a.y,77,10,33,0,rot);
+    vox('steel','#deb06c',a.x,h+10,a.y,71,3,27,0,rot);
+    vox('steel','#353262',a.x,h+17,a.y,60,11,24,0,rot);
+    vox('glow',lit?'#ffcb58':'#c0a5fc',a.x,h+24,a.y,67,3,27,0,rot);
+    for(let k=0;k<2;k++){
+      const {x,y,h}=lawSlot(a,k),c=lawColor(k),on=lock?.a===a&&l.carry.kind===k;
+      vox('steel','#303959',x,h-18,y,29,6,25,0,rot);
+      const span=on?13+1.8*Math.sin(t*8):12;
+      for(const i of [-1,1]){
+        vox('glow',c,x+Math.cos(a.angle)*span*i,h,y+Math.sin(a.angle)*span*i,on?4:2,26,3,0,rot);
+        vox('glow',c,x,h+span*i,y,26,on?4:2,3,0,rot);
+      }
+      if(a.slots[k])cube(x,h,y,k,.87);
+      _gp0(x,h,y,c,on?99:52,on?.95:.34,.28);
+    }
+    if(lit)for(let i=0;i<12;i++){
+      const r=t*1.5+i*2.4,x=a.x+Math.cos(r)*36,y=a.y+Math.sin(r)*36;
+      vox('glow','#ffde87',x,h+(t*35+i*7)%85,y,2,5,2,0,r);
+    }
+  }
+  const {x,y}=l.shrine;
+  if(!l.contract&&lawDist(l.shrine)<800){
+    const h=lawHeight(l.shrine);
+    vox('steel','#352c57',x,h+5,y,48,10,48,0,.78);
+    vox('glow','#fbe0ff',x,h+11,y,43,3,43,0,.78);
+    vox('steel','#52416c',x,h+22,y,28,22,28,0,.78);
+    vox('steel','#ffc979',x,h+35,y,39,5,39,0,.78);
+    const lift=h+58+Math.sin(t*3)*4;
+    for(const i of [-1,1]){
+      const c=i<0?'#a1f6ff':'#ff4863';
+      vox('glow',c,x+i*7*Math.cos(t),lift,y+i*7*Math.sin(t),12,17,15,0,-t,.74);
+      for(let j=0;j<3;j++)vox('glow',c,x+i*(17+6*j)*Math.cos(t),lift+4*j,y+i*(17+6*j)*Math.sin(t),4,7+j*4,4,0,-t,-i*.4);
+    }
+    _gp0(x,lift,y,'#e080ff',110,.83,.34);
+  }
+}
+function loomLabels(l){
+  const p=G.p,lock=lockSlot(l);
+  const visible=a=>lawDist(a)<Math.min(545,G.s.vision,G.dg.vision)&&dgLos(p.x,p.y,a.x,a.y);
+  for(const a of l.altars)if(visible(a)){
+    const name=l.pending===a?lawText(a.slots)+' · '+Math.ceil(l.count)
+      :lock?.a===a?dual('Shoot!','射撃で装填')
+      :a.slots.some(Boolean)?a.slots.map((k,i)=>k?lawName(k):i?dual('Effect','結果'):dual('Trigger','条件')).join(' + ')
+      :dual('Law altar','法則の祭壇');
+    worldTag(a.x,lawHeight(a)+80,a.y,lock?.a===a?lawColor(l.carry.kind):'#ffdd98',name);
+  }
+  const s=l.shrine;
+  if(!l.contract&&visible(s))worldTag(s.x,lawHeight(s)+96,s.y,'#f4b3ff',dual('Pact','現地契約'));
+  if(!l.carry){
+    let i=0;
+    for(const b of l.blocks)if(lawDist(b)<235&&visible(b)&&i++<4){
+      worldTag(b.x,lawHeight(b)+46,b.y,lawColor(b.kind),lawName(b.key));
+    }
+  }
+}
+function loomMap(l,at,big){
+  const D=G.dg;
+  for(const q of [...l.blocks,...l.altars,...l.contract?[]:[l.shrine]]){
+    if(!D.seen[tileAt(D.L,q.x,q.y)])continue;
+    const [x,y]=at(q.x,q.y);
+    if(q.kind!=null){if(big)dot(x,y,3.5,lawColor(q.kind));continue;}
+    const isPact=q===l.shrine,r=big?8:4;
+    ctx.beginPath();polyPath(x,y,r,isPact?3:4,isPact?-.5*Math.PI:.25*Math.PI);
+    ctx.fillStyle=isPact?'#ee89ff':'#5bffe2';ctx.fill();
+    if(!isPact)dot(x,y,big?3.5:1.8,'#0b2447');
+  }
 }
 
 /* ---------- performance monitor (test builds): live numbers to find what makes a long session heavy ----------
