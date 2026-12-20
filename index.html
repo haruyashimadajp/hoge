@@ -799,6 +799,59 @@ body.dg #icons{max-width:calc(100vw - 176px)}
 .debt-toggle[aria-pressed=true]{color:#ffb2ce;border-color:#ff5082;background:#741634}
 #forecast svg{opacity:.78}
 
+
+#cinema,#kinetic{position:absolute;inset:0;pointer-events:none;overflow:hidden;font-weight:1000;line-height:1;z-index:4}
+#kinetic{z-index:3}
+.reveal,.boss-film{position:absolute;inset:0;display:grid;place-items:center;font-family:"Arial Black",system-ui,sans-serif}
+.reveal{animation:filmOut 1.14s forwards}
+.cut-type{position:absolute;inset:0;animation:sweepFrame 1.12s forwards}
+.cut-type text{animation:lettersIn .65s cubic-bezier(.17,.95,.22,1) both}
+.reveal-tag{position:absolute;top:calc(50% + min(9.5vw,18vh));text-align:center;letter-spacing:.18em;animation:brake .63s .12s cubic-bezier(.08,.91,.13,1) both}
+.reveal-tag small{display:block;color:var(--accent);text-transform:uppercase;letter-spacing:.26em;font-size:clamp(10px,1.2vw,18px);margin-bottom:10px}
+.reveal-tag b{font-size:clamp(16px,2.6vw,39px);font-weight:900}
+.burst-word{position:absolute;white-space:nowrap;color:white;font-size:min(16vw,31vh);letter-spacing:-.07em;clip-path:inset(0 50% 0 0);opacity:0;--side:-1;animation:splitSide .32s .75s both}
+.burst-word.split{clip-path:inset(0 0 0 50%);--side:1}
+@keyframes splitSide{0%{opacity:0}13%{opacity:.96}100%{opacity:0;transform:translateX(calc(54vw * var(--side))) skewX(-16deg)}}
+@keyframes lettersIn{from{transform:translateX(1100px)}to{transform:translateX(0)}}
+@keyframes filmOut{0%,74%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes sweepFrame{0%,66%{opacity:1}85%,100%{opacity:0}}
+.boss-film{animation:filmOut 2.02s both;isolation:isolate;text-transform:uppercase}
+.boss-film:before,.boss-film:after{content:'';position:absolute;left:0;right:0;height:10%;background:#040610;top:0;animation:matte .23s ease-out both}
+.boss-film:after{bottom:0;top:auto;transform-origin:bottom}
+.boss-film:before{transform-origin:top}
+@keyframes matte{from{transform:scaleY(0)}}
+.caution,.encounter{position:absolute;color:#fff;text-align:center;line-height:1.18;white-space:pre;transform:skewY(-4deg);text-shadow:0 3px #3f0b19,0 0 18px #ff2042}
+.caution{top:23%;color:#fff6be;background:repeating-linear-gradient(-55deg,#11121b 0 15px,#df3644 15px 28px);border-block:2px solid #ff4662;width:130%;letter-spacing:.25em;font-size:min(4.5vw,6vh);animation:brake .4s both}
+.caution span{padding:.075em .035em;background:#ac182b}
+.caution span:first-child{padding-left:1em}
+.caution span:last-child{padding-right:.8em}
+.boss-film span{display:inline-block;animation:stamp .27s calc(.07s + var(--i)*.034s) both}
+.encounter{font-size:min(var(--fs),11vh);top:36%;text-shadow:0 4px #9b1023,0 7px 20px #030613;letter-spacing:-.026em}
+.encounter span{animation-delay:calc(.32s + var(--i)*.034s)}
+.epithet{position:absolute;top:55%;color:#fff5d8;font-size:min(3.5vw,3.4vh);background:#121627ec;padding:.5em 1em;letter-spacing:.18em;border-inline:4px solid #eb314d;animation:brake .41s .65s both}
+@keyframes stamp{from{opacity:0;transform:scale(4) rotate(-8deg)}42%{opacity:1;transform:scale(.83)}78%{transform:scale(1.05)}to{opacity:1;transform:none}}
+@keyframes brake{0%{translate:120vw;opacity:0}70%{translate:-3vw;opacity:1}100%{translate:0}}
+.punch{position:absolute;left:50%;top:32%;translate:-50% -50%;white-space:nowrap;
+  font-size:clamp(18px,min(6.9vw,6.8vh),72px);color:white;font-family:Impact,"Arial Black",system-ui,sans-serif;
+  font-style:italic;letter-spacing:-.035em;text-shadow:0 3px #0c1428,0 0 14px #060e22;animation:filmOut .92s both}
+.perfect-dodge{color:#c0ffff;text-shadow:0 3px #113056,0 0 14px #12cadc;animation:snapType 1s both}
+@keyframes snapType{0%{opacity:0;transform:scale(2.5,.2)}18%{opacity:1;transform:scale(.83,1.26)}37%{transform:scale(1.07,.9)}60%{transform:scale(1)}84%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.overdrive{color:#fff1db;animation:rgbShift .9s steps(3) both}
+@keyframes rgbShift{0%,15%,35%,48%,72%{transform:skewX(-13deg) translateX(3px);text-shadow:-5px 3px #ff245f,5px -1px #27bdff}7%,23%,40%,61%,84%{transform:skewX(-17deg) translateX(-2px);text-shadow:5px -3px #ff1749,-6px 2px #16faff}100%{transform:translateX(80%);opacity:0}}
+.execute{display:grid;color:#ff3866}
+.execute b{grid-area:1/1;clip-path:inset(-50% -20% 50% -20%);--dir:-1;animation:cutWord .84s both}
+.execute b:nth-child(2){clip-path:inset(50% -20% -50% -20%);--dir:1}
+.execute i{position:absolute;top:50%;inset-inline:-38%;height:3px;background:white;box-shadow:0 0 8px white;animation:cutStroke .6s both}
+@keyframes cutWord{0%,30%{transform:none}80%{opacity:1}100%{opacity:0;transform:translate(calc(49% * var(--dir)),calc(34% * var(--dir)))}}
+@keyframes cutStroke{0%,23%{transform:translateX(-105%) scaleX(0)}41%{transform:translateX(0)}to{transform:translateX(105%) scaleX(0)}}
+.jackpot{color:#ffe069;text-shadow:0 3px #732b11,0 0 15px #ff9c24}
+.jackpot b{display:inline-block;animation:reel .32s calc(var(--i)*.04s) both}
+.jackpot i{position:absolute;top:50%;left:50%;width:6px;height:10px;animation:confetti .73s .22s both}
+@keyframes reel{0%,40%{transform:translateY(-65%);opacity:0}21%,64%{transform:translateY(39%);opacity:1}88%{transform:translateY(-10%)}100%{transform:none}}
+@keyframes confetti{0%{opacity:0}12%{opacity:1}80%{opacity:.82}100%{transform:translate(var(--tx),var(--ty)) rotate(var(--rot));opacity:0}}
+body.dg .chain{transform-origin:right;transition:color .2s}
+body.dg .chain.pop{animation:none}
+
 </style>
 </head>
 <body>
@@ -820,6 +873,8 @@ body.dg #icons{max-width:calc(100vw - 176px)}
   <button type="button" id="trigger" class="act" aria-label="Fire"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="10"/><path d="M16 1v9m0 12v9M1 16h9m12 0h9"/><circle cx="16" cy="16" r="2"/></svg></button>
   <button type="button" id="tech" class="act"></button>
   <button type="button" id="interact" hidden></button>
+  <div id="cinema" data-noi18n aria-hidden="true"></div>
+  <div id="kinetic" data-noi18n aria-hidden="true"></div>
   <div id="banner"></div>
   <div id="firstMove" hidden></div>
   <div id="dgobj" hidden></div>
@@ -3775,9 +3830,18 @@ function spawnBoss(){
    DAMAGE, DROPS, FEEDBACK
    ===================================================================== */
 // kind: undefined = normal hit, 1 = crit, 2 = message
-function addText(x, y, txt, kind){
+function addText(x, y, txt, kind, target){
+  if(G?.view && typeof txt==='string' && ['EXECUTE','OVERDRIVE','JACKPOT','PERFECT DODGE'].includes(txt)){
+    if(!REDUCED)return wordHit(txt);
+  }
   if(G.texts.length > 90 && kind !== 2) return;
-  G.texts.push({x, y, txt, kind:kind || 0, life:kind === 2 ? 1.6 : 0.7, max:kind === 2 ? 1.6 : 0.7});
+  const t={x,y,txt,kind:kind||0,life:kind===2?1.6:.7,max:kind===2?1.6:.7};
+  if(G.view && target){
+    const shape=enemyShape(target);
+    t.x=target.x;t.y=target.y;t.h=shape.base+shape.h*.75;
+    t.vx=rand(34,92)*(Math.random()<.5?1:-1);t.vh=rand(154,248);
+  }
+  G.texts.push(t);
 }
 function burst(x, y, color, n, speed, size){
   const arr = G ? G.parts : DEMO.parts;
@@ -3805,7 +3869,7 @@ function hitEnemy(e, base, src){
   e.hp -= d; e.flash = 0.07;
   if(s.exec && !e.boss && e.hp > 0 && e.hp < e.maxHp * s.exec){ e.hp = 0; addText(e.x, e.y - e.r - 14, 'EXECUTE', 2); }
   G.dmgBy[src] = (G.dmgBy[src] || 0) + d;
-  addText(e.x + rand(-8, 8), e.y - e.r, Math.round(d), crit ? 1 : undefined);
+  addText(e.x + rand(-8, 8), e.y - e.r, Math.round(d), crit ? 1 : undefined,e);
   sfx(crit ? 'crit' : 'hit');
   if(G.parts.length < 500) burst(e.x, e.y, crit ? '#ffd84a' : '#ffffff', crit ? 4 : 1, 140, 0.8);
   if(e.hp <= 0) killEnemy(e);
@@ -5916,7 +5980,7 @@ function update(dt){
   compact(g.parts, q => q.life > 0);
   for(const f of g.fx) f.life -= dt;
   compact(g.fx, f => f.life > 0);
-  for(const t of g.texts){ t.life -= dt; t.y -= (t.kind === 2 ? 26 : 38) * dt; }
+  for(const t of g.texts){ t.life -= dt; if(!g.view)t.y -= (t.kind === 2 ? 26 : 38) * dt; }
   compact(g.texts, t => t.life > 0);
 
   if(g.won){ g.endT -= dt; if(g.endT <= 0) endRun(true); }
@@ -6095,6 +6159,11 @@ function backToHub(){
 let bannerT = 0;
 function showBanner(title, cls, sub){
   if(TDEMO_RUN) return;
+  if(G?.view&&!REDUCED){
+    if(/^FLOOR [0-9]+$/.test(title))return revealFloor();
+    if(/^MASTER FLOOR [0-9]+$/.test(title))return;
+    if(title==='FLOOR BOSS'||title==='THEME BOSS'||title==='WARNING')return stampBoss(title,sub);
+  }
   const b = $('#banner');
   b.className = cls || '';
   b.innerHTML = `<div class="bt">${esc(title)}</div>${sub ? `<div class="bs">${esc(sub)}</div>` : ''}`;
@@ -10887,9 +10956,15 @@ function dgRender(now){
   ctx.clearRect(0, 0, W, H);
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
   for(const tx of g.texts){
-    const s = d3Project(tx.x, 40, tx.y);
-    if(!s) continue;
-    const k = tx.life / tx.max, pop = 1 + Math.max(0, (k - .75) / .25) * .6;
+    const age=tx.max-tx.life;
+    const s=d3Project(tx.x,tx.h??(40+d3Wade(tx.x,tx.y)),tx.y);
+    if(!s)continue;
+    if(g.view){
+      if(tx.h!==undefined&&!REDUCED){
+        s[0]+=age*tx.vx;s[1]+=age*(242*age-tx.vh);
+      }else s[1]-=age*36;
+    }
+    const k=tx.life/tx.max,pop=REDUCED?1:tx.kind===1?1+.82*Math.sin(Math.PI*Math.min(1,age/.106)):1+Math.max(0,1-age/.13)*.32;
     ctx.globalAlpha = Math.min(1, k * 2.5);
     const size = (tx.kind === 1 ? 20 : tx.kind === 2 ? 21 : 14) * pop;
     ctx.font = `700 ${size}px "Chakra Petch", system-ui, sans-serif`;
@@ -22214,6 +22289,8 @@ function heading(dx,dy){
 }
 function shoulderStart(){
   const {L}=G.dg, p=G.p;
+  $('#kinetic').replaceChildren();$('#cinema').replaceChildren();
+  $('#banner').classList.remove('show');
   // Look down an open corridor at spawn, preferring the direction of the boss room.
   let yaw=0, best=-Infinity;
   for(let i=0;i<8;i++){
@@ -23141,6 +23218,74 @@ for(const event of ['pointerout','focusout'])hub.addEventListener(event,e=>{
 hub.addEventListener('scroll',stopForecast,true);
 addEventListener('resize',stopForecast);
 
+
+/* ---------- Kinetic type. The scheduled 16th note is ahead of the speakers. ---------- */
+function beatChain(now){
+  if(G.chain<5)return;
+  const chain=$('#chain'),bpm=MUSIC.song?.bpm||120,sec=60/bpm;
+  const time=AUDIO.ctx?.state==='running'&&MUSIC.next>0&&!save.vol.mute&&save.vol.music>0
+    ? MUSIC.step*.25+(AUDIO.ctx.currentTime-MUSIC.next)/sec : now/1000/sec;
+  const phase=time-Math.floor(time),strength=Math.min(1,G.chain/55);
+  const amp=REDUCED?0:Math.exp(-phase*8)*(.08+strength*.18);
+  chain.style.transform=`skewX(${-5-strength*13}deg) scale(${1+amp})`;
+  chain.style.textShadow=`0 1px 4px #131626,0 0 ${5+strength*16+amp*21}px ${strength>.7?'#ff576c':'#ffb326'}`;
+}
+function revealFloor(){
+  const D=G.dg,n=String(D.floor).padStart(2,'0'),name=esc(tr(D.def.name));
+  const mark=`FLOOR ${n}`, accent=CHARACTERS[G.char].color;
+  const sub=D.master?dual('MASTER','マスター')+'   /   '+tr(ITEMS[MASTER_NEG[D.floor]].name):tr(dgThemeOf(D.floor).name);
+  const font='font-weight="1000" font-family="Impact, Arial Black, system-ui, sans-serif" font-size="185" text-anchor="middle" textLength="900" lengthAdjust="spacingAndGlyphs"';
+  // A real cut-out. The moving WebGL scene remains visible inside the title.
+  $('#cinema').innerHTML=`<div class="reveal" style="--accent:${accent}">
+    <svg class="cut-type" width="100%" height="100%" viewBox="0 0 1000 500">
+      <defs><mask id="aperture" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9000" height="9000">
+        <rect x="-4000" y="-4000" width="9000" height="9000" fill="white"/>
+        <text x="500" y="315" ${font} fill="black">${mark}</text>
+      </mask></defs>
+      <rect x="-4000" y="-4000" width="9000" height="9000" fill="#060c1a" mask="url(#aperture)"/>
+      <text x="500" y="315" ${font} fill="none" stroke="#e3ffff" stroke-width="2.6">${mark}</text>
+    </svg>
+    <div class="reveal-tag"><small>${esc(sub)}</small><b>${name}</b></div>
+    <span class="burst-word">${mark}</span><span class="burst-word split">${mark}</span>
+  </div>`;
+  G.view.introUntil=performance.now()+975;
+}
+function stampBoss(title,sub){
+  const stamp=$('#cinema'),label=tr(sub||title),letters=s=>Array.from(s,(a,i)=>`<span style="--i:${i}">${esc(a)}</span>`).join('');
+  const size=Math.min(8.4,(LANG==='ja'?78:135)/Math.max(1,[...label].length));
+  stamp.innerHTML=`<div class="boss-film"><div class="caution">${letters('WARNING')}</div>
+    <div class="encounter" style="--fs:${size}vw">${letters(label)}</div>
+    <div class="epithet">${esc(tr(dgThemeOf(G.dg.floor).name))} &nbsp; / &nbsp; ${esc(tr(title))}</div>
+  </div>`;
+  const v=G.view;
+  for(const span of stamp.querySelectorAll('span')){
+    span.addEventListener('animationstart',()=>{
+      if(G?.view!==v||G.state!=='play')return;
+      G.shake=Math.max(.064,G.shake);
+      if(D3.canvas.animate)D3.canvas.animate([{translate:'1px -2px'},{translate:'-1px 1px'},{translate:'none'}],{duration:49});
+    },{once:true});
+  }
+}
+function wordHit(txt){
+  const v=G.view,when=performance.now();
+  if(txt===v.word && v.wordUntil>when)return;
+  v.wordUntil=when+590;v.word=txt;
+  const box=$('#kinetic');
+  const word=document.createElement('div');
+  word.className='punch '+txt.toLowerCase().replaceAll(' ','-');
+  if(txt==='EXECUTE')word.innerHTML='<b>EXECUTE</b><b>EXECUTE</b><i></i>';
+  else if(txt==='JACKPOT'){
+    word.innerHTML=Array.from(txt,(a,i)=>`<b style="--i:${i}">${a}</b>`).join('');
+    for(let i=0;i<24;i++){
+      const mote=document.createElement('i');
+      mote.style.cssText=`--tx:${rand(-165,165)}px;--ty:${rand(-119,70)}px;--rot:${rand(60,420)}deg;background:${['#fff','#ffba33','#ffed94'][i%3]}`;
+      word.append(mote);
+    }
+  }else word.textContent=txt;
+  box.replaceChildren(word);
+  word.addEventListener('animationend',e=>{if(e.target===word)word.remove();});
+}
+
 /* ---------- performance monitor (test builds): live numbers to find what makes a long session heavy ----------
    Settings -> Performance monitor. A small panel in the corner: frame time and fps (average and worst of the last
    2 s), JS memory where the browser reports it, things on the floor, 3D objects on the GPU, audio nodes still
@@ -23228,9 +23373,11 @@ let last = performance.now();
 function frame(now){
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  if(G?.view && G.state==='play')beatChain(now);
   shoulderInput(dt);
   if(G && G.state === 'play'){
-    if(G.view?.stop>0) G.view.stop -= dt;
+    if(G.view?.introUntil>now && !G.view.fire && !G.view.key){ /* let the mask clear before enemies move */ }
+    else if(G.view?.stop>0) G.view.stop -= dt;
     else update(dt);
   }
   else if(!G && !titleEl.hidden && titleEl.classList.contains('watch') && !TDEMO.g) demoUpdate(REDUCED ? dt * .4 : dt);
