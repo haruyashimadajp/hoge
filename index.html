@@ -852,6 +852,11 @@ body.dg #icons{max-width:calc(100vw - 176px)}
 body.dg .chain{transform-origin:right;transition:color .2s}
 body.dg .chain.pop{animation:none}
 
+
+.evolution{display:block;margin:6px 0 9px;padding:8px 9px;background:#112c40;color:#80e8ff;border-radius:5px;font-size:12px;font-weight:700}
+.evolution.final{background:#4d2f18;color:#ffe49a;border:1px solid #e49f46;box-shadow:0 0 22px #ff980026}
+.choice .clines .wide{white-space:normal}
+
 </style>
 </head>
 <body>
@@ -928,7 +933,7 @@ THE SOFTWARE.
    level-up cards display as "before → after". Icons share the item id.
    ===================================================================== */
 
-const MAX_LV = {weapon:10, ability:10, pos:8, neg:10};
+const MAX_LV = {weapon:5, ability:5, pos:5};
 // XP needed for the next level: XP_BASE at level 1, then ×XP_GROWTH every level
 const XP_BASE = 12;
 const XP_GROWTH = 1.08;
@@ -1197,7 +1202,9 @@ const STAGES = [
    reward:{items:['secondwind'],coins:1000}},
 ];
 
-const STARTER = ['orbit','fireball','frost','drone','tough','swift','power','magnet','regen','thorns','plating','fragile','sluggish','feeble','clumsy','brittle','poor'];
+ITEMS.kickback={type:'neg',name:'Kickback',cost:3,rarity:2,desc:'Every third shot throws you back and up.',pen:()=> 'Recoil on every third shot'};
+
+const STARTER = ['kickback','orbit','fireball','frost','drone','tough','swift','power','magnet','regen','thorns','plating','fragile','sluggish','feeble','clumsy','brittle','poor'];
 const STARTER_LOADOUT = ['orbit','fireball','fragile','tough'];
 const MAX_ABILITIES = 3;
 const DECK_SLOTS = 6;
@@ -1302,6 +1309,7 @@ const ICONS = {
   bleeding: 'M8 3c2 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2-5 4-8zM17 10c1.5 2 3 3.5 3 5.5a3 3 0 0 1-6 0c0-2 1.5-3.5 3-5.5z',
   rigid: 'M4 4h16v16H4zM9.5 4v16M14.5 4v16',
 };
+ICONS.kickback='M3 5l7 7-7 7M12 5l7 7-7 7';
 function ico(name, cls){ return `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ''}"/></svg>`; }
 const coinIco = () => ico('coin', 'gold');
 const P2D = {};
@@ -1360,7 +1368,10 @@ const isUnlocked = id => save.unlocked.includes(id);
 function activeCombos(items){ return COMBOS.filter(c => c.req.every(r => items.includes(r))); }
 function effCost(id, combos){
   let c = ITEMS[id].cost;
-  for(const cb of combos) if(cb.cost && cb.cost[id]) c += cb.cost[id];
+  for(const cb of combos){
+    if(cb.cost && cb.cost[id])c+=cb.cost[id];
+    if(save.dg.skills.synergy && cb.req.find(k=>ITEMS[k].type!=='neg')===id)c--;
+  }
   return Math.max(0, c);
 }
 function loadoutCost(items){
@@ -3709,7 +3720,7 @@ const tmpA = [], tmpB = [];
 /* =====================================================================
    RUN SETUP & STATS
    ===================================================================== */
-const negF = id => (G.neg[id] === undefined ? 0 : 1 - G.neg[id] / MAX_LV.neg);   // 1 = full penalty, 0 = overcome
+const negF = id => Number(id in G.neg);  // mutations preserve the handicap
 const posV = id => (G.pos[id] ? ITEMS[id].lv(G.pos[id]).v / 100 : 0);
 const abS = id => ITEMS[id].lv(G.ab[id]);
 
@@ -3853,7 +3864,7 @@ function burst(x, y, color, n, speed, size){
 function hitEnemy(e, base, src){
   if(e.dead) return;
   const s = G.s, p = G.p;
-  let m = s.dmgMul;
+  let m = s.dmgMul*(G.view?mutationPower(e,src):1);
   if(src === 'weapon') m *= s.weaponMul;
   if(G.pos.berserker && p.hp / p.maxHp < s.berserkThr) m *= s.berserkMul;
   if(G.pos.momentum){ const sp = Math.hypot(p.vx, p.vy); m *= 1 + s.momentum * Math.min(1.5, sp / 150); }
@@ -3882,6 +3893,13 @@ function killEnemy(e){
   sfx(e.elite ? 'boom' : 'kill');
   G.kills++;
   if(G.dg) dgOnKill(e);
+  if(G.mut?.storm&&G.kills%3===0){
+    const n=G.mut.storm;
+    dgLater(.06,()=>{
+      const t=dgNearest(G.p.x,G.p.y,420);
+      if(t){G.fx.push({type:'bolt',x:t.x,y:t.y,x0:t.x+20,y0:t.y-550,color:'#d2efff',life:.23,max:.23});splashAt(t,96,65*n,'#9fddff',null,'mutation');}
+    });
+  }
   G.chain++; G.chainT = 2.2;
   if(G.chain > G.maxChain) G.maxChain = G.chain;
   G.gems.push({x:e.x, y:e.y, v:e.xp * (1 + Math.min(G.t, G.stage.dur) / 150) * (e.elite ? 8 : 1), mag:false});
@@ -3933,6 +3951,10 @@ function hurtPlayer(dmg){
   if(p.inv > 0 || G.won || dmg <= 0) return;
   if(p.shield){
     p.shield = false; p.shieldT = shieldRecharge(); p.inv = 0.5; sfx('block');
+    if(G.view&&G.ab.shield>=2){
+      splashAt(p,65+22*G.ab.shield,8*G.ab.shield,'#83dfff',null,'shield');
+      if(G.ab.shield===5){G.ebullets.length=0;G.view.focus=1.5;}
+    }
     const R = 90 * G.s.area;
     G.fx.push({type:'ring', x:p.x, y:p.y, r:10, maxR:R, life:0.35, max:0.35, color:'#38e1ff', fill:true});
     const sh = abS('shield').shock;
@@ -5666,13 +5688,14 @@ function fireWeapon(){
   return st.cd * cdm();
 }
 
+function missCast(wait){if(G.view)G.view.missed=true;return wait;}
 function useAbility(id){
   const p = G.p, s = G.s, st = abS(id);
   switch(id){
     case 'fireball': {
       for(let i = 0; i < st.n; i++){
         const t = nearestEnemy(p.x, p.y, 520);
-        if(!t) return 0.3;
+        if(!t) return missCast(0.3);
         const a = Math.atan2(t.y - p.y, t.x - p.x) + (i ? (i % 2 ? 0.4 : -0.4) : 0);
         shoot('fire', p.x, p.y, a, 340, {src:'fireball', dmg:st.dmg, r:8, life:1.4, aoe:st.aoe * s.area, color:'#ff8a3d'});
       }
@@ -5702,7 +5725,7 @@ function useAbility(id){
     case 'lightning': {
       const hw = W / 2 / ZOOM, hh = H / 2 / ZOOM;
       const vis = G.enemies.filter(e => !e.dead && !e.hidden && Math.abs(e.x - p.x) < hw && Math.abs(e.y - p.y) < hh);
-      if(!vis.length) return 0.3;
+      if(!vis.length) return missCast(0.3);
       for(let i = 0; i < st.n && vis.length; i++){
         const e = vis.splice(Math.floor(Math.random() * vis.length), 1)[0];
         G.fx.push({type:'bolt', x:e.x, y:e.y, x0:e.x + rand(-50, 50), y0:e.y - hh - 40, life:0.22, max:0.22, color:'#fff07a'});
@@ -5737,6 +5760,10 @@ function useAbility(id){
 
 function explode(pr){
   if(pr.exploded) return;
+  if(G.view&&G.ab.fireball===5)for(let j=0;j<5;j++){
+    const a=TAU*j/5,pos={x:pr.x+Math.cos(a)*60,y:pr.y+Math.sin(a)*60};
+    dgLater(.14+j*.05,()=>splashAt(pos,pr.aoe*.73,pr.dmg*.44,'#ff934b',null,'fireball'));
+  }
   pr.exploded = true; pr.life = 0;
   query(pr.x, pr.y, pr.aoe + 45, tmpB);
   const hf = HITFROM; HITFROM = {x:pr.x, y:pr.y};
@@ -5885,7 +5912,7 @@ function update(dt){
 
   if(g.ab.orbit && (!g.view || g.view.link > 0)){
     const os = abS('orbit'), n = os.n + (g.combos.has('closeq') ? 1 : 0);
-    g.orbA += dt * 3.2;
+    g.orbA += dt * (g.ab.orbit===5?6.4:3.2);
     for(let i = 0; i < n; i++){
       const a = g.orbA + i / n * TAU, bx = p.x + Math.cos(a) * orbitRad(), by = p.y + Math.sin(a) * orbitRad();
       query(bx, by, 60, tmpA);
@@ -5903,6 +5930,7 @@ function update(dt){
       g.puddleT = 0.25;
       const life = ps.life * (plague ? 2 : 1);
       g.puddles.push({x:p.x, y:p.y, r:ps.size * s.area * (plague ? 1.5 : 1), life, max:life, tick:0, dps:ps.dps, seed:Math.random() * TAU});
+      if(g.ab.poison===5 && (g.toxicMark=!g.toxicMark))splashAt(p,92,ps.dps*2,'#95f142',null,'poison');
       if(g.puddles.length > 48) g.puddles.shift();
     }
   }
@@ -5993,7 +6021,11 @@ function addXp(v){
   const chainBonus = Math.min(0.5, Math.floor(G.chain / 10) * 0.01);
   G.xp += v * G.s.xpMul * (1 + chainBonus);
   while(G.xp >= G.xpNeed){
-    G.xp -= G.xpNeed; G.level++; G.xpNeed = needXp(G.level); G.pendingLevels++;
+    G.xp -= G.xpNeed;
+    if(G.level<5) G.level++;
+    else G.mastery=(G.mastery||0)+1;
+    G.xpNeed=G.level===5?Math.min(125,42+9*(G.mastery||0)):needXp(G.level);
+    G.pendingLevels++;
   }
   if((G.pendingLevels > 0 || G.pendingTreasure > 0) && G.state === 'play' && !G.won){ sfx('levelup'); openLevelUp(); }
 }
@@ -6035,16 +6067,19 @@ function levelOptions(n){
     opts.push({w:2, cls:'pos', icon:id, kind:'Positive trait', name:it.name, from:G.pos[id], max:MAX_LV.pos,
       lines:diffLines(it, G.pos[id]), apply:() => { G.pos[id]++; recalcStats(); }});
   }
-  for(const id in G.neg){
-    const m = G.neg[id];
-    if(m >= MAX_LV.neg || upgUseless(id)) continue;
-    const one = NEG_ONESTEP.includes(id), st = one ? MAX_LV.neg - m : 1;
-    const it = ITEMS[id], f = 1 - m / MAX_LV.neg, f2 = 1 - (m + st) / MAX_LV.neg;
-    opts.push({w:one ? .8 : 1.3, cls:'neg', icon:id, kind:'Overcome', name:'Overcome ' + it.name, from:m, max:one ? 0 : MAX_LV.neg,
-      lines:[{wide:true, a:it.pen(f), b:f2 > 0 ? it.pen(f2) : 'Penalty gone', star:f2 === 0}],
-      apply:() => { G.neg[id] += st; recalcStats(); }});
+  for(const id in G.neg)if(!G.mutations?.[id] && !(id==='doomed'&&G.itm?.reaperGone)){
+    const it=ITEMS[id],reward=mutationTrait(id);
+    opts.push({w:2.4,cls:'neg',icon:id,kind:dual('MUTATION','ハンデ変異'),name:it.name,
+      lines:[{wide:true,a:dual('Keep the penalty','代償はそのまま')+' · '+tr(it.pen(1)),b:reward.text,star:true}],
+      apply:()=>mutate(id)});
+  }
+  for(const o of opts)if(o.cls==='weapon'||o.cls==='ability'){
+    o.evolution=evolveLine(o.icon,o.from+1,o.cls==='weapon');
+    if(o.from===4)o.kind=dual('FINAL FORM','最終進化');
   }
   const picked = [];
+  // A weapon-only build can always reach final form on the fourth pick.
+  if(opts[0]?.cls==='weapon')picked.push(opts.shift());
   while(picked.length < n && opts.length){
     let tot = 0; for(const o of opts) tot += o.w;
     let r = Math.random() * tot, i = 0;
@@ -6054,7 +6089,7 @@ function levelOptions(n){
   if(picked.length < n && G.p.hp < G.p.maxHp) picked.push({cls:'item', icon:'heart', kind:'Item', name:'Heal', lines:[{label:'Recover', a:'', b:'30% HP'}],
     apply:() => { G.p.hp = Math.min(G.p.maxHp, G.p.hp + G.p.maxHp * 0.3); }});
   if(picked.length < n) picked.push({cls:'item', icon:'coin', kind:'Item', name:'Coins', lines:[{label:'Gain', a:'', b:'+10 coins'}],
-    apply:() => { G.bonusCoins += 10; }});
+    apply:() => { if(G.dg)G.dg.carried.coins+=10;else G.bonusCoins+=10; }});
   return picked;
 }
 
@@ -6069,7 +6104,7 @@ function optCard(o, i){
     : `<div class="${l.star ? 'star' : ''}"><span>${esc(l.label)}</span><b>${l.a ? esc(l.a) + ' → ' : ''}${esc(l.b)}</b></div>`).join('');
   return `<button class="choice c-${o.cls}" data-pick="${i}" style="animation-delay:${i * 70}ms">
     <span class="ck">${i + 1}</span><span class="cic">${ico(o.icon)}</span><span class="ckind">${o.kind}</span><span class="cname">${esc(o.name)}</span>
-    ${o.max ? pipsHtml(o.from, o.max) : ''}<div class="clines">${lines}</div></button>`;
+    ${o.max ? pipsHtml(o.from, o.max) : ''}${o.evolution?`<span class="evolution ${o.from===4?'final':''}">${ico('spark')} ${esc(o.evolution)}</span>`:''}<div class="clines">${lines}</div></button>`;
 }
 function openLevelUp(){
   if(TDEMO_RUN){ G.pendingLevels = G.pendingTreasure = 0; return; }
@@ -6078,10 +6113,11 @@ function openLevelUp(){
   joy.active = false; joy.dx = joy.dy = 0;
   const treasure = G.pendingTreasure > 0;
   const waiting = G.pendingLevels + G.pendingTreasure - 1;
+  const mastery=G.level===5&&G.mastery>=G.pendingLevels;
   G.curOpts = levelOptions(G.s.choices);
   mbox.className = 'mbox lvbox';
-  mbox.innerHTML = `<div class="lvhead"><div class="lvtitle ${treasure ? 'tre' : ''}">${treasure ? 'TREASURE' : 'LEVEL UP'}</div>
-    <div class="lvsub">${treasure ? 'A free upgrade from the chest' : `You reached level ${G.level - G.pendingLevels + 1}`}${waiting > 0 ? ` · ${waiting} more waiting` : ''}</div></div>
+  mbox.innerHTML = `<div class="lvhead"><div class="lvtitle ${treasure ? 'tre' : ''}">${treasure ? 'TREASURE' : mastery?dual('MASTERY','熟練強化'):'LEVEL UP'}</div>
+    <div class="lvsub">${treasure ? 'A free upgrade from the chest' : mastery?dual('Level 5 · Refine your build','Lv5 · さらに装備を磨く'):`You reached level ${Math.min(5,G.level - G.pendingLevels + (G.mastery||0) + 1)}`}${waiting > 0 ? ` · ${waiting} more waiting` : ''}</div></div>
     <div class="choices">${G.curOpts.map(optCard).join('')}</div>
     <div class="lvfoot"><button class="btn" data-act="reroll" ${G.rerolls ? '' : 'disabled'}>${ico('reroll')} Reroll (${G.rerolls} left)</button>
     <span>Keys 1–${G.curOpts.length} to pick · R to reroll</span></div>`;
@@ -6091,6 +6127,7 @@ function pickOption(i){
   if(!G || G.state !== 'levelup') return;
   const o = G.curOpts[i]; if(!o) return;
   o.apply(); sfx('select');
+  if(o.from===4&&o.evolution){sfx('combo');showBanner(dual('FINAL FORM','最終進化'),'elite',tr(o.name)+' · '+o.evolution);}
   if(G.pendingTreasure > 0) G.pendingTreasure--; else G.pendingLevels--;
   renderIcons();
   const col = {weapon:'#38e1ff', ability:'#ffb23d', pos:'#3dffa8', neg:'#ff4f7b', item:'#ffd84a'}[o.cls] || '#ffffff';
@@ -6109,7 +6146,7 @@ function togglePause(){
     rows.push(`${ico(wid)} ${WEAPONS[wid].name} Lv ${G.weaponLvl}`);
     for(const id in G.ab) rows.push(`${ico(id)} ${ITEMS[id].name} Lv ${G.ab[id]}`);
     for(const id in G.pos) rows.push(`${ico(id)} ${ITEMS[id].name} Lv ${G.pos[id]}`);
-    for(const id in G.neg){ const f = 1 - G.neg[id] / MAX_LV.neg; rows.push(`${ico(id)} ${f > 0 ? ITEMS[id].pen(f) : ITEMS[id].name + ' overcome'}`); }
+    for(const id in G.neg)rows.push(`${ico(id)} ${tr(ITEMS[id].name)} · ${G.mutations?.[id]?'✦ '+mutationTrait(id).text:tr(ITEMS[id].pen(1))}`);
     mbox.className = 'mbox';
     mbox.innerHTML = `<h2>Paused</h2><p class="mnote">${G.stage.name} · ${fmtTime(G.t)} · Level ${G.level} · ${G.kills} kills</p>
       <div class="lbl">Your build</div><div class="tchips">${rows.map(r => `<span class="tc static">${r}</span>`).join('')}</div>
@@ -6177,7 +6214,7 @@ function renderIcons(){
   let h = `<div class="hi w" title="${WEAPONS[wid].name}">${ico(wid)}<b>${G.weaponLvl}</b></div>`;
   for(const id in G.ab) h += `<div class="hi a" title="${ITEMS[id].name}">${ico(id)}<b>${G.ab[id]}</b></div>`;
   for(const id in G.pos) h += `<div class="hi p" title="${ITEMS[id].name}">${ico(id)}<b>${G.pos[id]}</b></div>`;
-  for(const id in G.neg) h += `<div class="hi n" title="${ITEMS[id].name}">${ico(id)}<b>${G.neg[id] >= MAX_LV.neg ? 'OK' : G.neg[id] + '/' + MAX_LV.neg}</b></div>`;
+  for(const id in G.neg) h += `<div class="hi n" title="${ITEMS[id].name}">${ico(id)}<b>${G.mutations?.[id]?'✦':'!'}</b></div>`;
   $('#icons').innerHTML = h;
 }
 let lastChain = 0;
@@ -7988,7 +8025,7 @@ function starFloor(){
 function starGain(amount){
   const a = G.dg.star;
   if(!a || a.charge >= 100 || a.left) return;
-  a.charge = Math.min(100, a.charge + amount);
+  a.charge = Math.min(100, a.charge + amount*(1+2*(G.mut?.lever||0)));
   if(a.charge === 100){
     sfx('astralReady');
     addText(G.p.x, G.p.y - 50, tr('Starfall ready'), 1);
@@ -8152,11 +8189,11 @@ function dgLoadFloor(n){
 function dgResetBuild(){
   const g = G, p = g.p;
   g.level = 1; g.xp = 0; g.xpNeed = needXp(1); g.pendingLevels = 0; g.pendingTreasure = 0;
-  g.weaponLvl = 1;
+  g.weaponLvl = 1;g.mastery=0;g.mutations={};
   for(const id in g.ab) g.ab[id] = 1;
   for(const id in g.pos) g.pos[id] = 1;
   for(const id in g.neg) g.neg[id] = 0;
-  g.rerolls = 2 + (g.combos.has('gambler') ? 3 : 0);
+  g.rerolls = 2 + skV("redraw") + Math.floor(fgCharLv(g.char)/10) + (g.combos.has('gambler') ? 3 : 0);
   g.cd = {}; g.frenzy = 0; g.frenzyT = 0; g.revived = false; g.chain = 0; g.chainT = 0;
   p.maxHp = 0; recalcStats(); p.hp = p.maxHp;
   p.shield = !!g.ab.shield; p.shieldT = 0; p.inv = 1; p.slowT = 0; p.webT = 0;
@@ -11715,6 +11752,10 @@ const SK_BRANCHES = [
 const skPct = v => Math.round(v * 100) + '%';
 // per: the value one rank adds; txt(value) describes it; cost: a flat price for one-rank skills
 const DG_SKILLS = {
+  redraw:{b:'survival',tier:0,name:'Second Draft',icon:'reroll',max:2,per:1,txt:v=>dual('Start with +'+v+' rerolls','初期リロール +'+v+'回')},
+  courier:{b:'survival',tier:1,name:'Courier',icon:'gem',max:1,per:1,cost:2,txt:()=>dual('Begin each floor carrying a condition block','各階の開始時に条件ブロックを所持')},
+  counter:{b:'agility',tier:0,name:'Counter Window',icon:'riposte',max:2,per:.45,txt:v=>dual('Perfect dodge focus +','ジャスト回避の強化時間 +')+v.toFixed(2)+'s'},
+  synergy:{b:'might',tier:1,name:'Circuit Weaver',icon:'spark',max:1,per:1,cost:2,txt:()=>dual('First non-handicap in each combo costs 1 less','各コンボで最初のプラス特性かアビリティのコスト −1')},
   rollcd:   {b:'agility',  tier:0, name:'Quick Recovery', icon:'hourglass', max:5, per:.08, txt:v => `Roll cooldown −${skPct(v)}`},
   rollfar:  {b:'agility',  tier:0, name:'Long Roll',      icon:'longroll',  max:5, per:.12, txt:v => `Roll distance +${skPct(v)}`},
   fleet:    {b:'agility',  tier:0, name:'Fleet Foot',     icon:'swift',     max:3, per:.04, txt:v => `Move speed +${skPct(v)}`},
@@ -11722,7 +11763,7 @@ const DG_SKILLS = {
   tailwind: {b:'agility',  tier:1, name:'Tailwind',       icon:'tailwind',  max:2, per:.2,  txt:v => `+${skPct(v)} move speed for 1.5 s after a roll`},
   strider:  {b:'agility',  tier:1, name:'Water Strider',  icon:'wave',      max:2, per:.35, txt:v => `Water, currents and algae hold you back ${skPct(v)} less`},
   double:   {b:'agility',  tier:2, name:'Double Roll',    icon:'roll',      max:1, per:1, cost:3, txt:() => 'Store two rolls and use them back to back'},
-  sharp:    {b:'might',    tier:0, name:'Sharpened',      icon:'power',     max:5, per:.05, txt:v => `Damage +${skPct(v)}`},
+  sharp:    {b:'might',    tier:0, name:'Sharpened',      icon:'power',     max:5, per:.03, txt:v => `Damage +${skPct(v)}`},
   quick:    {b:'might',    tier:0, name:'Quick Hands',    icon:'haste',     max:3, per:.04, txt:v => `Weapon and ability cooldowns −${skPct(v)}`},
   keen:     {b:'might',    tier:0, name:'Keen Eye',       icon:'lucky',     max:3, per:.03, txt:v => `Critical hit chance +${skPct(v)}`},
   slayer:   {b:'might',    tier:1, name:'Giant Slayer',   icon:'target',    max:3, per:.1,  txt:v => `+${skPct(v)} damage to bosses and elites`},
@@ -15910,7 +15951,7 @@ Object.assign(ITEMS, {
   heavy:     {type:'neg',name:'Heavy Feet',cost:2,rarity:1,desc:'Dodge roll recharges 60% slower.', pen:f => `Roll cooldown +${r0(60 * f)}%`},
   badomen:   {type:'neg',name:'Bad Omen',cost:2,rarity:2,desc:'Elites have +50% HP and use their special attack more often.', pen:f => `Elite HP +${r0(50 * f)}%`},
   marked:    {type:'neg',name:'Marked',cost:2,rarity:2,desc:'Enemy shots fly 25% faster.',          pen:f => `Enemy shot speed +${r0(25 * f)}%`},
-  grounded:  {type:'neg',name:'Grounded',cost:5,rarity:2,desc:'You cannot dodge roll (until you overcome it).', pen:f => f > .5 ? 'No dodge roll' : 'Dodge roll back'},
+  grounded:  {type:'neg',name:'Grounded',cost:5,rarity:2,desc:'You cannot dodge roll.', pen:f => f > .5 ? 'No dodge roll' : 'Dodge roll back'},
   doomed:    {type:'neg',name:'Doomed',cost:6,rarity:3,desc:'75 s into every floor, Death comes for you. It cannot be killed, flies through walls and keeps speeding up. Its touch takes 25% of your max HP.',
     pen:f => f > 0 ? `Death arrives after ${r0(75 + 150 * (1 - f))} s` : 'Death leaves you alone'},
   wounds:    {type:'neg',name:'Lingering Wounds',cost:4,rarity:2,desc:'A third of every hit you take also comes off your max HP until the floor ends.', pen:f => `Max HP lost per hit: ${r0(35 * f)}%`},
@@ -15969,7 +16010,7 @@ useAbility = function(id){
   switch(id){
     case 'chain': {
       const st = abS('chain'), first = nearestEnemy(p.x, p.y, 450);
-      if(!first) return 0.3;
+      if(!first) return missCast(0.3);
       const hit = new Set(); let cur = first, from = {x:p.x, y:p.y};
       for(let k = 0; k <= st.jumps && cur; k++){
         G.fx.push({type:'bolt', x:cur.x, y:cur.y, x0:from.x, y0:from.y, life:.2, max:.2, color:'#b8a8ff'});
@@ -15984,7 +16025,7 @@ useAbility = function(id){
     case 'meteor': {
       const st = abS('meteor');
       const vis = G.enemies.filter(e => !e.dead && !e.hidden && Math.hypot(e.x - p.x, e.y - p.y) < 520);
-      if(!vis.length) return 0.4;
+      if(!vis.length) return missCast(0.4);
       for(let i = 0; i < st.n; i++){
         // aim at the enemy with the most others around it
         let best = vis[0], bn = -1;
@@ -16009,7 +16050,7 @@ useAbility = function(id){
     }
     case 'bladestorm': {
       const st = abS('bladestorm'), o = Math.random() * TAU;
-      if(!nearestEnemy(p.x, p.y, 260)) return 0.3;
+      if(!nearestEnemy(p.x, p.y, 260)) return missCast(0.3);
       for(let i = 0; i < st.n; i++) shoot('bolt', p.x, p.y, o + i / st.n * TAU, 380, {src:'bladestorm', dmg:st.dmg, r:6, life:.5 * s.area, pierce:1, color:'#e8e8ff'});
       sfx('slash'); return st.cd * cdm();
     }
@@ -16017,7 +16058,7 @@ useAbility = function(id){
       const st = abS('smite'), hw = W / 2 / ZOOM, hh = H / 2 / ZOOM;
       let best = null;
       for(const e of G.enemies) if(!e.dead && !e.hidden && Math.abs(e.x - p.x) < hw && Math.abs(e.y - p.y) < hh && (!best || e.maxHp > best.maxHp)) best = e;
-      if(!best) return 0.3;
+      if(!best) return missCast(0.3);
       G.fx.push({type:'bolt', x:best.x, y:best.y, x0:best.x, y0:best.y - hh - 60, life:.3, max:.3, color:'#fff6c8'});
       G.fx.push({type:'ring', x:best.x, y:best.y, r:8, maxR:70, life:.35, max:.35, color:'#ffe89a', fill:true});
       HITFROM = best; hitEnemy(best, st.dmg, 'smite'); HITFROM = null;
@@ -16025,7 +16066,7 @@ useAbility = function(id){
     }
     case 'gravity': {
       const st = abS('gravity'), t = nearestEnemy(p.x, p.y, 480);
-      if(!t) return 0.4;
+      if(!t) return missCast(0.4);
       (G.wells || (G.wells = [])).push({x:t.x, y:t.y, r:st.rad * s.area, dps:st.dps, life:st.dur, max:st.dur, tick:0, fxT:0});
       sfx('charge'); return st.cd * cdm();
     }
@@ -16457,6 +16498,7 @@ recalcStats = function(){
   s.hunter = posV('hunter'); s.dim = 0.35 * negF('dim'); s.vampire = posV('vampire');
   s.spawnMul = 1 + 0.4 * negF('swarmed');
   s.invT = 0.45 * (1 - 0.5 * negF('frail'));
+  mutationStats();
   s.choices = 3 + (G.combos.has('bloomer') ? 1 : 0) - (negF('rigid') > .5 ? 1 : 0);
 };
 
@@ -20631,9 +20673,6 @@ renderHub = function(){
 /* ---------- level-up cards that would change nothing ----------
    A card is only offered when picking it does something on this floor. */
 const ROLL_ITEMS = ['nimble', 'powderkeg', 'riposte', 'timewarp', 'heavy'];
-// negative traits that switch off at one point instead of shrinking step by step:
-// one Overcome card lifts them completely
-const NEG_ONESTEP = ['rigid', 'grounded'];
 function upgUseless(id){
   const I = G.itm || {};
   // revives: used up for this floor, or the level would not change how you come back
@@ -20673,27 +20712,24 @@ for(const d of DG_FLOORS) if(d.n >= 11){
   if(d.arms) d.arms = Object.assign({}, d.arms, {hp:Math.round(d.arms.hp * DG_BOSS_HP_DEEP / 100) * 100});
 }
 
-/* ---------- the last level-up of an item counts double ----------
-   Taking a weapon, ability or positive trait to its top level (MAX_LV) gives twice the usual gain for that
-   final step: every number moves twice as far from the level below (counts too). Caps still hold. */
-function lvTopDouble(def, max, id){
-  const base = def.lv;
-  def.lv = L => {
-    const o = base(L);
-    if(L !== max) return o;
-    const a = base(max - 1), out = {}, cap = typeof FG_CAP !== 'undefined' && FG_CAP[id];
-    for(const k in o){
-      const v = o[k];
-      if(typeof v !== 'number' || typeof a[k] !== 'number') { out[k] = v; continue; }
-      let w = v + (v - a[k]);
-      if(cap && cap[k] !== undefined) w = Math.min(cap[k], w);
-      out[k] = v > 0 && w <= 0 ? v : w;   // a shrinking number (a cooldown) never reaches zero
-    }
+/* ---------- Map all the original breakpoints to five meaningful ranks. ---------- */
+function compressRanks(id,def,points){
+  const raw=def.lv;
+  def.lv=level=>{
+    const rank=points[Math.min(5,Math.max(1,level||1))-1],out=raw(rank);
+    const cap=typeof FG_CAP!=='undefined'&&FG_CAP[id];
+    if(cap)for(const k in cap)if(out[k]!==undefined)out[k]=Math.min(cap[k],out[k]);
+    if(id==='daggers')out.pierce=Math.round(out.pierce);
     return out;
   };
 }
-for(const id in WEAPONS) lvTopDouble(WEAPONS[id], MAX_LV.weapon, id);
-for(const id in ITEMS){ const t = ITEMS[id].type; if((t === 'ability' || t === 'pos') && !ITEMS[id].noTop) lvTopDouble(ITEMS[id], MAX_LV[t], id); }
+for(const id in WEAPONS)compressRanks(id,WEAPONS[id],[1,3,5,7,10]);
+for(const [id,it] of Object.entries(ITEMS)){
+  if(it.type==='ability')compressRanks(id,it,[1,3,5,7,10]);
+  if(it.type==='pos')compressRanks(id,it,[1,3,5,7,8]);
+}
+ITEMS.multishot.lv=L=>({n:L,spread:L*3});
+ITEMS.multishot.show=[['n','Extra projectiles','int']];
 /* ---------- phones: no page gestures, no text selection ----------
    Some in-app browsers close (or reload) the page when a downward swipe reaches the top of the
    page. A swipe is only let through when something under the finger can still scroll that way. */
@@ -20943,7 +20979,7 @@ function audFree(srcs, nodes){
    100, 200, 400, 700, 1100, 1600, 2200 ... (the step grows by 100 each time). */
 const FG_STAR_COST = [200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200, 102400];
 const FG_STAR_MS = [0, 0, 0, 0, 0, 1, 1, 1, 1, 2];                // master stars each star also needs
-const FG_STAR_BONUS = [0, .1, .2, .3, .4, .6, .75, .9, 1.05, 1.2, 2];   // total bonus at 0..10 stars
+const FG_STAR_BONUS = [0,.06,.12,.18,.24,.32,.4,.48,.56,.64,.75];   // total bonus at 0..10 stars
 const FG_MAX = 10, FG_BASE_MAX = 5;
 const FG_CHAR_MAX = 30;
 const fgCharCost = k => 100 + 50 * k * (k - 1);   // the price of upgrade number k (1-based)
@@ -20964,7 +21000,7 @@ const fgCharLv = id => FG().chars[id] || 0;
 const fgMul = id => 1 + FG_STAR_BONUS[fgStars(id)];
 const fgStarTxt = id => { const s = fgStars(id); return s > FG_BASE_MAX ? `★${s}` : '★'.repeat(s); };
 const mStars = () => save.dg.mstars || 0;
-const fgCharMul = id => 1 + .05 * fgCharLv(id);
+const fgCharMul = id => 1 + .02 * fgCharLv(id);
 const fgForgeable = id => ITEMS[id] && !ITEMS[id].noForge && (ITEMS[id].type === 'pos' || ITEMS[id].type === 'ability');
 for(const id in ITEMS){
   if(!fgForgeable(id)) continue;
@@ -21021,22 +21057,18 @@ function renderForge(){
   if(!fgOpen()) return `<div class="pagehead"><div><h2>The Forge</h2><p>Permanent upgrades for your characters, abilities and traits, paid for in coins.</p></div></div>
     <div class="fglock">${ico('lock')}<b>Clear floor ${FG_OPEN_FLOOR} to open the Forge</b>
       <span>Beat the theme boss of the Flooded Aqueducts at the bottom of the Great Reservoir. ${save.dg.reached > FG_OPEN_FLOOR ? '' : `You have reached floor ${save.dg.reached} so far.`}</span>
-      <span class="fgsoon">Stars for abilities and positive traits (+10% each, the fifth +20%), and up to ${FG_CHAR_MAX} upgrades per character (each +5% max HP and damage).</span></div>`;
+      <span class="fgsoon">${dual('Upgrade gear and earn extra rerolls every ten class ranks.','装備を強化し、クラス10段階ごとにリロールを1回獲得。')}</span></div>`;
   if(!FG().seen){ FG().seen = true; persist(); setTimeout(() => { const b = document.querySelector('.tabs [data-id="forge"] .tbadge'); if(b) b.remove(); }); }
   let h = `<div class="pagehead"><div><h2>The Forge</h2><p>Spend coins on upgrades that stay with you for good.</p></div>
     <div class="skpts"><b>${save.coins}</b><small>coins</small>${mStars() ? `<b class="msn">${mStars()} ${ico('mstar')}</b><small>master stars</small>` : ''}</div></div>
-    <div class="skinfo">${ico('power')}<span><b>Stars</b> <span>(abilities and positive traits): stars 1-4 make all of the item's numbers 10% stronger each and star 5 20%, what each level-up adds included. Counts such as blades or fireballs stay as they are.</span>
-      <span>Stars open as you go deeper: 1-3 with floor 10, star 4 with floor 15, star 5 with floor 20, star 6 with floor 25, then one more every 5 floors (star 10 with floor 45).</span>
-      <span>Stars cost ${FG_STAR_COST.slice(0, 5).join(' / ')} coins.</span>
-      ${fgStarOpen(FG_BASE_MAX + 1) || mStars() || Object.values(FG().items).some(v => v > FG_BASE_MAX) ? `<b>${ico('mstar')} Master stars: ${mStars()}</b> <span>A 5-star item goes on to stars 6-10: +15% each, then +80% for the 10th (+200% in all).</span> <span>They cost ${FG_STAR_COST.slice(5).join(' / ')} coins plus ${FG_STAR_MS.slice(5).join(' / ')} master stars.</span>` : ''}
-      <b>Characters</b>: up to ${FG_CHAR_MAX} upgrades, each +5% max HP and +5% damage.</span></div>
+    <div class="skinfo">${ico('power')}<span>${dual('Each class rank adds 2% HP and damage. Every ten ranks grant one extra reroll at the start of a dive. Gear stars boost stats by 6–75% without changing projectile counts. Unlock stars 1–3 on floor 10, then one every five floors. Stars above five also cost Master stars.','クラス強化1段階ごとにHPと威力が2%上昇。10段階ごとにダイブ開始時のリロールが1回増えます。装備の星は弾数以外の性能を6〜75%強化。10階で星3まで、以降5階ごとに上限が1つ増えます。星6以降はマスターの星も必要です。')}</span></div>
     <h3 class="fgh">Characters</h3><div class="fggrid">`;
   for(const id in CHARACTERS){
     const ch = CHARACTERS[id], own = save.chars.includes(id), k = fgCharLv(id), max = k >= FG_CHAR_MAX, c = max ? 0 : fgCharCost(k + 1);
     h += `<div class="fgc ${own ? '' : 'locked'}" style="--fc:${ch.color}">
       <div class="fgtop">${ico(ch.weapon)}<b>${ch.name}</b><span class="fglv">+${k}<small> / ${FG_CHAR_MAX}</small></span></div>
       <div class="fgbar"><i style="width:${k / FG_CHAR_MAX * 100}%"></i></div>
-      <div class="fgnums"><span>Max HP <b>${Math.round(ch.hp * fgCharMul(id))}</b>${max ? '' : ` → ${Math.round(ch.hp * (1 + .05 * (k + 1)))}`}</span><span>Damage <b>+${5 * k}%</b>${max ? '' : ` → +${5 * (k + 1)}%`}</span></div>
+      <div class="fgnums"><span>Max HP <b>${Math.round(ch.hp * fgCharMul(id))}</b>${max ? '' : ` → ${Math.round(ch.hp * (1 + .02 * (k + 1)))}`}</span><span>Damage <b>+${2 * k}%</b>${max ? '' : ` → +${2 * (k + 1)}%`}</span><span>${dual('Rerolls','リロール')} <b>+${Math.floor(k/10)}</b></span></div>
       ${!own ? `<div class="fgbtn off">${ico('lock')} Not unlocked</div>` : max ? `<div class="fgbtn off">MAX</div>` :
         `<button class="fgbtn ${save.coins >= c ? 'buy' : ''}" data-act="fgChar" data-id="${id}">${ico('coin')} ${c}</button>`}</div>`;
   }
@@ -21499,7 +21531,7 @@ const ARTIFACTS = {
   compass:    {n:20, name:"Admiral's Compass",  color:'#ffd27a', desc:'Level-ups offer one more choice, and you get 3 more rerolls on every floor.'},
   sugarpop:   {n:21, name:'Sugar Rush Pop',     color:'#ff7ac8', desc:'Each kill gives +3% move speed and −3% cooldowns for 4 s, stacking up to 10 times.'},
   fondue:     {n:22, name:'Chocolate Box',      color:'#c8864a', desc:'Every treasure lets you pick one more upgrade.'},
-  timer:      {n:23, name:'Secret Recipe',      color:'#ffe0a0', desc:'Each level-up also overcomes one step of every negative trait you carry.'},
+  timer:      {n:23, name:'Secret Recipe',      color:'#ffe0a0', desc:'Each level-up mutates one of your handicaps for free.'},
   cloudbell:  {n:24, name:'Cloud Bell',         color:'#f4f8ff', desc:'25% of the hits aimed at you miss entirely.'},
   topper:     {n:25, name:'Cake Knife',         color:'#ffd84a', desc:'Your hits on enemies below half HP deal 50% more damage.'},
 };
@@ -21665,11 +21697,13 @@ update = function(dt){
     for(const e of G.enemies) if(!e.dead && !e.hidden && !(e.rise > 0) && Math.hypot(e.x - p.x, e.y - p.y) < 450 && (!best || e.hp > best.hp)) best = e;
     if(best){ G.fx.push({type:'bolt', x:best.x, y:best.y, x0:best.x + rand(-40, 40), y0:best.y - 900, life:.3, max:.3, color:'#fff07a'}); artHit(best, artW() * 4); sfx('thunder'); }
   }
-  // Secret Recipe: each new level overcomes a step of every negative trait
-  if(G.level > W.lv){
-    const k = G.level - W.lv; W.lv = G.level;
-    if(a === 'timer'){ let any = false; for(const id in G.neg) if(G.neg[id] < MAX_LV.neg){ G.neg[id] = Math.min(MAX_LV.neg, G.neg[id] + k); any = true; } if(any){ recalcStats(); renderIcons(); addText(p.x, p.y - 40, 'RECIPE', 2); } }
-  } else if(G.level < W.lv) W.lv = G.level;
+  if(G.level>W.lv&&a==='timer'){
+    for(let k=W.lv;k<G.level;k++){
+      const id=Object.keys(G.neg).find(k=>!G.mutations?.[k]);
+      if(id)mutate(id);
+    }
+  }
+  W.lv=G.level;
   if(a === 'embercore') for(const e of G.enemies){
     const b = e.burn;
     if(!b || e.dead) continue;
@@ -22476,7 +22510,7 @@ function impact(time){
 }
 function perfectBeat(){
   const v=G.view;
-  v.focus=2.15;v.stop=REDUCED?0:.09;
+  v.focus=2.15+skV('counter');v.stop=REDUCED?0:.09;
   for(const k in G.cd)if(G.cd[k]>0)G.cd[k]*=.5;
   v.echo=G.p.trail.slice();
   if(AUDIO.ctx){tone(1046,.32,{vol:.09});tone(1568,.38,{vol:.06,at:.025});tone(2793,.13,{vol:.035});}
@@ -22517,7 +22551,8 @@ function shoulderFire(){
   const v=G.view,p=G.p,c=G.char,s=G.s,st=WEAPONS[CHARACTERS[c].weapon].lv(G.weaponLvl);
   const col=CHARACTERS[c].color,dir=Math.atan2(p.fy,p.fx);
   const combo=v.combo=G.t-v.last<1.25?(v.combo+1)%3:0;
-  v.last=G.t;v.link=1.1;
+  v.last=G.t;v.link=1.1+Math.max(0,(G.ab.orbit||1)-1,(G.ab.poison||1)-1,(G.ab.drone||1)-1)*.3;
+  if(negF('kickback')&&combo===2){v.shift=.43;closeStep(-52);}
   v.heavy=combo===2 || c==='gunner';
   const damage=st.dmg*(combo===2?1.4:1.06);
   if(['knight','berserk','lancer'].includes(c)){
@@ -22545,10 +22580,11 @@ function shoulderFire(){
     sfx('heal');
   }else{
     const gun=c==='gunner', range=gun?345:c==='rogue'?440:c==='ranger'?1060:795;
-    const el=c==='elemental'?ELEM[(G.elemK=((G.elemK??-1)+1)%3)]:null;
+    let el=c==='elemental'?ELEM[(G.elemK=((G.elemK??-1)+1)%3)]:null;
     const count=st.count, vol=G.volN=(G.volN||0)+1;
     for(let i=0;i<count;i++){
       // Keep one round exactly on the crosshair even at an even projectile count.
+      if(c==='elemental'&&G.weaponLvl===5)el=ELEM[i%3];
       const side=(i%2?1:-1)*Math.ceil(i/2);
       const spread=side*(gun?.079:c==='rogue'?.135:.065),dy=gun&&i?rand(-.075,.075):0;
       const ray=sightRay(range,spread,gun?5:3,dy);
@@ -22564,14 +22600,19 @@ function shoulderFire(){
     v.kick=REDUCED?0:gun?.079:.014;
     sfx(gun?'fire':c==='rogue'?'whoosh':'shoot');
   }
+  powerShot(v,st,combo,col);
   v.heavy=false;
-  if(G.ab.drone && !(G.cd.drone>0))G.cd.drone=v.cooldown.drone=useAbility('drone');
+  if(G.ab.orbit===5)splashAt(p,98,19,'#7cd8ff',null,'orbit');
+  if(G.ab.drone && !(G.cd.drone>0)){
+    G.cd.drone=v.cooldown.drone=useAbility('drone');
+    if(G.ab.drone===5)dgLater(.2,()=>{if(G.ab.drone)_useAbility1('drone');});
+  }
   return Math.max(.095,st.cd*cdm()*.76*(v.focus>0?.62:1));
 }
 function signature(){
   const p=G.p,v=G.view,c=G.char,col=CHARACTERS[c].color;
   const ray=sightRay(c==='lancer'?1040:570,0,9);
-  const dmg=48+G.weaponLvl*9;
+  const dmg=(48+G.weaponLvl*11)*(1+.13*(G.level-1));
   // Aim against the near side of a wall, never inside it.
   const at={x:ray.x,y:ray.y,h:ray.h};
   if(!ray.hits.length){
@@ -22617,7 +22658,7 @@ function signature(){
       p.hp=Math.min(p.maxHp,p.hp+Math.min(20,n*5));break;
     }
   }
-  G.cd.tech=techniques[c][2]*Math.max(.52,cdm()); v.cooldown.tech=G.cd.tech;
+  G.cd.tech=techniques[c][2]*Math.max(.52,cdm())*(G.mut?.machine?.65:1); v.cooldown.tech=G.cd.tech;
   sfx(c==='gunner'?'bigboom':c==='knight'||c==='rogue'?'dash':'zap');
   v.heavy=false;
 }
@@ -22640,9 +22681,14 @@ function manualAttack(dt){
   if(v.cast!=null){
     const id=Object.keys(G.ab)[v.cast];v.cast=null;
     if(id && !linked(id) && !(G.cd[id]>0)){
+      v.missed=false;
       G.cd[id]=useAbility(id);v.cooldown[id]=G.cd[id];
-      if(G.cd[id]<=.4)addText(p.x,p.y,dual('NO TARGET','対象なし'),2);
+      if(v.missed)addText(p.x,p.y,dual('NO TARGET','対象なし'),2);
+      else evolvedCast(id,G.ab[id]);
     }
+  }
+  if(G.mut?.blood&&!(v.bloodT>G.t)){
+    v.bloodT=G.t+1.6;splashAt(p,155,38*G.mut.blood,'#ff4568',null,'mutation');
   }
   for(const z of v.zones){
     z.t-=dt;z.next-=dt;if(z.next>0)continue;z.next=.58;
@@ -22651,7 +22697,7 @@ function manualAttack(dt){
       p.hp=Math.min(p.maxHp,p.hp+4);p.slowT=p.poisonT=p.rootT=0;
     }
     splashAt(z,z.r,z.dmg*(garden?.15:.36),z.col,e=>{e.slow=1;});
-    if(!garden)for(let i=0;i<8;i++){
+    if(z.mode==='rain')for(let i=0;i<8;i++){
       const x=z.x+rand(-85,85),y=z.y+rand(-85,85);
       v.traces.push({from:{x:x-26,h:225,y},pt:{x,y,h:2},color:z.col,wide:1,life:.18});
     }
@@ -22701,8 +22747,8 @@ function shoulderEffects(){
     }
     _gp0(b.x,b.h,b.y,r.color,44*r.wide,r.life*6,.95);
   }
-  if(v.echo&&v.focus>1.72){
-    for(const a of v.echo)for(let i=0;i<6;i++)gp(a.x,5+8*i,a.y,'#81fff4',24,(v.focus-1.72)*.6,.15);
+  if(v.echo&&v.focus>1.72+skV("counter")){
+    for(const a of v.echo)for(let i=0;i<6;i++)gp(a.x,5+8*i,a.y,'#81fff4',24,(v.focus-1.72-skV("counter"))*.6,.15);
   }
   for(const z of v.zones)for(let k=0;k<40;k++){
     const a=k*TAU/40;
@@ -23040,6 +23086,9 @@ function drawBlocks(){
 
 /* ---------- Loadout • one physical socket per point ---------- */
 Object.assign(I18N_JA,{
+  'Second Draft':'もう一つの選択','Courier':'運び手','Counter Window':'反撃の好機','Circuit Weaver':'連結の達人',
+  'Kickback':'激しい反動','Every third shot throws you back and up.':'3撃目ごとに反動で空中へ吹き飛ぶ。','Recoil on every third shot':'3撃目ごとに反動',
+  'You cannot dodge roll.':'回避ロールができない。','Each level-up mutates one of your handicaps for free.':'レベルアップのたびにハンデが1つ無料で変異する。',
   'Equip up to 3 · Cast or link to fire':'最大3枠 · 手動発動 / 射撃連動',
   'Refund points · Mutate during a dive':'ポイント還元 · 探索中に変異できる'
 });
@@ -23284,6 +23333,139 @@ function wordHit(txt){
   }else word.textContent=txt;
   box.replaceChildren(word);
   word.addEventListener('animationend',e=>{if(e.target===word)word.remove();});
+}
+
+
+/* ---------- Five ranks • every last card changes the move ---------- */
+const awakenings={
+  mage:['Prism burst on every third volley','3連撃目にプリズム爆発'],
+  knight:['Cleave releases a blade wave','薙ぎ払いが斬撃波を放つ'],
+  ranger:['Rain follows the third arrow','3連撃目の着弾地点に矢の雨'],
+  rogue:['Every throw releases a returning blade','投げるたびに帰還刃を追加'],
+  gunner:['Every salvo fires an explosive slug','散弾に爆発弾を追加'],
+  lancer:['Thrusts send a piercing shock lance','突きと同時に貫通衝撃槍'],
+  priest:['Every pulse grants a second healing circle','脈動とともに追撃と追加回復'],
+  berserk:['Every spin ignites the ground','斧の軌跡に炎の渦'],
+  elemental:['Launch all three elements together','炎・氷・雷を同時射出'],
+  necro:['Third hit siphons nearby souls','3連撃目に周囲の魂を吸収'],
+  orbit:['Spin twice as fast and pulse on fire','回転倍速、射撃時に衝撃波'],
+  shield:['Break clears shots and grants criticals','破壊時に弾消去と確定会心'],
+  drone:['Each salvo repeats after 0.2 s','0.2秒後に再斉射'],
+  poison:['Detonate every other pool','毒沼が1つおきに爆発'],
+  fireball:['Cluster burst on impact','着弾後に分裂爆発'],
+  frost:['Freeze twice and shatter','二重凍結と氷砕'],
+  lightning:['Call a second thunderstorm','雷雨がもう一度発生'],
+  boomerang:['Fire a second fan behind you','背後にも扇状に発射'],
+  chain:['Jump again from a new target','新たな標的から再連鎖'],
+  meteor:['Summon a second meteor shower','第2波の流星群を召喚'],
+  lance:['Add a cross of four lances','十字に貫通槍を追加'],
+  bladestorm:['Release a delayed spiral','時間差で螺旋刃を追加'],
+  smite:['Judgment strikes twice','裁きが二度落ちる'],
+  gravity:['Implode at the well center','重力井の中心で大爆発'],
+  pulse:['Pulse grants invulnerability and clears shots','脈動に無敵と弾消去を追加']
+};
+function evolveLine(id,l,weapon){
+  if(l===5)return dual(...awakenings[weapon?G.char:id]);
+  if(weapon)return l===2?dual('Second strike throws sparks','2撃目に火花の追撃'):l===3?dual('Finishers launch a shockwave','3撃目に衝撃波'):dual('Finishers also slow foes','3撃目の衝撃波に減速を追加');
+  if(id==='shield')return dual('Expand the counter wave','反撃の衝撃波が拡大');
+  if(linked(id))return dual('Link time','連動時間')+' +'+((l-1)*.3).toFixed(1)+'s';
+  return l===2?dual('Cast emits a pulse','発動時に波動'):l===3?dual('Pulse freezes nearby foes','波動に減速を追加'):dual('Pulse echoes at the reticle','照準地点でも波動を放つ');
+}
+function powerShot(v,st,combo,col){
+  const c=G.char,p=G.p,l=G.weaponLvl;
+  if(l>=2&&combo===1){
+    const t=dgNearest(p.x,p.y,250);
+    if(t){
+      trailRay({x:t.x,y:t.y,h:enemyShape(t).h*.5+d3Wade(t.x,t.y)},'#ffe080',.9);
+      hitEnemy(t,st.dmg*.5,'weapon');
+    }
+  }
+  if(l>=3&&combo===2)splashAt(p,112*G.s.area,st.dmg*.83,col,l>=4?e=>{e.slow=1.6;}:null);
+  if(l!==5)return;
+  const point=sightRay(465,0,6);
+  if(c==='elemental')return; // handled per projectile
+  if(c==='knight'||c==='lancer'){
+    shoot('bolt',p.x,p.y,Math.atan2(p.fy,p.fx),660,{dmg:st.dmg*.95,pierce:88,life:.77,r:c==='lancer'?12:22,src:'weapon',color:col});
+  }else if(c==='rogue')shoot('boom',p.x,p.y,Math.atan2(p.fy,p.fx),550,{src:'weapon',dmg:st.dmg*1.65,r:16,life:4,hits:new Map(),color:col});
+  else if(c==='gunner'){trailRay(point,'#ff5926',1.4);splashAt(point,100,st.dmg*1.6,col);}
+  else if(c==='priest')dgLater(.18,()=>{splashAt(p,st.range*1.1,st.dmg,col,()=>{p.hp=Math.min(p.maxHp,p.hp+.75);});});
+  else if(c==='berserk')v.zones.push({x:p.x,y:p.y,r:124,col,t:1.45,dmg:st.dmg,mode:'embers',next:0});
+  else if(combo===2){
+    if(c==='mage')splashAt(point,124,st.dmg*2.25,col);
+    if(c==='ranger')v.zones.push({x:point.x,y:point.y,r:94,col,t:1.45,dmg:st.dmg,mode:'rain',next:0});
+    if(c==='necro')splashAt(p,230,st.dmg*2,col,()=>{p.hp=Math.min(p.maxHp,p.hp+2);});
+  }
+}
+function evolvedCast(id,l){
+  if(l<2||id==='drone')return;
+  const p=G.p,at=sightRay(380,0,4),color='#79ffdb';
+  const slow=l>=3?e=>{e.slow=Math.max(e.slow,1.1);}:null;
+  splashAt(p,75+14*l,10+l*4,color,slow,id);
+  if(l>=4)splashAt(at,115,23,color,slow,id);
+  if(l<5)return;
+  if(id==='fireball')return;
+  if(id==='pulse'){G.ebullets.length=0;p.inv=Math.max(p.inv,1.2);return;}
+  if(id==='gravity'){
+    const zone=G.wells?.at(-1);if(zone)dgLater(zone.life*.88,()=>splashAt(zone,zone.r*1.25,133,'#d1adff',null,id));
+    return;
+  }
+  if(id==='lance'||id==='boomerang'){
+    const st=abS(id);
+    for(let i=0;i<4;i++){
+      const angle=Math.atan2(p.fy,p.fx)+(id==='lance'?i*TAU/4:Math.PI+(i-1.5)*.46);
+      if(id==='lance')shoot('bolt',p.x,p.y,angle,855,{src:id,dmg:st.dmg,r:11,life:.7,pierce:99,color:'#a7d8ff'});
+      else shoot('boom',p.x,p.y,angle,460,{src:id,dmg:st.dmg,r:12,life:4,hits:new Map(),color:'#ffdc78'});
+    }
+    return;
+  }
+  dgLater(.29,()=>{
+    if(!G.ab[id])return;
+    _useAbility1(id);
+    if(id==='frost')splashAt(p,abS(id).rad*1.22,abS(id).dmg,'#93faff',slow,id);
+  });
+}
+/* One mutation per carried penalty. The negative trait itself stays at full strength. */
+const mutations={
+  glass:['fragile wounds brittle frail','Double damage below half HP','HP半分未満で与ダメージ2倍'],
+  rush:['restless sluggish heavy','Move to deal +70% damage','移動中は与ダメージ+70%'],
+  blood:['bleeding withered','A blood nova every 1.6 s','1.6秒ごとに血の衝撃波'],
+  shell:['grounded clumsy','Armor +5 and thorns +55','防御+5・反射ダメージ+55'],
+  hunter:['badomen cursed undying doomed','Double damage to elites and bosses','エリートとボスへのダメージ2倍'],
+  storm:['swarmed volatile hunted','Every third kill calls lightning','3体倒すごとに落雷'],
+  near:['nearsighted marked','Double damage inside 190 units','近距離で与ダメージ2倍'],
+  machine:['feeble slowhands','Abilities hit twice as hard · Skill CD −35%','アビリティ威力2倍・固有技の待ち時間−35%'],
+  lever:['poor unlucky dull rigid','Triple Starfall charge gain','星降りの蓄積量3倍'],
+  blast:['kickback dim','Main weapon +75% · Larger explosions','武器威力+75%・範囲拡大']
+};
+function mutationTrait(id){
+  const entry=Object.entries(mutations).find(([,a])=>a[0].split(' ').includes(id));
+  return entry?{key:entry[0],text:dual(entry[1][1],entry[1][2])}:{key:'blast',text:dual('Weapon damage +75% · Larger area','武器威力+75%・範囲拡大')};
+}
+function mutate(id){
+  if(!(id in G.neg)||G.mutations[id])return;
+  G.mutations[id]=mutationTrait(id).key;
+  recalcStats();renderIcons();
+  showBanner(dual('MUTATION','変異'),'elite',tr(ITEMS[id].name)+' · '+mutationTrait(id).text);
+}
+function mutationStats(){
+  const m=G.mut={};
+  for(const id in G.mutations)if(id in G.neg){
+    const key=G.mutations[id];m[key]=(m[key]||0)+1;
+  }
+  const s=G.s;
+  if(m.shell){s.armor+=m.shell*5;s.thorns+=55*m.shell;}
+  if(m.blast){s.weaponMul*=1+.75*m.blast;s.area*=1+.28*m.blast;}
+}
+function mutationPower(e,src){
+  const m=G.mut,p=G.p;
+  if(!m)return 1;
+  let bonus=0;
+  if(m.glass&&p.hp<p.maxHp*.5)bonus+=m.glass;
+  if(m.rush&&Math.hypot(p.vx,p.vy)>12)bonus+=m.rush*.7;
+  if(m.hunter&&(e.boss||e.elite))bonus+=m.hunter;
+  if(m.near&&Math.hypot(e.x-p.x,e.y-p.y)<190)bonus+=m.near;
+  if(m.machine&&ABIL_SRC.has(src))bonus+=m.machine;
+  return 1+bonus;
 }
 
 /* ---------- performance monitor (test builds): live numbers to find what makes a long session heavy ----------
