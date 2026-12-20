@@ -3750,6 +3750,7 @@ function hitEnemy(e, base, src){
 }
 function killEnemy(e){
   e.dead = true;
+  if(G.view) scatterShards(e);
   burst(e.x, e.y, e.color, e.elite ? 30 : e.boss ? 60 : 9, e.elite || e.boss ? 300 : 170, e.elite || e.boss ? 1.6 : 1);
   if(e.boss){ sfx('bigboom'); onBossDead(e); return; }
   sfx(e.elite ? 'boom' : 'kill');
@@ -9739,6 +9740,8 @@ function d3Init(){
   // phones skip MSAA: their screens are sharp enough, and it is the costliest pass on their GPUs
   try{ R = new T.WebGLRenderer({canvas, antialias:!matchMedia('(pointer: coarse)').matches, powerPreference:'high-performance'}); }
   catch(err){ canvas.remove(); throw err; }
+  const gl=R.getContext(), info=gl.getExtension('WEBGL_debug_renderer_info');
+  D3.soft=!!(info && /swiftshader|llvmpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
   D3.R = R; D3.canvas = canvas;
   D3.RT = {root:new T.Matrix4(), loc:new T.Matrix4(), m:new T.Matrix4(), s:new T.Matrix4(), t1:new T.Matrix4(), r1:new T.Matrix4(), t2:new T.Matrix4(),
     q:new T.Quaternion(), e:new T.Euler(0, 0, 0, 'YXZ'), v:new T.Vector3(), sc:new T.Vector3(), col:new T.Color(), white:new T.Color(1, 1, 1),
@@ -9750,12 +9753,15 @@ function d3Init(){
   D3.cam = new T.PerspectiveCamera(38, 1, 20, 7000);
   scene.add(D3.hemi = new T.HemisphereLight('#c9dcff', '#3d3428', 1.7));
   const sun = D3.sun = new T.DirectionalLight('#ffeccc', 1.9);
-  const small = Math.min(innerWidth, innerHeight) < 700;
+  const small = Math.min(innerWidth, innerHeight) < 800 || touchAim();
   sun.castShadow = true;
-  sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  sun.shadow.mapSize.set(small ? 768 : 1536, small ? 768 : 1536);
   Object.assign(sun.shadow.camera, {left:-850, right:850, top:850, bottom:-850, near:50, far:3400});
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 1.5;
   scene.add(sun, sun.target);
+  D3.rim=new T.DirectionalLight('#b2d9ff',2);
+  scene.add(D3.rim,D3.rim.target);
+  initHorizon();
   // every point light costs time on every lit pixel, so there are only four for torches (the portal borrows one) and one on the player.
   // The count never changes while playing: a different count would make three.js recompile every material.
   D3.torchLights = Array.from({length:4}, () => { const l = new T.PointLight('#ff9a48', 0, 380, 0); scene.add(l); return l; });
@@ -9770,7 +9776,7 @@ function d3Init(){
 // Graphics setting: 'auto' lowers the resolution while frames run slow; 'fast' always draws at 70% with no shadows
 function d3Quality(){
   if(!D3.R) return;
-  D3.sun.castShadow = save.gfx !== 'fast';
+  D3.sun.castShadow = save.gfx !== 'fast' && !(D3.soft && save.gfx!=='sharp');
   d3Resize();
 }
 function d3AutoRes(dt){
@@ -9929,9 +9935,12 @@ function d3IconTex(kind){
 }
 function d3Materials(){
   const T = D3.T, X = D3.tex;
-  const lam = o => new T.MeshLambertMaterial(o);
+  const lam = o => new T.MeshStandardMaterial({roughness:.87,metalness:.025,...o});
   D3.M = {
     lit: lam({color:'#ffffff'}),
+    wool: lam({vertexColors:true,roughness:.96}),
+    steel: lam({vertexColors:true,metalness:.44,roughness:.30}),
+    glass: lam({vertexColors:true,metalness:.08,roughness:.18}),
     glow: new T.MeshBasicMaterial({color:'#ffffff'}),
     floor: lam({map:X.floor, vertexColors:true}), moss: lam({map:X.moss, vertexColors:true}),
     stair: lam({map:X.stair, vertexColors:true}), crumble: lam({map:X.crumble, vertexColors:true}),
@@ -10116,6 +10125,15 @@ function d3BuildLevel(){
       else if(!MN && !CD && h3(x, y, 9) < (D3.theme === 'ruins' ? .72 : .4)) vines.push({x, y, i:y * W + x, len:44 + h3(x, y, 10) * 60, off:(h3(x, y, 11) - .5) * 26, h:h * WALLH});
     }
   }
+  // Lamps on the side walls read from the start of each corridor in the shoulder view.
+  D3.sconces=[];
+  if(!D.def.dark && !SK && !MN && !NE && !CD)for(const o of walls){
+    if(o.h<.9||o.y%5!==0 || rock[o.i]!==1)continue;
+    const dir=L.t[o.i+1]!==TT.WALL?1:L.t[o.i-1]!==TT.WALL?-1:0;
+    if(!dir)continue;
+    const lamp={x:o.x*DT+32+39*dir,y:74,z:o.y*DT+32,i:o.i,f:h3(o.x,o.y,13)*6,dir};
+    D3.torches.push(lamp);D3.sconces.push(lamp);
+  }
   const wallM = d3Instanced(G3.wall, MS.wall, walls, (m, i, o) => { d3Inst(m, i, o.x * DT + 32, o.y0 || 0, o.y * DT + 32, 0, 1, o.h, 1); col(m, i, o.k); }, {cast:true});
   walls.forEach((o, i) => occ(o.i, wallM, i, {x:o.x * DT + 32, y:o.y0 || 0, z:o.y * DT + 32, ry:0, sx:1, sy:o.h, sz:1}));
   if(rails.length) d3Instanced(G3.wall, D3.MA.deck, rails, (m, i, o) => { d3Inst(m, i, o.x * DT + 32, 0, o.y * DT + 32, 0, 1, .32, 1); col(m, i, .8); }, {cast:true});
@@ -10221,10 +10239,16 @@ function d3Dynamic(){
   // Three r165 starts instance colors at black, so every instance must start white (or the second arrow on screen is black)
   const inst = (geo, mat, cap, shadow) => { const m = new T.InstancedMesh(geo, mat, cap); m.count = 0; m.frustumCulled = false; m.castShadow = !!shadow; m.setColorAt(0, D3.RT.white); m.instanceColor.array.fill(1); D3.dyn.add(m); return m; };
   D3.gems = inst(G3.gem, D3.M.glow, 400);
-  D3.arrows = inst(G3.arrow, new T.MeshLambertMaterial({vertexColors:true}), 160, true);
-  D3.boomers = inst(G3.boomer, new T.MeshLambertMaterial({vertexColors:true}), 24, true);
-  D3.blades = inst(G3.blade, new T.MeshLambertMaterial({color:'#e6eeff', emissive:'#5a76b8', emissiveIntensity:.6}), 12, true);
-  D3.drones = inst(G3.drone, new T.MeshLambertMaterial({vertexColors:true}), 8, true);
+  D3.arrows = inst(G3.arrow, new T.MeshStandardMaterial({roughness:.56,metalness:.14,vertexColors:true}), 160, true);
+  D3.boomers = inst(G3.boomer, new T.MeshStandardMaterial({roughness:.56,metalness:.14,vertexColors:true}), 24, true);
+  D3.blades = inst(G3.blade, new T.MeshStandardMaterial({roughness:.56,metalness:.14,color:'#e6eeff', emissive:'#5a76b8', emissiveIntensity:.6}), 12, true);
+  const block=carvedBox(1,1,1,null,true);
+  D3.blocks={};
+  for(const id of ['wool','steel','glass','glow']){
+    const mesh=inst(block,D3.M[id],420,id!=='glow');
+    D3.blocks[id]=mesh;
+  }
+  D3.drones = inst(G3.drone, new T.MeshStandardMaterial({roughness:.56,metalness:.14,vertexColors:true}), 8, true);
   // glowing points: projectiles, sparks, gems, flames
   const cap = 5000, geo = new T.BufferGeometry();
   const gp = D3.gp = {cap, n:0, pos:new Float32Array(cap * 3), col:new Float32Array(cap * 3), size:new Float32Array(cap), core:new Float32Array(cap)};
@@ -10235,7 +10259,7 @@ function d3Dynamic(){
   D3.gpMat = new T.ShaderMaterial({
     uniforms:{uScale:{value:600}},
     vertexShader:`attribute vec3 gcol; attribute float gsize; attribute float gcore; varying vec3 vCol; varying float vCore; uniform float uScale;
-      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = gsize * uScale / -mv.z; vCol = gcol; vCore = gcore; }`,
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = min(220.0, gsize * uScale / max(5., -mv.z)); vCol = gcol; vCore = gcore; }`,
     fragmentShader:`varying vec3 vCol; varying float vCore;
       void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if(d > 1.0) discard; float a = pow(1.0 - d, 1.7); float c = smoothstep(0.42, 0.0, d) * vCore; gl_FragColor = vec4((vCol + vec3(c)) * a, 1.0); }`,
     blending:T.AdditiveBlending, depthWrite:false, transparent:true,
@@ -10275,7 +10299,13 @@ function d3Rig(id){
   const T = D3.T, rig = RIGS[id], cap = CHARACTERS[id] ? 1 : rig.r >= 30 && !rig.many ? 2 : 220;
   R = D3.rigs[id] = {rig, cap, n:0, pp:rig.parts.map(d3PartSpec), meshes:[]};
   R.meshes = rig.parts.map(pt => {
-    const glow = pt[6] && pt[6].g, m = new T.InstancedMesh(gBox(pt[1][0], pt[1][1], pt[1][2], pt[3][0], pt[3][1], pt[3][2]), glow ? D3.M.glow : D3.M.lit, cap);
+    const glow = pt[6] && pt[6].g;
+    const metal=/sword|blade|guard|shield|plume|hammer|helm|armor|boot|gaunt|gun|axe|bolt|chain|joint|spear|plate/i.test(pt[0]) ||
+      /knight|lancer|gunner|soldier/.test(id) && !/cape|hood|hair|headband|tabard/.test(pt[0]);
+    const slick=/slime|jelly|ice|frost|gum|sugar|goo|blob|syrup/.test(id);
+    const mat=glow?D3.M.glow:slick?D3.M.glass:metal?D3.M.steel:D3.M.wool;
+    const model=carvedBox(...pt[1],pt[3],!glow&&(!!CHARACTERS[id] || rig.r>=28 || /head|torso|body|abdomen|shell/i.test(pt[0])));
+    const m = new T.InstancedMesh(model,mat,cap);
     m.castShadow = !glow; m.frustumCulled = false; m.count = 0;
     m.setColorAt(0, D3.RT.white); m.instanceColor.array.fill(1);
     D3.dyn.add(m);
@@ -10352,6 +10382,7 @@ function d3Entity(rigId, skinId, x, z, face, scale, st, flash, tint, yOff, roll)
   RT.root.setPosition(x, yOff || 0, z);
   if(scale !== 1){ RT.s.makeScale(scale, scale, scale); RT.root.multiply(RT.s); }
   if(roll){ RT.t1.makeTranslation(0, 20, 0); RT.r1.makeRotationX(roll); RT.t2.makeTranslation(0, -20, 0); RT.root.multiply(RT.t1).multiply(RT.r1).multiply(RT.t2); }
+  if(G.view && rigId===G.char) G.view.root=(G.view.root||new D3.T.Matrix4()).copy(RT.root);
   for(let k = 0; k < R.pp.length; k++){
     const pt = R.pp[k], mesh = R.meshes[k];
     d3PartLocal(pt, st, RT.loc);
@@ -10587,7 +10618,7 @@ function d3Things(dt, ts){
   d3Used(D3.arrows, na);
   // orbit blades and drones
   let nbl = 0, ndr = 0;
-  if(g.ab.orbit){
+  if(g.ab.orbit && (!g.view||g.view.link>0)){
     const os = abS('orbit'), cnt = os.n + (g.combos.has('closeq') ? 1 : 0);
     for(let i = 0; i < cnt && nbl < 12; i++){
       const a = g.orbA + i / cnt * TAU, bx = p.x + Math.cos(a) * orbitRad(), by = p.y + Math.sin(a) * orbitRad();
@@ -10599,7 +10630,8 @@ function d3Things(dt, ts){
   if(g.ab.drone){
     const cnt = abS('drone').n;
     for(let i = 0; i < cnt && ndr < 8; i++){
-      const a = g.droneA + i / cnt * TAU, dx = p.x + Math.cos(a) * 48, dy = p.y + Math.sin(a) * 48, hy = 48 + Math.sin(ts * 4 + i) * 4;
+      const a = g.droneA + i / cnt * TAU, dx = p.x + Math.cos(a) * 48, dy = p.y + Math.sin(a) * 48, hy = 65 + Math.sin(ts * 4 + i) * 4;
+      if(g.view && (dx-p.x)*p.fx+(dy-p.y)*p.fy < -6)continue;
       RT.e.set(0, ts * 2 + i, 0); RT.q.setFromEuler(RT.e); RT.v.set(dx, hy, dy); RT.sc.set(1, 1, 1); RT.m.compose(RT.v, RT.q, RT.sc);
       D3.drones.setMatrixAt(ndr++, RT.m);
       gp(dx, hy, dy, '#6dffc4', 34, .7, .5);
@@ -10708,6 +10740,14 @@ function d3Decal(){
   c.setTransform(S, 0, 0, S, -x0 * S, -y0 * S);
   withCtx(c, () => {
     drawLanding(g.dg,p);
+    if(g.view){
+      for(const u of [p,...g.enemies]){
+        if(u.hidden||u.dead||Math.abs(u.x-cx)>650||Math.abs(u.y-cy)>650)continue;
+        const r=u.r*1.7;
+        drawGlow('#080513',u.x,u.y,r*1.7,.92);
+        ell(u.x,u.y,r*.83,r*.66,0,'rgba(9,6,20,.40)');
+      }
+    }
     const pc = CHARACTERS[g.char].color;
     ctx.globalCompositeOperation = 'lighter';
     drawGlow(pc, p.x, p.y, 48, .4);
@@ -10772,12 +10812,14 @@ function dgRender(now){
   d3UpdateLevel(dt, ts);
   d3Characters(dt);
   d3Things(dt, ts);
+  updateHorizon();
   if(g.view) shoulderEffects();
+  drawBlocks();
   d3Decal();
   const P = D3.gp, geo = D3.points.geometry;
   geo.setDrawRange(0, P.n);
   for(const k of ['position', 'gcol', 'gsize', 'gcore']){ const a = geo.attributes[k]; a.needsUpdate = true; a.clearUpdateRanges(); a.addUpdateRange(0, P.n * a.itemSize); }
-  D3.R.render(D3.scene, D3.cam);
+  renderDepth();
   // 2D overlay
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -11030,7 +11072,7 @@ function d3Portrait(skinId){
     const st = {ph:.7, mv:.5, t:1.3, seed:0, pose:0, cast:0, swing:0};
     for(const pt of rig.parts){
       const spec = d3PartSpec(pt), geo = gBox(pt[1][0], pt[1][1], pt[1][2], pt[3][0], pt[3][1], pt[3][2]);
-      const c = new T.Color(skin[spec.color] || spec.color), mat = spec.g ? new T.MeshBasicMaterial({color:c}) : new T.MeshLambertMaterial({color:c});
+      const c = new T.Color(skin[spec.color] || spec.color), mat = spec.g ? new T.MeshBasicMaterial({color:c}) : new T.MeshStandardMaterial({roughness:.56,metalness:.14,color:c});
       const mesh = new T.Mesh(geo, mat);
       mesh.matrixAutoUpdate = false; d3PartLocal(spec, st, mesh.matrix);
       grp.add(mesh); made.push(geo, mat);
@@ -11064,6 +11106,7 @@ function d3ApplyLook(){
   D3.pLight.intensity = dark ? 2.2 : th === 'ruins' ? 2.3 : 1.1;
   D3.pLight.distance = dark ? 420 : 330;
   for(const l of D3.torchLights) l.color.set(lk.torch);
+  paintHorizon(th,lk,dark);
   d3TintAQ(lk);
   d3TintMN(lk);
   d3TintCD(lk);
@@ -11119,7 +11162,7 @@ function d3TexturesAQ(){
     x.strokeStyle = 'rgba(220,250,255,.55)'; x.lineWidth = 2; x.lineCap = 'round';
     for(let k = 0; k < 14; k++){ const px = r() * S, py = r() * S, l = 14 + r() * 26; for(const oy of [-S, 0, S]){ x.beginPath(); x.moveTo(px, py + oy); x.lineTo(px + (r() - .5) * 4, py + l + oy); x.stroke(); } }
   }));
-  const T = D3.T, lam = o => new T.MeshLambertMaterial(o);
+  const T = D3.T, lam = o => new T.MeshStandardMaterial({roughness:.87,metalness:.025,...o});
   D3.MA = {
     floor: lam({map:X.aqFloor, vertexColors:true}), moss: lam({map:X.aqAlgae, vertexColors:true}), slick: lam({map:X.aqSlick, vertexColors:true}),
     stair: D3.M.stair, crumble: D3.M.crumble, wall: lam({map:X.aqWall, vertexColors:true}),
@@ -11248,7 +11291,7 @@ function d3GeometriesAQ2(){
       x.fillStyle = 'rgba(200,220,210,.12)'; x.fillRect(r() * S, row * 16 + 3, 3, 3);
     }
   }));
-  D3.MA.deck = new T.MeshLambertMaterial({map:X.deck, vertexColors:true});
+  D3.MA.deck = new T.MeshStandardMaterial({roughness:.56,metalness:.14,map:X.deck, vertexColors:true});
   const iron = '#4a5058', rust = '#a85a32';
   A.V = gMerge([gTint(gBox(40, 24, 40, 0, 12, 0), '#6c7880'), gTint(gBox(36, 4, 36, 0, 26, 0), '#4a5560'), gTint(gCyl(8, 8, 40, 10, 0, 46, 0), iron),
     gTint(gCyl(10, 10, 6, 12, 0, 66, 0), rust), gTint(gBox(52, 10, 10, 0, 10, 20), iron), gTint(gBox(10, 10, 30, 22, 10, 0), iron)]);
@@ -11278,7 +11321,7 @@ function d3ModelMeshes(){
   if(D3.thrownM) return D3.thrownM;
   const T = D3.T, out = {};
   for(const k in D3.geo.thrown){
-    const m = new T.InstancedMesh(D3.geo.thrown[k], new T.MeshLambertMaterial({vertexColors:true}), k === 'wheel' ? 8 : 120);
+    const m = new T.InstancedMesh(D3.geo.thrown[k], new T.MeshStandardMaterial({roughness:.56,metalness:.14,vertexColors:true}), k === 'wheel' ? 8 : 120);
     m.count = 0; m.frustumCulled = false; m.castShadow = true; m.setColorAt(0, D3.RT.white); m.instanceColor.array.fill(1);
     D3.dyn.add(m); out[k] = {m, n:0};
   }
@@ -12919,15 +12962,15 @@ function d3TexturesMN(){
     for(let k = 0; k < 4; k++){ x.fillStyle = k % 2 ? '#d8b020' : '#2a2420'; x.fillRect(14, k * 32 + 6, S - 28, 14); }
     for(const rx of [36, 88]){ x.fillStyle = '#7a5a50'; x.fillRect(rx, 0, 7, S); x.fillStyle = '#ff9a6a'; x.fillRect(rx + 1, 0, 2, S); }
   }));
-  const lam = o => new T.MeshLambertMaterial(o);
+  const lam = o => new T.MeshStandardMaterial({roughness:.87,metalness:.025,...o});
   D3.MM = {
     floor: lam({map:X.mnFloor, vertexColors:true}), moss: lam({map:X.mnAsh, vertexColors:true}), wall: lam({map:X.mnWall, vertexColors:true}),
     stair: D3.M.stair, crumble: D3.M.crumble, slick: D3.MA.slick, deck: D3.MA.deck,
     hot: lam({map:X.grate, vertexColors:true, emissive:'#ff5a1a', emissiveIntensity:.55, emissiveMap:X.grate}),
     grate: lam({map:X.grateCold, vertexColors:true}),
     lava: new T.MeshBasicMaterial({map:X.lava, color:'#ffffff'}),
-    rail: new T.MeshLambertMaterial({map:X.rail, transparent:true, alphaTest:.3, depthWrite:false}),
-    track: new T.MeshLambertMaterial({map:X.track, transparent:true, alphaTest:.3, depthWrite:false}),
+    rail: new T.MeshStandardMaterial({roughness:.56,metalness:.14,map:X.rail, transparent:true, alphaTest:.3, depthWrite:false}),
+    track: new T.MeshStandardMaterial({roughness:.56,metalness:.14,map:X.track, transparent:true, alphaTest:.3, depthWrite:false}),
   };
 }
 function d3GeometriesMN(){
@@ -15023,7 +15066,7 @@ function d3TexturesSky(){
     for(let k = 0; k < 4; k++){ x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(0, k * 32 + 26, S, 6); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(0, k * 32, S, 3); }
     for(let k = 0; k < 300; k++){ x.fillStyle = r() < .5 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.08)'; x.fillRect(r() * S, r() * S, 2, 2); }
   }));
-  const lam = o => new T.MeshLambertMaterial(o);
+  const lam = o => new T.MeshStandardMaterial({roughness:.87,metalness:.025,...o});
   D3.MK = {
     floor: lam({map:X.skGrass, vertexColors:true}), moss: lam({map:X.skMeadow, vertexColors:true}), cloud: lam({map:X.skCloud, vertexColors:true}),
     wall: lam({map:X.skRock, vertexColors:true}), stair: lam({map:X.skStair, vertexColors:true}), plank: lam({map:X.skPlank, vertexColors:true}),
@@ -17976,11 +18019,11 @@ function d3TexturesCandy(){
     x.fillStyle = 'rgba(255,240,210,.3)'; for(let k = 0; k <= 8; k++) x.fillRect(k * 16 + 2, 0, 1, S);
   }));
   for(const k of ['cdChoc', 'cdBelt']){ X[k].wrapS = X[k].wrapT = T.RepeatWrapping; }
-  const lam = o => new T.MeshLambertMaterial(o);
+  const lam = o => new T.MeshStandardMaterial({roughness:.87,metalness:.025,...o});
   D3.MC = {
     floor: lam({map:X.cdTile, vertexColors:true}), moss: lam({map:X.cdSprinkle, vertexColors:true}), wall: lam({map:X.cdWall, vertexColors:true}),
     stair: D3.M.stair, crumble: D3.M.crumble, slick: D3.MA.slick, deck: lam({map:X.cdWafer, vertexColors:true}), hot: D3.MM.hot, grate: D3.MM.grate,
-    syrup: new T.MeshLambertMaterial({map:X.cdSyrup, transparent:true, depthWrite:false}),
+    syrup: new T.MeshStandardMaterial({roughness:.56,metalness:.14,map:X.cdSyrup, transparent:true, depthWrite:false}),
     choc: lam({map:X.cdChoc, color:'#ffffff'}), belt: lam({map:X.cdBelt, color:'#ffffff'}),
     oven: new T.MeshBasicMaterial({map:X.cdOven, color:'#ffffff'}),
     pad: new T.MeshBasicMaterial({map:X.cdPad, transparent:true, depthWrite:false}),
@@ -19704,7 +19747,7 @@ function d3TexturesNeon(){
     for(let k = 5; k >= 0; k--){ x.strokeStyle = k % 2 ? '#3df0ff' : '#ff3ad8'; x.lineWidth = 4; x.beginPath(); x.arc(S / 2, S / 2, 12 + k * 9, 0, TAU); x.stroke(); }
   }));
   for(const k of ['neRoad']) X[k].wrapS = X[k].wrapT = T.RepeatWrapping;
-  const lam = o => new T.MeshLambertMaterial(o);
+  const lam = o => new T.MeshStandardMaterial({roughness:.87,metalness:.025,...o});
   D3.MNE = {
     floor: lam({map:X.neStreet, vertexColors:true}), moss: lam({map:X.nePuddle, vertexColors:true}), wall: lam({map:X.neFacade, vertexColors:true}),
     stair: D3.M.stair, crumble: D3.M.crumble, slick: D3.MA.slick, deck: lam({map:X.neSidewalk, vertexColors:true}), hot: D3.MM.hot, grate: D3.MM.grate,
@@ -20578,7 +20621,7 @@ d3BuildLevel = function(){
   const fresh = D3.builtFor !== G.dg.L; D3.builtFor = G.dg.L;
   _d3BuildLevelW0();
   if(!fresh) return;
-  d3ResUp(); d3Warm();
+  d3ResUp(); if(!D3.soft && save.gfx!=='fast') d3Warm();
   // the first frames of a new floor are slow while it settles: do not count them against the frame rate
   if(D3.q){ D3.q.slow = 0; D3.q.bad = 0; D3.q.ft = 1 / 60; D3.q.ceil = 1; }
 };
@@ -20639,7 +20682,8 @@ d3AutoRes = function(dt){
    not at all when the size has not changed. */
 d3Resize = function(){
   if(!D3.R) return;
-  const R = D3.R, pr = Math.min(window.devicePixelRatio || 1, innerWidth < 800 ? 1.25 : 1.5) * (save.gfx === 'fast' ? .7 : D3.res);
+  const R = D3.R, pr = Math.min(window.devicePixelRatio || 1, innerWidth < 800 ? 1.25 : 1.5) *
+    (save.gfx === 'fast' ? .7 : D3.soft && save.gfx!=='sharp' ? Math.min(.68,D3.res) : D3.res);
   const w = innerWidth, h = innerHeight, c = R.domElement;
   if(c.width !== Math.floor(w * pr) || c.height !== Math.floor(h * pr) || R.getPixelRatio() !== pr) R.setDrawingBufferSize(w, h, pr);
   else R.setViewport(0, 0, w, h);
@@ -20706,7 +20750,7 @@ dgSkillHud = function(){
   if(G.view) shoulderHud();
   const D = G.dg;
   hudTx($('#floorTime'),fmtTime(G.t-D.entered));
-  if(D.learning && (G.t-D.entered > 12 || Math.hypot(G.p.x-(D.L.start.x+.5)*DT,G.p.y-(D.L.start.y+.5)*DT) > DT*2)) D.learning = false;
+  if(D.learning && (G.view?.last>=0 || G.t-D.entered > 12 || Math.hypot(G.p.x-(D.L.start.x+.5)*DT,G.p.y-(D.L.start.y+.5)*DT) > DT*2)) D.learning = false;
   hudHide($('#firstMove'), !D.learning);
   const R = D.roll, rb = $('#rollBtn');
   const cd = R.n < R.max && R.cd > 0 ? Math.round(R.cd / D.rollCd * 100) + '%' : '0%';
@@ -22381,7 +22425,7 @@ function shoulderFire(){
     sfx(gun?'fire':c==='rogue'?'whoosh':'shoot');
   }
   v.heavy=false;
-  if(G.ab.drone && !(G.cd.drone>0))G.cd.drone=useAbility('drone');
+  if(G.ab.drone && !(G.cd.drone>0))G.cd.drone=v.cooldown.drone=useAbility('drone');
   return Math.max(.095,st.cd*cdm()*.76*(v.focus>0?.62:1));
 }
 function signature(){
@@ -22473,6 +22517,7 @@ function manualAttack(dt){
     }
   }
   compact(v.zones,z=>z.t>0);
+  stepShards(dt);
   for(const r of v.traces)r.life-=dt;
   compact(v.traces,r=>r.life>0);
 }
@@ -22555,6 +22600,301 @@ function shoulderOverlay(){
     if(v.weak){ctx.fillStyle='#ffdf77';ctx.font='bold 11px system-ui';ctx.fillText(dual('WEAK POINT','弱点'),0,-41);}
   }
   ctx.restore();
+}
+
+
+/* ---------- Material study • chamfered voxels and a parallax skyline ---------- */
+function carvedBox(w,h,d,off,bevel){
+  const T=D3.T,s=bevel?3:1,g=new T.BoxGeometry(w,h,d,s,s,s);
+  const pos=g.attributes.position,n=g.attributes.normal,edge=Math.min(.85,w*.115,h*.115,d*.115);
+  const sizes=[w,h,d],q=new T.Vector3();
+  if(bevel)for(let i=0;i<pos.count;i++){
+    q.fromBufferAttribute(pos,i);
+    // The two inner vertices on each axis become the edge of the flat face.
+    const v=q.toArray().map((x,k)=>Math.sign(x)*(sizes[k]*.5-(Math.abs(x)<sizes[k]*.4?edge:edge*.34)));
+    const normal=q.toArray().map((x,k)=>Math.abs(x)>sizes[k]*.4?Math.sign(x):0);
+    const length=Math.hypot(...normal);
+    pos.setXYZ(i,...v);n.setXYZ(i,...normal.map(x=>x/length));
+  }
+  gColor(g,(x,y,z,nx,ny)=>{
+    const ao=(.81+.36*y/h)*(1+ny*.13);
+    return [ao,ao,ao*(1-ny*.05)];
+  });
+  if(off)g.translate(...off);
+  return g;
+}
+function initHorizon(){
+  const T=D3.T, canvas=document.createElement('canvas');
+  canvas.width=1536;canvas.height=512;
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter;map.minFilter=T.LinearFilter;map.wrapS=T.RepeatWrapping;
+  const mat=new T.MeshBasicMaterial({map,fog:false,side:T.BackSide,depthWrite:false});
+  const sky=D3.horizon=new T.Mesh(new T.SphereGeometry(1,60,28),mat);
+  sky.frustumCulled=false;sky.renderOrder=-500;
+  D3.scene.add(sky);
+}
+const climates={
+  ruins:['#071b37','#66c5c4','#ffe195','#315464','#337082'],
+  aqueduct:['#100f2f','#427ba1','#a6fff2','#242944','#244466'],
+  mines:['#1c102b','#f46932','#ffeb88','#441528','#6b2417'],
+  sky:['#3760b7','#ffe0ae','#fffcc9','#71719c','#e69876'],
+  candy:['#7130a1','#ffbcca','#ffe48a','#813e84','#c96d9a'],
+  neon:['#0f072a','#ac3ea5','#47f7ff','#251036','#522260']
+};
+function paintHorizon(theme,lk,dark){
+  const sky=D3.horizon,map=sky.material.map,cv=map.image,x=cv.getContext('2d'),w=cv.width,h=cv.height;
+  const rnd=mulberry(168*G.dg.floor), [night,dawn,spark,near,far]=climates[theme]||climates.ruins;
+  D3.rim.color.set(theme==='mines'?'#ff9856':theme==='neon'?'#ff5ddd':theme==='ruins'?'#a3ffef':'#b7d9ff');
+  D3.rim.intensity=dark?.25:1.65;
+  const skyFog=new D3.T.Color(far).lerp(new D3.T.Color(lk.bg),.46);
+  if(!dark)D3.scene.fog.color.copy(skyFog);
+  const grad=x.createLinearGradient(0,130,0,262);
+  grad.addColorStop(0,night);grad.addColorStop(.72,dawn);grad.addColorStop(1,near);
+  x.fillStyle=grad;x.fillRect(0,0,w,h);
+  const sunX=335+rnd()*88, sunY=215;
+  const wash=x.createRadialGradient(sunX,sunY,9,sunX,sunY,115);
+  wash.addColorStop(0,spark+'ed');wash.addColorStop(.3,spark+'66');wash.addColorStop(1,spark+'00');
+  x.fillStyle=wash;x.fillRect(0,0,w,h);
+  x.fillStyle=spark;
+  for(let i=-16;i<=16;i++){const r=Math.round(Math.sqrt(256-i*i));x.fillRect(sunX-r,sunY+i,r*2,1);}
+  for(let i=0;i<290;i++){
+    x.globalAlpha=.2+rnd()*.8;
+    const sx=rnd()*w,sy=rnd()*164;
+    x.fillRect(sx,sy,1,1);
+    if(i%12===0){x.fillRect(sx-1,sy,3,1);x.fillRect(sx,sy-1,1,3);}
+  }
+  for(let i=0;i<110;i++){
+    x.globalAlpha=.09+rnd()*.14;x.fillStyle=i%2?dawn:spark;
+    const a=rnd()*w, b=110+rnd()*100, len=10+rnd()*86;
+    x.fillRect(a,b,len,2+rnd()*3);x.fillRect(a+len*.4,b-3,len*.45,4);
+  }
+  x.globalAlpha=1;
+  for(let layer=0;layer<3;layer++){
+    x.fillStyle=layer===2?near:layer?far:near;x.globalAlpha=layer===2?1:layer?.65:.32;
+    for(let j=0;j<w;j+=4){
+      const k=TAU*j/w,top=224+layer*13+Math.sin(k*11+layer)*10+Math.cos(k*27)*4+rnd()*4;
+      x.fillRect(j,Math.floor(top/3)*3,4,300);
+    }
+    for(let j=0;j<w;j+=14+Math.floor(rnd()*36)){
+      const base=230+layer*16,tw=6+Math.floor(rnd()*11),height=9+Math.floor(rnd()*38);
+      const city=theme==='neon',candy=theme==='candy',lava=theme==='mines';
+      x.fillStyle=layer?near:far;
+      x.fillRect(j,base-height,tw,height+35);
+      if(lava||theme==='sky'){
+        for(let m=0;m<6;m++)x.fillRect(j+m*tw/12,base-height-m*5,tw*(1-m/6),6);
+      }else if(city){
+        x.fillRect(j+tw*.7,base-height-15,1,15);x.fillStyle=spark;
+        for(let k=0;k<height;k+=5)for(let i=2;i<tw-2;i+=4)if(rnd()>.6)x.fillRect(j+i,base-height+k+2,2,2);
+      }else{
+        x.fillRect(j-2,base-height,tw+4,5);
+        if(candy){x.beginPath();x.arc(j+tw/2,base-height,tw*.7,0,TAU);x.fill();}
+        else for(let m=0;m<tw;m+=5)x.fillRect(j+m,base-height-3,3,5);
+        x.fillStyle=spark;x.fillRect(j+tw/2,base-height+7,1,6);
+      }
+    }
+  }
+  x.globalAlpha=1;
+  x.fillStyle=dark?'#020608':('#'+skyFog.getHexString());x.fillRect(0,259,w,253);
+  if(dark){x.fillStyle='#020608f9';x.fillRect(0,0,w,h);}
+  map.needsUpdate=true;
+}
+function updateHorizon(){
+  const sky=D3.horizon,p=G.p,cam=D3.cam;
+  sky.visible=!!G.view&&!isFinite(G.s.vision)&&!G.dg.def.dark;
+  sky.position.copy(cam.position);sky.scale.setScalar(cam.far*.92);
+  D3.rim.position.set(p.x+p.fx*180+85,112,p.y+p.fy*180);
+  D3.rim.target.position.set(p.x,24,p.y);
+}
+// A depth texture only for Nearsighted. Ordinary play stays on the default framebuffer.
+function renderDepth(){
+  const R=D3.R,T=D3.T,cam=D3.cam,draw=()=>R.render(D3.scene,cam);
+  if(!G.view||!isFinite(G.s.vision)){draw();return;}
+  if(!D3.focusPass){
+    const target=new T.WebGLRenderTarget(4,4,{depthTexture:new T.DepthTexture(4,4)});
+    const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1);
+    const uniforms={tex:{value:target.texture},depth:{value:target.depthTexture},pixel:{value:new T.Vector2()},nf:{value:new T.Vector2()},focus:{value:0}};
+    scene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+      uniforms,depthTest:false,depthWrite:false,
+      vertexShader:`varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader:`varying vec2 vUv; uniform sampler2D tex,depth;uniform vec2 pixel,nf;uniform float focus;
+      void main(){
+        float z=texture2D(depth,vUv).x;
+        float dist=nf.x*nf.y/(nf.y-(nf.y-nf.x)*z);
+        vec2 blur=pixel*4.5*smoothstep(focus*.65,focus*1.35,dist);
+        vec3 c=texture2D(tex,vUv).rgb*2.;
+        for(int i=0;i<10;i++){
+          float a=float(i)*2.39996;
+          c+=texture2D(tex,vUv+blur*vec2(cos(a),sin(a))*sqrt(float(i+1)*.1)).rgb;
+        }
+        gl_FragColor=vec4(c/12.,1.);
+        #include <colorspace_fragment>
+      }`
+    })));
+    D3.focusPass={target,scene,camera,uniforms};
+  }
+  const {target,scene,camera,uniforms:u}=D3.focusPass;
+  target.setSize(D3.canvas.width,D3.canvas.height);
+  u.pixel.value.set(1/target.width,1/target.height);
+  u.nf.value.set(cam.near,cam.far);u.focus.value=G.view.arm*111+G.s.vision*.8;
+  R.setRenderTarget(target);
+  try{draw();}finally{R.setRenderTarget(null);}
+  R.render(scene,camera);
+}
+
+
+/* Four draw calls for the entire kit, debris, altar furniture and carried cargo. */
+function vox(mat,color,x,y,z,w,h,d,rx=0,ry=0,rz=0,root=null){
+  const m=D3.blocks[mat],r=D3.RT,i=m.count;
+  if(i>=m.instanceMatrix.count)return;
+  r.v.set(x,y,z);r.sc.set(w,h,d);r.q.setFromEuler(r.e.set(rx,ry,rz));
+  r.m.compose(r.v,r.q,r.sc);
+  if(root) r.m.premultiply(root);
+  m.setMatrixAt(i,r.m);m.setColorAt(i,d3HexCol(color));m.count++;
+}
+function scatterShards(e){
+  const v=G.view,shape=enemyShape(e),skin=SKINS[e.skin];
+  if(!skin)return;
+  const n=e.boss?54:e.elite?26:D3.lite?6:12;
+  for(let i=0;i<n;i++){
+    const col=[skin.body,skin.dark,skin.body,skin.alt,skin.glow][i%5]||skin.body;
+    v.shards.push({x:e.x,y:e.y,h:shape.base+shape.h*rand(.2,.85),col,glow:i%5===4,
+      vx:rand(-98,98),vy:rand(-98,98),vh:rand(38,161),spin:rand(-10,10),angle:rand(0,TAU),
+      size:rand(.21,.48)*Math.min(30,e.r),life:rand(.7,1.7)});
+  }
+  if(v.shards.length>145)v.shards.splice(0,v.shards.length-145);
+}
+function stepShards(dt){
+  for(const b of G.view.shards){
+    b.life-=dt; b.vh-=410*dt;
+    const x=b.x+b.vx*dt,y=b.y+b.vy*dt;
+    if(dgShotBlocked(G.dg.L,x,y)){b.vx*=-.48;b.vy*=-.48;}else{b.x=x;b.y=y;}
+    b.h+=b.vh*dt; b.angle+=b.spin*dt;
+    const ground=(D3.hi?d3SkyH(x,y)||0:0)+b.size*.48;
+    if(b.h<ground && G.dg.L.t[tileAt(G.dg.L,x,y)]!==TT.PIT){
+      b.h=ground;b.vh=Math.abs(b.vh)*.42;b.vx*=.75;b.vy*=.75;b.spin*=.75;
+    }
+  }
+  compact(G.view.shards,b=>b.life>0);
+}
+function drawKit(root){
+  const c=G.char, v=G.view, t=G.t,p=G.p, col=CHARACTERS[c].color;
+  const piece=(color,x,y,z,w,h,d,material='wool',rx=0,rz=0,ry=0)=>vox(material,color,x,y,z,w,h,d,rx,ry,rz,root);
+  const gold='#ffc461',steel='#62749a',leather='#613d35',navy='#172038',ruby='#ba343d';
+  const helm=c==='mage'?45:c==='knight'?42:40;
+  const cape=['knight','berserk','lancer','priest'].includes(c);
+  const shade=cape?ruby:c==='mage'?'#243f9e':navy;
+  const lift=(p._mv||0)+.11*Math.sin(t*4);
+  // Layered hood, brass clasps and a scarf with a segmented, trailing hem.
+  piece(shade,0,31,0,19,4,14);
+  piece(gold,0,30.8,-7.35,3,2.8,1.7,'steel',0,.785);
+  for(const s of [-1,1]){
+    piece(cape?steel:shade,s*10,29,0,6.7,5.5,10,cape?'steel':'wool');
+    piece(gold,s*10,27.3,0,7,1,10.6,'steel');
+    piece(navy,s*4.9,20,-6,1.65,17,1.3,'wool',0,s*.12);
+    if(cape){
+      piece('#c12c36',s*5,19,-8-lift*3,9.7,22,2,'wool',lift*.26);
+      piece('#ffb34a',s*8.8,18,-9.25-lift*3.4,1.2,22,1,'steel',lift*.26);
+      piece('#97202b',s*5,6.5,-8-lift*6,9.6,5.4,1.9,'wool',lift*.32);
+    }
+  }
+  if(!cape)for(let j=0;j<6;j++){
+    const curl=Math.sin(j*.8+t*4)*(.25+lift*.5);
+    piece(j===4?gold:col,6+j*1.18+curl,27-j*2.38,-8-j*(1.1+lift*1.3),3.6,3.7,1.6,'wool',.42+lift*.24,.39);
+  }
+  if(c==='mage'){
+    piece('#2d1e46',0,38,-4.65,12,10,4);
+    for(let i=0;i<4;i++)piece(i%2?'#453056':'#342450',i*3-4.5,35-i%2,-6.2,2.9,6,2);
+    piece('#18224e',0,46,-.4,12,3,12);
+    piece(gold,0,47,-.4,12.2,1.3,12.2,'steel');
+    piece(gold,0,46,-6.9,3.5,3.5,1,'steel',0,.785);
+    piece('#78faff',0,46,-7.6,1.8,1.8,1,'glow',0,.785);
+    piece('#3247ad',0,57,-4,5,4,7,'wool',-.55);
+    piece(gold,0,58,-8,3,2,3,'steel');
+  }
+  if(['mage','priest','elemental','necro'].includes(c)){
+    const z=cape?-12-lift*3:-8.6;
+    piece(leather,-1,21,z,12.5,15,4.2,'wool',0,-.12);
+    piece('#ffe2a4',-1,21,z,13,13.6,2.4,'wool',0,-.12);
+    piece(navy,-1,21,z-2,11,14,1,'wool',0,-.12);
+    for(const i of [-1,1]){
+      piece(gold,-1+i*5.5,21-i*.65,z-2.6,.95,14.5,1,'steel',0,-.12);
+      piece(gold,-1+i*.82,21+i*6.6,z-2.6,12,.9,1,'steel',0,-.12);
+    }
+    piece(gold,-1,21,z-2.9,6.4,6.4,1.3,'steel',0,.67);
+    piece('#124854',-1,21,z-3.6,4.3,4.3,1,'glass',0,.67);
+    piece(col,-1,21,z-4,2.8,2.8,1,'glow',0,.67);
+  }else if(c==='ranger'||c==='rogue'){
+    piece(leather,-1,22,-9,9,20,6,'wool',0,.3);
+    for(let i=0;i<3;i++){
+      piece(gold,-4+i*2.5,32+i,-9,1.2,17,1.2,'steel',0,.3);
+      piece(col,-6+i*2.5,39+i,-9,2.1,5,1.8,'wool',0,.3);
+    }
+    piece(gold,-4,31,-9,9.8,2.4,6.7,'steel',0,.3);
+  }else if(c==='gunner'){
+    piece(steel,0,21,-8,17,15,6,'steel');
+    for(const i of [-1,1]){
+      piece(leather,i*5,26,-11,5.5,21,5.5,'steel');
+      piece(gold,i*5,33,-11,6,3,6,'steel');
+      piece(col,i*5,23,-14,2.6,8,1,'glow');
+    }
+  }else{
+    for(let j=0;j<3;j++)piece(j===1?gold:'#fff2cb',0,23-j*4,-10.4-lift*(2+j),6-j,6-j,1,'steel',0,.785);
+    piece(steel,0,37,0,13,2.4,13,'steel');
+    piece(gold,0,38,0,13.2,.9,13.2,'steel');
+  }
+  const neg=G.neg,has=id=>id in neg;
+  if(has('doomed')||has('cursed')||has('badomen')||has('bleeding')){
+    for(const s of [-1,1]){
+      piece('#52172b',s*7,helm,0,4,8,4,'steel',0,-s*.6);
+      piece('#fd5050',s*9,helm+4,0,2.4,5,2.6,'glow');
+    }
+  }
+  if(G.pos.saint||G.ab.pulse||c==='priest')for(let j=0;j<12;j++){
+    const a=j*TAU/12+t*.44;
+    piece('#ffe9a5',Math.sin(a)*9,helm+16+Math.sin(t*2),Math.cos(a)*9,4.8,1.25,1.5,'glow',0,0,a);
+  }
+  if(has('grounded')||has('heavy')||has('sluggish')){
+    for(let j=0;j<6;j++)piece(steel,-6-j*1.3,16-j*2.5,-8-j,2.6,3,1.6,'steel',0,j%2?.5:0);
+    piece('#505574',-14,4,-15,8,8,8,'steel',t*.7,.15);
+  }
+  if(G.ab.drone){
+    piece(steel,-13,33,-3,8,9,11,'steel');
+    piece('#7bffd6',-13,34,-9,5,2.5,2,'glow');
+  }
+  if(G.ab.shield&&p.shield)piece('#80fffd',0,32,-8,13,1.25,1,'glow');
+  Object.keys(G.ab).forEach((id,i)=>piece(['#fda751','#92eafa','#de99fa','#83ffd1'][i],i*3-4,13,-11.5-lift*3,1.8,2.7,2,'glow'));
+}
+function drawBlocks(){
+  for(const m of Object.values(D3.blocks))m.count=0;
+  const v=G.view;
+  if(v){
+    if(v.root&&v.arm>=.47&&G.state!=='over')drawKit(v.root);
+    for(const b of v.shards){
+      const size=b.size*Math.min(1,b.life*3);
+      vox(b.glow?'glow':'wool',b.col,b.x,b.h,b.y,size,size,size,b.angle*.7,b.angle,b.angle*.36);
+    }
+    for(const e of G.enemies){
+      if(e.dead||e.hidden||e.rise>0||Math.hypot(G.p.x-e.x,G.p.y-e.y)>720)continue;
+      const shape=enemyShape(e),col=e.boss?'#ff5d32':e.elite?'#ffbe37':SKINS[e.skin].glow;
+      if(e.boss||e.elite){
+        for(let j=0;j<5;j++){
+          const a=j*TAU/5+G.t*.84;
+          vox('glow',col,e.x+e.r*.72*Math.cos(a),shape.base+shape.h+8+3*Math.sin(a*3),e.y+e.r*.72*Math.sin(a),4,8,4,0,a,.38);
+        }
+        _gp0(e.x,shape.base+shape.h,e.y,col,e.r*4,.32,.26);
+      }
+    }
+  }
+  for(const l of D3.sconces||[]){
+    if(Math.hypot(G.p.x-l.x,G.p.y-l.z)>820||D3.cut.get(l.i)<.7)continue;
+    vox('steel','#403343',l.x-l.dir*4,58,l.z,10,34,19);
+    vox('steel','#d5a658',l.x,54,l.z,14,6,27);
+    vox('glow','#ffae37',l.x,66,l.z,11,18,11);
+    vox('glow','#ffe7ab',l.x+l.dir*4,70,l.z,8,13,8);
+    vox('glow','#ff9418',l.x,79+Math.sin(G.t*10+l.f)*4,l.z,6,8,7,0,l.f,.33);
+    gp(l.x+l.dir*10,70,l.z,'#ff9f29',130,.56,.14);
+  }
+  for(const m of Object.values(D3.blocks))d3Used(m,m.count);
 }
 
 /* ---------- performance monitor (test builds): live numbers to find what makes a long session heavy ----------
