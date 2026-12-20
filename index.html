@@ -11424,6 +11424,7 @@ function dgMinimap(ts, bounds){
   const my = bounds ? (bounds.height-mh)/2 : W < 560 ? 124 : 64;
   if(bounds) D.survey = {mx,my,s};
   else {
+    D.mapCornerX=mx-5; D.mapCornerY=my+mh+5;
     const button = $('#mapBtn');
     const layout = [mx-5,my-5,mw+10,mh+10].map(Math.round).join(',');
     if(button.dataset.layout !== layout){
@@ -23848,6 +23849,9 @@ function worldTag(x,h,y,color,label){
   s[0]=limit(s[0],w/2+4,W-w/2-4);
   // Keep projected labels clear of the run timer and the loot counter.
   if(s[0]-w/2<110 && s[1]>62 && s[1]<142) s[1]=142;
+  const D=G.dg;
+  if(s[0]+w/2>D.mapCornerX-4 && s[1]<D.mapCornerY+16)
+    s[1]=D.mapCornerY+16;
   ctx.fillStyle='#071225ed';ctx.strokeStyle=color;ctx.lineWidth=1.6;
   ctx.beginPath();ctx.roundRect(s[0]-w/2,s[1]-12,w,24,5);ctx.fill();ctx.stroke();
   ctx.fillStyle=color;ctx.fillText(label,s[0],s[1]);ctx.restore();
