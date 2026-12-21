@@ -31,6 +31,12 @@ Try a class in Training at level 1 or 5. In Loadout, take handicaps for more poi
 
 Hit weak spots, finish combos and roll just before impact. Four marks break an elite or boss's guard for 2.4 seconds. After the boss, take **blue** to bank your haul or **red** to carry your build deeper into the region. Cash out after up to five floors for up to ×5 rewards. Death or abandonment forfeits all unbanked loot and records.
 
+## 戦闘特性と負債 / Combat traits and debts
+
+残像爆破、過充電スタンス、余剰ダメージ伝播、劇薬フラスコは最初からロードアウトで選べます。過熱機関、避雷針の呪い、暴発反動を装着するとポイントが戻ります。残像爆破と避雷針の呪いを装着順で隣り合わせると、残像に落雷を引き寄せる「残像避雷回路」が有効になります。発動した特性は戦闘HUDで光り、クールダウン中は奥に沈みます。
+
+Afterimage Blast, Overcharge Stance, Damage Cascade, and Cryo Flask are available from the start. Overheated Engine, Lightning Rod Curse, and Volatile Recoil refund loadout points. Equip Afterimage Blast and Lightning Rod Curse next to each other in loadout order to activate Decoy Conductor. Active traits light up in the combat HUD and recede during cooldown.
+
 ## 操作 / Controls
 
 | アクション / Action | PC | 標準パッド / Gamepad |

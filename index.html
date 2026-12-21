@@ -1010,16 +1010,225 @@ body[data-still] *{animation-duration:.001ms!important;animation-delay:0s!import
   .gate-panel .gate-card small{grid-column:1/-1}
 }
 
+/* The visor's moving planes exclude the map, aiming reticle and touch targets. */
+#hud.combat-visor{
+  perspective:1100px;perspective-origin:center;transform-style:preserve-3d;
+  --drift:translate3d(var(--ui-offset-x,0px),var(--ui-offset-y,0px),var(--ui-depth,0px)) rotateZ(var(--ui-tilt,0deg));
+  --left-wing:var(--drift) rotateY(14deg) rotateX(3deg) translateZ(10px);
+  --right-wing:var(--drift) rotateY(-14deg) rotateX(3deg) translateZ(10px);
+  --edge:#82ffeb;--glass:linear-gradient(115deg,#061428f5,#081b30d9 78%,#0e3847d4);
+  --inset:calc(12px + env(safe-area-inset-top,0px));
+}
+#hud .hudrow{display:contents}
+.vitals{
+  position:absolute;left:17px;top:var(--inset);width:clamp(228px,27vw,360px);
+  transform:var(--left-wing);transform-origin:left center;transform-style:preserve-3d;
+  filter:drop-shadow(0 5px 6px #020d1d66);
+}
+.vital-frame{
+  display:flex;gap:12px;align-items:center;padding:8px 24px 8px 9px;
+  background:var(--glass);border-top:2px solid var(--edge);border-left:3px solid var(--edge);
+  clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,12px 100%,0 calc(100% - 12px));
+}
+.vital-frame .lvb{
+  flex:none;display:grid;place-content:center;text-align:center;width:52px;height:52px;
+  background:linear-gradient(145deg,#bbfff8,#5aefce 55%,#19c7df);
+  color:#052130;font-size:10px;letter-spacing:.14em;line-height:1;border:0;
+  clip-path:polygon(50% 0,100% 23%,100% 77%,50% 100%,0 77%,0 23%);
+}
+.vital-frame .lvb b{margin:1px 0 0;color:inherit;font-size:25px;letter-spacing:0}
+.vital-frame .hpw{flex:auto;min-width:0}
+.vital-frame .hpt{display:flex;align-items:center;gap:6px;margin:0 0 4px;font:bold 16px/1.1 var(--display);letter-spacing:.035em}
+.vital-frame .hpt::before{content:'';background:#ff697b;width:14px;height:13px;clip-path:polygon(0 15%,15% 0,35% 0,50% 15%,65% 0,85% 0,100% 15%,100% 46%,50% 100%,0 46%)}
+.vital-frame .hpbar{height:13px;transform:skewX(-12deg);border-radius:1px;border:none;background:#301c31}
+.vital-frame #hpFill{background:linear-gradient(90deg,#fa396e,#ff9a66);mask:repeating-linear-gradient(90deg,black 0 calc(10% - 2px),transparent 0 10%)}
+.vital-frame .xptop{position:relative;height:4px;background:#38617a;margin:6px 3px 0 -2px;transform:skewX(-12deg)}
+.vital-frame #xpFill{background:var(--edge)}
+.vital-strip{display:flex;align-items:center;gap:9px;margin:4px 0 0 14px}
+.vital-strip #dgcarry,.vital-strip #floorTime{
+  position:static;margin:0;border:0;padding:4px 9px;border-radius:2px;
+  white-space:nowrap;background:#061428de;border-left:2px solid currentColor;line-height:1.2;font-size:14px;
+}
+.vital-strip #dgcarry small{color:#ccdae5}
+#hud.combat-visor .clock{
+  top:var(--inset);color:#f4faff;font-size:20px;letter-spacing:.16em;
+  display:flex;align-items:center;gap:10px;padding:5px 22px;
+  background:linear-gradient(90deg,transparent,#071932bd 24% 76%,transparent);
+  transform:translateX(-50%) var(--drift) rotateX(-10deg) translateZ(5px);transform-origin:top center;
+}
+.combat-visor .clock::before,.combat-visor .clock::after{
+  content:'';width:54px;height:9px;background:linear-gradient(var(--edge),var(--edge)) left center/70% 1px no-repeat,
+    repeating-linear-gradient(115deg,transparent 0 4px,var(--edge) 4px 7px) right center/30% 100% no-repeat;
+}
+.combat-visor .clock::after{scale:-1 1}
+.combat-visor #dgobj{
+  top:calc(var(--inset) + 34px);max-width:min(43vw,580px);color:#f0fffc;
+  background:var(--glass);border-bottom:1px solid #6eeedcb0;padding:7px 19px;border-radius:0;
+  clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,11px 100%);
+}
+.combat-visor #dgobj.guided{border-color:#ffdf78}
+.combat-visor #pauseBtn{position:absolute;top:var(--inset);right:12px;border-color:#72e8df88;background:#071932d9;border-radius:5px}
+.combat-visor .kills{
+  position:absolute;top:var(--inset);right:66px;padding:6px 12px 6px 20px;
+  background:var(--glass);border-right:2px solid var(--edge);font-size:18px;
+  clip-path:polygon(0 0,100% 0,100% 100%,12px 100%);
+  transform:var(--right-wing);transform-origin:right;
+}
+.combat-visor #mapBtn::before{
+  content:'';position:absolute;inset:-1px;pointer-events:none;
+  background:linear-gradient(var(--edge) 0 0) top left,linear-gradient(var(--edge) 0 0) top left,
+    linear-gradient(var(--edge) 0 0) bottom right,linear-gradient(var(--edge) 0 0) bottom right;
+  background-size:16px 2px,2px 16px,16px 2px,2px 16px;background-repeat:no-repeat;
+}
+.combat-visor :is(#hpT,#lvN,#clock,#killN,#floorTime,#taskText,#dgcarry,.act small){
+  text-shadow:var(--ui-aberration,0 2px 4px #000);
+}
+.combat-visor #icons,.combat-visor #traitHud{
+  position:absolute;left:18px;bottom:calc(19px + env(safe-area-inset-bottom));gap:6px;max-width:31vw;
+  transform:var(--left-wing);transform-origin:left bottom;transform-style:preserve-3d;
+}
+.combat-visor #traitHud{
+  display:flex;flex-wrap:wrap;bottom:calc(81px + env(safe-area-inset-bottom));pointer-events:none;
+}
+@media(min-width:921px){
+  .combat-visor #icons{max-width:30vw}
+  .combat-visor #icons:has(.hi:nth-child(n+7)) .hi{width:26px;height:26px;font-size:14px}
+}
+.combat-visor #icons .hi,.combat-visor .trait-status{
+  display:grid;place-items:center;position:relative;width:38px;height:38px;
+  border-radius:5px;font-size:19px;background:var(--glass);border:1px solid currentColor;
+  box-shadow:0 3px #031322,inset 0 -3px #9cefff23;
+}
+.combat-visor #icons .hi b{font-size:10px;line-height:14px}
+.combat-visor .trait-status{
+  color:var(--edge);transition:transform .17s cubic-bezier(.34,1.56,.64,1),opacity .17s,box-shadow .17s;
+}
+.combat-visor .trait-status.t-neg{color:#ff92a4;background:linear-gradient(140deg,#441631,#1d0d21)}
+.combat-visor .trait-status.cooling{transform:translateZ(-10px) scale(.92);opacity:.62}
+.combat-visor .trait-status::after{
+  position:absolute;bottom:0;left:0;height:3px;content:'';width:var(--progress,0%);background:currentColor;
+}
+.combat-visor .trait-status.proc{transform:translateZ(35px) scale(1.25);box-shadow:0 0 16px currentColor,inset 0 0 13px currentColor;opacity:1}
+.combat-visor .trait-status.ready-pop{animation:socket-ready .34s ease-out}
+@keyframes socket-ready{0%{transform:translateZ(-10px)}45%{transform:translateZ(19px) scale(1.12);box-shadow:0 0 10px currentColor}}
+.combat-visor #arsenal button,.combat-visor #tech{
+  border-radius:6px;border-bottom:3px solid currentColor;
+  box-shadow:0 4px 0 #040d1d,0 6px 15px #0006,inset 0 1px 9px #76e7ff18;
+  background:linear-gradient(to top,#101322eb var(--left,0%),#0c2b41e8 0);
+  transition:translate .18s,opacity .2s;
+}
+.combat-visor #tech{background:linear-gradient(to top,#101322e6 var(--left,0%),#302550ed 0)}
+.combat-visor .act.cd{opacity:.72;translate:0 3px}
+.combat-visor :is(#icons,.vital-strip,#arsenal,#tech){transition:opacity .25s}
+.combat-visor.calm :is(#icons,.vital-strip,#arsenal:not(:focus-within):not(:hover),#tech:not(:hover),.trait-status:not(.proc):not(.cooling)){opacity:.76}
+@media (min-width:921px) and (not (pointer:coarse)){
+  .combat-visor #dgobj{transform:translateX(-50%) var(--drift) rotateX(-10deg);transform-origin:top}
+  .combat-visor #arsenal{transform:translateX(-50%) var(--drift) rotateX(12deg);transform-origin:bottom}
+  .combat-visor :is(#tech,#rollBtn,#starBtn,#flaskBtn){transform:var(--right-wing);transform-origin:right bottom}
+  .combat-visor #arsenal button{width:62px;height:58px}
+  .combat-visor #tech{width:116px;bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+@media (pointer:coarse),(max-width:920px){
+  #hud.combat-visor{--left-wing:var(--drift) rotateY(11deg) rotateX(3deg);--right-wing:var(--drift) rotateY(-11deg) rotateX(3deg)}
+  .vitals{left:10px;width:clamp(186px,30vw,255px)}
+  .vital-frame{padding:5px 17px 5px 5px;gap:7px}
+  .vital-frame .lvb{width:40px;height:40px;font-size:8px}
+  .vital-frame .lvb b{font-size:18px}
+  .vital-frame .hpt{font-size:13px;margin-bottom:3px}
+  .vital-frame .hpbar{height:9px}
+  .vital-frame .xptop{height:3px;margin-top:4px}
+  .vital-strip{gap:4px;margin-left:4px}
+  .vital-strip #dgcarry,.vital-strip #floorTime{padding:3px 5px;font-size:11px}
+  .vital-strip #dgcarry small{font-size:9px}
+  .combat-visor #traitHud{left:12px;bottom:calc(152px + env(safe-area-inset-bottom));max-width:43vw}
+  .combat-visor .trait-status{width:28px;height:28px;font-size:15px}
+  .combat-visor #tech{border-radius:50%}
+  .combat-visor #tech small{max-width:57px;white-space:normal;line-height:1.05}
+  .combat-visor #tech .ico{font-size:18px}
+  .combat-visor .act.cd{translate:none}
+  .combat-visor .clock::before,.combat-visor .clock::after{width:24px}
+  #hud.combat-visor .clock{font-size:16px;letter-spacing:.08em;gap:5px}
+  .combat-visor #dgobj{font-size:12px;max-width:40vw;padding:5px 13px}
+}
+@media(max-width:680px){
+  #hud.combat-visor{--inset:calc(8px + env(safe-area-inset-top))}
+  .vitals{left:7px;width:48vw;max-width:215px}
+  .vital-frame .lvb{width:35px;height:35px}
+  .vital-frame .hpt{font-size:12px}
+  #hud.combat-visor .clock{top:calc(var(--inset) + 45px);left:auto;right:10px;transform:var(--right-wing);transform-origin:right;padding:3px 5px}
+  .combat-visor #dgobj{top:calc(var(--inset) + 82px);max-width:96vw;font-size:11px;padding:5px 14px}
+  .combat-visor #bossbar{top:calc(var(--inset) + 82px);width:86vw}
+  .vital-strip #dgcarry:has(.boost,.ico ~ .ico) small{display:none}
+  .combat-visor #lawPulse{top:138px;max-width:49vw}
+  .combat-visor .kills{font-size:15px}
+}
+@media(max-height:510px) and (min-width:550px){
+  .combat-visor #traitHud{bottom:72px;max-width:40vw}
+  .combat-visor #traitHud .trait-status{width:24px;height:24px;font-size:13px}
+  .combat-visor #lawPulse{top:93px}
+  .combat-visor #dgobj{max-width:38vw;font-size:11px}
+}
+body[data-still] #hud.combat-visor{--drift:translateZ(0);--left-wing:none;--right-wing:none}
+body[data-still] .combat-visor .trait-status{transform:none}
+.pool-group .it{
+  isolation:isolate;transform:perspective(650px) rotateX(var(--card-rx,0deg)) rotateY(var(--card-ry,0deg));
+  transition:transform .12s ease-out;
+}
+.pool-group .it::after{
+  content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;opacity:0;
+  background:linear-gradient(120deg,transparent 33%,#86fdff30 45%,#fff5dd58 50%,#eebdff2d 55%,transparent 68%);
+  background-size:250% 230%;background-position:var(--card-gloss-x,50%) var(--card-gloss-y,50%);
+  transition:opacity .18s;
+}
+.pool-group .it[data-tilt]::after{opacity:1}
+.pool-group .it.t-neg{border-right:4px solid #bf3256;background-image:repeating-linear-gradient(135deg,#ff1d4812 0 3px,transparent 3px 9px)}
+.pool-group .it.t-neg::after{
+  border:1px solid #fb527b;
+  background-image:linear-gradient(120deg,transparent 30%,#f90b6148 50%,transparent 70%),
+    repeating-linear-gradient(135deg,#b9163e42 0 2px,transparent 2px 7px);
+}
+.pool-group .it.t-neg[data-tilt]::after{animation:debt-pulse 1.15s alternate infinite}
+@keyframes debt-pulse{to{opacity:.55;box-shadow:inset 0 0 14px #ff376455}}
+body[data-still] .pool-group .it{transform:none}
+.socket{perspective:250px;transform-style:preserve-3d}
+.socket-circuit{
+  display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:8px 0 4px;perspective:360px;
+}
+.circuit-node{
+  display:grid;place-items:center;width:25px;height:25px;border-radius:5px;border:1px solid #669a9c;
+  background:#101d2b;color:#c5fff0;box-shadow:inset 0 -3px #050c16;
+}
+.circuit-node.t-neg{border-color:#a64064;color:#ff8aaf;background:#2a1525}
+.circuit-node.t-ability{border-color:#98693f;color:#ffd790}
+.circuit-node.connected{box-shadow:inset 0 0 9px #69ffeb78,0 0 6px #69ffeb77}
+.circuit-wire{width:25px;height:12px;overflow:visible}
+.circuit-wire path{fill:none;stroke:#477588;stroke-width:2}
+.circuit-wire path+path{stroke:#99fff4;stroke-dasharray:5 12;animation:circuit-flow .45s linear infinite;filter:drop-shadow(0 0 3px #72fff3)}
+.gauge small.circuit-active{color:#9afdf1}
+@keyframes circuit-flow{to{stroke-dashoffset:-17}}
+body[data-still] .circuit-wire path+path{animation:none}
+
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 
 <div id="hud" hidden>
-  <div class="xptop"><i id="xpFill"></i></div>
   <div class="hudrow">
-    <div class="lvb">LV<b id="lvN">1</b></div>
-    <div class="hpw"><div class="hpbar"><i id="hpFill"></i></div><div class="hpt" id="hpT"></div></div>
+    <div class="vitals">
+      <div class="vital-frame">
+        <div class="lvb">LV<b id="lvN">1</b></div>
+        <div class="hpw">
+          <div class="hpt" id="hpT"></div>
+          <div class="hpbar"><i id="hpFill"></i></div>
+          <div class="xptop"><i id="xpFill"></i></div>
+        </div>
+      </div>
+      <div class="vital-strip">
+        <div id="dgcarry" hidden></div>
+        <div id="floorTime"></div>
+      </div>
+    </div>
     <div class="clock" id="clock"></div>
     <div class="kills" id="killN"></div>
     <button id="pauseBtn" aria-label="Pause"></button>
@@ -1027,6 +1236,7 @@ body[data-still] *{animation-duration:.001ms!important;animation-delay:0s!import
   <div class="chain" id="chain" hidden><b id="chainN">0</b><small id="chainS">CHAIN</small></div>
   <div class="bossbar" id="bossbar" hidden><span id="bossName">Boss</span><div><i id="bossFill"></i></div></div>
   <div id="icons"></div>
+  <div id="traitHud" hidden></div>
   <div id="arsenal"></div>
   <button type="button" id="trigger" class="act" aria-label="Fire"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="10"/><path d="M16 1v9m0 12v9M1 16h9m12 0h9"/><circle cx="16" cy="16" r="2"/></svg></button>
   <button type="button" id="tech" class="act"></button>
@@ -1037,8 +1247,6 @@ body[data-still] *{animation-duration:.001ms!important;animation-delay:0s!import
   <div id="banner"></div>
   <div id="firstMove" hidden></div>
   <button id="dgobj" hidden><span id="bearing"></span><span id="taskText"></span><small id="distText"></small></button>
-  <div id="dgcarry" hidden></div>
-  <div id="floorTime"></div>
   <button id="mapBtn" aria-label="Floor map" title="Floor map · M"></button>
   <button id="starBtn" aria-label="Starfall" title="Starfall · F"></button>
   <button id="rollBtn" hidden aria-label="Dodge roll"></button>
@@ -1358,7 +1566,126 @@ const STAGES = [
 
 ITEMS.kickback={type:'neg',name:'Kickback',cost:3,rarity:2,desc:'Every third shot throws you back and up.',pen:()=> 'Recoil on every third shot'};
 
+// Combat traits share the existing item registry, but their effects subscribe to run events.
+const COMBAT_TRAITS = {
+  afterimage_blast:{
+    name:'Afterimage Blast', ja:'残像爆破', type:'pos', cost:3, cooldown:2, icon:'ghost',
+    desc:'Roll to leave a decoy that draws enemies in and explodes after 1.5 seconds.',
+    descJa:'回避時に敵を引きつける残像を残す。残像は1.5秒後に爆発する。',
+    hooks:{onDodge(state, event){
+      if(event.isPerfect) return false;
+      state.decoy = {...event.startPos, face:Math.atan2(G.p.fy,G.p.fx), until:G.t+1.5};
+      sfx('charge');
+    }}
+  },
+  overcharge_stance:{
+    name:'Overcharge Stance', ja:'過充電スタンス', type:'pos', cost:3, cooldown:0, icon:'power',
+    desc:'Stand still for 1.5 seconds to double fire rate. Move to discharge a lightning ring.',
+    descJa:'1.5秒静止で連射速度が2倍になる。動き出すと周囲に放電する。',
+    hooks:{
+      onStandStill(state, event){
+        if(state.charged || event.stillDuration < 1.5) return false;
+        state.charged = true;
+        G.cd.weapon *= .5;
+        sfx('charge');
+      },
+      onMove(state, event){
+        if(!state.charged) return false;
+        state.charged = false;
+        splashAt(event.playerPos, DT*4, combatAttack()*1.9, '#77e8ff', null, 'overcharge_stance');
+        sfx('zap');
+      }
+    }
+  },
+  damage_cascade:{
+    name:'Damage Cascade', ja:'余剰ダメージ伝播', type:'pos', cost:3, cooldown:0, icon:'lightning',
+    desc:'Send 150% of a killing blow’s excess damage to the closest other enemy.',
+    descJa:'とどめの余剰ダメージの150％が最も近い別の敵へ連鎖する。',
+    hooks:{onKill(state, event){
+      if(event.overkillDamage <= 0) return false;
+      const from = event.killPos;
+      let target = null, distance = Infinity;
+      for(const enemy of G.enemies){
+        if(enemy.dead || enemy.hidden || enemy.rise > 0 || enemy.dummy) continue;
+        const d = Math.hypot(enemy.x-from.x, enemy.y-from.y);
+        if(d < distance && dgLos(from.x,from.y,enemy.x,enemy.y)){
+          distance = d;
+          target = enemy;
+        }
+      }
+      if(!target) return false;
+      combatBolt(target, from, '#b9eeff');
+      // Resolve secondary kills in the event queue, after the current hit unwinds.
+      state.cascade.push({target, from, damage:event.overkillDamage*1.5});
+      sfx('zap');
+    }}
+  },
+  cryo_flask:{
+    name:'Cryo Flask', ja:'劇薬フラスコ', type:'pos', cost:2, cooldown:0, icon:'frost',
+    desc:'Flasks heal half as much but slow nearby enemies by 50% for 3 seconds.',
+    descJa:'フラスコの回復量が半分になり、半径8mの敵を3秒間50％減速させる。',
+    hooks:{onFlask(state, event){
+      const p = event.playerPos, radius = DT*8;
+      for(const e of G.enemies){
+        if(!e.dead && !e.hidden && Math.hypot(e.x-p.x,e.y-p.y) <= radius && dgLos(p.x,p.y,e.x,e.y)){
+          e.combatFreezeUntil = G.t+3;
+        }
+      }
+      G.fx.push({type:'frost', x:p.x, y:p.y, r:radius, life:.55, max:.55, color:'#9bddff'});
+      G.fx.push({type:'ring', x:p.x, y:p.y, r:12, maxR:radius, life:.55, max:.55, color:'#bdefff',fill:true});
+      sfx('frost');
+    }}
+  },
+  hot_engine:{
+    name:'Overheated Engine', ja:'過熱機関', type:'neg', cost:2, cooldown:.5, icon:'fireball',
+    desc:'Move 8% faster. Standing still for a second begins to burn away health.',
+    descJa:'移動速度が8％上昇する。1秒以上静止するとHPが徐々に減る。',
+    hooks:{onStandStill(state, event){
+      if(event.stillDuration < 1 || G.won) return false;
+      const p = event.playerPos, damage = p.maxHp*.025;
+      p.hp = Math.max(0, p.hp-damage);
+      damageFeedback(damage, p);
+      burst(p.x,p.y,'#ff7941',5,100);
+      if(p.hp <= 0) resolvePlayerDeath();
+    }}
+  },
+  lightning_curse:{
+    name:'Lightning Rod Curse', ja:'避雷針の呪い', type:'neg', cost:3, cooldown:4, icon:'lightning',
+    desc:'Every 4 seconds, mark where you stand. One second later lightning strikes anyone there.',
+    descJa:'4秒ごとに現在地を予告し、1秒後に自分と敵を巻き込む落雷が発生する。',
+    hooks:{onTick(state, event){
+      if(G.won) return false;
+      const p = event.playerPos, radius = DT*1.7;
+      const decoy = G.combos.has('decoy_conductor') ? state.decoy : null;
+      const spot = decoy || {x:p.x, y:p.y};
+      if(decoy) decoy.until = Math.max(decoy.until, G.t+1);
+      state.strike = {spot, decoy, radius, at:G.t+1};
+      addCircle(spot.x,spot.y,radius,1,0,'#ff426b');
+      sfx('charge');
+    }}
+  },
+  volatile_recoil:{
+    name:'Volatile Recoil', ja:'暴発反動', type:'neg', cost:2, cooldown:0, icon:'kickback',
+    desc:'Casting a technique, active ability or Starfall kicks you sharply backward.',
+    descJa:'固有技・手動アビリティ・星降りを発動すると、大きく後ろへ吹き飛ぶ。',
+    hooks:{onSkill(){
+      const p = G.p;
+      closeStep(-DT*1.7);
+      G.view.shift = .43;
+      cameraImpulse(-p.fx,-p.fy,3.5);
+    }}
+  }
+};
+for(const [id, trait] of Object.entries(COMBAT_TRAITS)){
+  ITEMS[id] = {name:trait.name, type:trait.type, cost:trait.cost, rarity:1, desc:trait.desc,
+    pen:()=>trait.desc, noForge:true, lv:()=>({}), show:[]};
+}
+COMBOS.push({id:'decoy_conductor', name:'Decoy Conductor',
+  req:['afterimage_blast','lightning_curse'], adjacent:true,
+  desc:'Equip in adjacent sockets. The decoy attracts lightning and detonates on impact.'});
+
 const STARTER = ['kickback','orbit','fireball','frost','drone','tough','swift','power','magnet','regen','thorns','plating','fragile','sluggish','feeble','clumsy','brittle','poor'];
+STARTER.push(...Object.keys(COMBAT_TRAITS));
 const STARTER_LOADOUT = ['orbit','fireball','fragile','tough'];
 const MAX_ABILITIES = 3;
 const DECK_SLOTS = 6;
@@ -1519,7 +1846,10 @@ const isUnlocked = id => save.unlocked.includes(id);
 /* =====================================================================
    LOADOUT RULES (shared by the builder and the run)
    ===================================================================== */
-function activeCombos(items){ return COMBOS.filter(c => c.req.every(r => items.includes(r))); }
+function activeCombos(items){
+  return COMBOS.filter(c => c.req.every(r => items.includes(r)) &&
+    (!c.adjacent || Math.abs(items.indexOf(c.req[0]) - items.indexOf(c.req[1])) === 1));
+}
 function effCost(id, combos){
   let c = ITEMS[id].cost;
   for(const cb of combos){
@@ -3209,6 +3539,10 @@ function comboHint(id, sel){
   for(const c of COMBOS){
     if(!c.req.includes(id)) continue;
     if(!c.req.filter(r => r !== id).every(r => B.items.includes(r))) continue;
+    if(c.adjacent){
+      const active = activeCombos(sel ? B.items : [...B.items,id]).includes(c);
+      return active ? esc(tr(c.name)) : dual('Equip beside its partner to link','相手の隣に装着すると連結');
+    }
     if(sel) return `${c.name} active`;
     return save.combos.includes(c.id) ? `Forms ${c.name}` : 'Reacts with your loadout… try it!';
   }
@@ -4073,8 +4407,13 @@ function hitEnemy(e, base, src){
   if(G.view&&e.exposedUntil>G.t) m*=1.35;
   let crit = false;
   if(G.view?.focus > 0 || Math.random() < s.crit){ m *= s.critMul; crit = true; }
-  if(G.view && (crit || G.view.heavy)) impact(crit ? .032 : .045);
-  const d = Math.max(1, base * m - e.armor);
+  const source = HITFROM && HITFROM !== e ? HITFROM : G.p;
+  applyEnemyDamage(e,Math.max(1,base*m-e.armor),src,crit,source);
+}
+function applyEnemyDamage(e,d,src,crit,source){
+  const s = G.s;
+  const overkill = Math.max(0, d - e.hp);
+  if(G.view && (crit || G.view.heavy)) impact(crit ? .036 : .045, .05, e, source);
   if(e.dummy){
     const drill=G.dg.drill;
     drill.hits.push([G.t,d]);drill.total+=d;drill.best=Math.max(drill.best,d);
@@ -4082,15 +4421,26 @@ function hitEnemy(e, base, src){
     e.hp=e.maxHp;
   }else e.hp-=d;
   e.flash=.07;
+  if(G.view) e.whiteUntil = performance.now() + 40;
   if(s.exec && !e.boss && e.hp > 0 && e.hp < e.maxHp * s.exec){ e.hp = 0; addText(e.x, e.y - e.r - 14, 'EXECUTE', 2); }
   G.dmgBy[src] = (G.dmgBy[src] || 0) + d;
   addText(e.x + rand(-8, 8), e.y - e.r, Math.round(d), crit ? 1 : undefined,e);
   sfx(crit ? 'crit' : 'hit');
   if(G.parts.length < 500) burst(e.x, e.y, crit ? '#ffd84a' : '#ffffff', crit ? 4 : 1, 140, 0.8);
-  if(e.hp <= 0) killEnemy(e);
+  combatEvent('onHit', {target:e, damage:d, isCrit:crit, hitPos:e, source:src});
+  if(e.hp <= 0){
+    e.finishingHit = {source, overkill, src};
+    try{ killEnemy(e); }
+    finally{ delete e.finishingHit; }
+    if(G.combat?.cascade.length) drainCascade(G.combat);
+  }
 }
 function killEnemy(e){
   e.dead = true;
+  const hit = e.finishingHit;
+  defeatFeedback(e,hit?.source || G.p);
+  combatEvent('onKill',{target:e, overkillDamage:hit?.overkill ?? Math.max(0,-e.hp),
+    killPos:e, source:hit?.src || 'effect'});
   if(G.view) scatterShards(e);
   burst(e.x, e.y, e.color, e.elite ? 30 : e.boss ? 60 : 9, e.elite || e.boss ? 300 : 170, e.elite || e.boss ? 1.6 : 1);
   if(e.boss){ sfx('bigboom'); onBossDead(e); return; }
@@ -4106,6 +4456,7 @@ function killEnemy(e){
   }
   G.chain++; G.chainT = 2.2;
   if(G.chain > G.maxChain) G.maxChain = G.chain;
+  if(G.view && G.chain % 10 === 0) fovPunch(5);
   G.gems.push({x:e.x, y:e.y, v:e.xp * (1 + Math.min(G.t, G.stage.dur) / 150) * (e.elite ? 8 : 1), mag:!!(G.view&&(G.view.precise===e||G.view.focus>0))});
   if(e.elite){ dropPickup('chest', e.x, e.y); G.fx.push({type:'ring', x:e.x, y:e.y, r:10, maxR:140, life:0.5, max:0.5, color:'#ffd84a'}); G.shake = 0.25; }
   else {
@@ -4150,7 +4501,7 @@ function onBossDead(b){
   $('#bossbar').hidden = true;
   showBanner('STAGE CLEAR', 'elite', `${SKINS[b.skin].name} defeated!`);
 }
-function hurtPlayer(dmg){
+function hurtPlayer(dmg, attacker){
   const p = G.p;
   if(p.inv > 0 || G.won || dmg <= 0) return;
   if(p.shield){
@@ -4167,13 +4518,18 @@ function hurtPlayer(dmg){
   }
   const d = Math.max(1, (dmg * dgHitMul() - G.s.armor) * dgInMul() * G.s.dmgTaken);
   p.hp -= d; p.inv = G.s.invT; G.shake = 0.22; sfx('hurt');
+  damageFeedback(d, attacker);
   burst(p.x, p.y, '#ff4f7b', 6, 180);
   if(G.s.retaliate){
     const R = 110 * G.s.area;
     G.fx.push({type:'ring', x:p.x, y:p.y, r:10, maxR:R, life:0.3, max:0.3, color:'#ff8a3d', fill:true});
     query(p.x, p.y, R + 45, tmpB); for(const e of tmpB.slice()) if(Math.hypot(e.x - p.x, e.y - p.y) < R + e.r) hitEnemy(e, G.s.retaliate, 'retaliate');
   }
-  if(p.hp <= 0 && G.dg && dgLastStand()) return;
+  if(p.hp <= 0) resolvePlayerDeath();
+}
+function resolvePlayerDeath(){
+  const p=G.p;
+  if(G.dg && dgLastStand()) return;
   if(p.hp <= 0 && G.s.revive && !G.revived){
     G.revived = true; p.hp = Math.max(1, p.maxHp * G.s.revive); p.inv = 2; G.flash = .4;
     G.fx.push({type:'ring', x:p.x, y:p.y, r:10, maxR:200, life:.6, max:.6, color:'#3dffa8', fill:true});
@@ -5995,10 +6351,14 @@ function update(dt){
   if(il > 1){ ix /= il; iy /= il; il = 1; }
   if(!g.view && il > 0.05){ p.fx = ix / il; p.fy = iy / il; }
   if(s.restless > 0 && il < s.restless){ ix = p.fx * s.restless; iy = p.fy * s.restless; }
-  const spd = p.speed * (p.slowT > 0 ? 0.6 : 1) * (g.view?.sprint ? 1.28 : 1);
+  const spd = p.speed * (p.slowT > 0 ? 0.6 : 1) * (g.view?.sprint ? 1.28 : 1) *
+    (g.view && negF('hot_engine') ? 1.08 : 1);
+  const oldX = p.x, oldY = p.y;
   if(p.slowT > 0) p.slowT -= dt;
   p.vx = ix * spd; p.vy = iy * spd;
   if(g.dg) dgMovePlayer(dt); else { p.x += p.vx * dt; p.y += p.vy * dt; }
+  if(g.view) combatTick(dt, oldX, oldY);
+  if(G !== g || g.state !== 'play') return;
   p.trailT -= dt;
   if(p.trailT <= 0){ p.trailT = 0.035; p.trail.push({x:p.x, y:p.y}); if(p.trail.length > 8) p.trail.shift(); }
 
@@ -6045,11 +6405,19 @@ function update(dt){
     if(e.stunT>0&&!e.boss&&!SKINS[e.skin].ai){e.stunT-=dt;continue;}
     if(e.rise > 0){ e.rise -= dt; continue; }     // dungeon enemies climb out of the floor first
     const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
-    const sp = e.speed * (e.slow > 0 ? 0.5 : 1) * s.enemySpeed * (g.bt || 1);
+    const frozen = e.combatFreezeUntil > g.t;
+    const sp = e.speed * (e.slow > 0 || frozen ? 0.5 : 1) * s.enemySpeed * (g.bt || 1);
     let held = false;
-    if(e.boss) held = bossStep(e, dt, d);
-    else if(e.elite && g.dg && dgEliteTick(e, dt, d, dx, dy)) held = true;
+    if(g.view && chaseDecoy(e, sp, dt)) held = true;
+    else if(e.boss) held = bossStep(e, frozen ? dt*.5 : dt, d);
+    else if(e.elite && g.dg && dgEliteTick(e, frozen ? dt*.5 : dt, d, dx, dy)) held = true;
     else if(SKINS[e.skin].ai) held = aiStep(e, SKINS[e.skin].ai, dt, d, dx, dy, sp);
+    if(e.combatPush?.left > 0){
+      e.combatPush.left -= dt;
+      e.x += e.combatPush.x*dt;
+      e.y += e.combatPush.y*dt;
+      dgCollide(e,e.r);
+    }
     if(e.dead) continue;
     if(!held){ if(g.dg) dgChase(e, sp, dt, dx, dy, d); else { e.x += dx / d * sp * dt; e.y += dy / d * sp * dt; } }
     if(e.segs){ let px = e.x, py = e.y; for(const sg of e.segs){ const ddx = sg.x - px, ddy = sg.y - py, dd = Math.hypot(ddx, ddy) || 1, gap = e.r * .8; if(dd > gap){ sg.x = px + ddx / dd * gap; sg.y = py + ddy / dd * gap; } px = sg.x; py = sg.y; } }
@@ -6076,7 +6444,7 @@ function update(dt){
   query(p.x, p.y, 80, tmpA);
   for(const e of tmpA) if(!(e.rise > 0) && !e.noTouch && Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r){
     const hp0 = p.hp;
-    hurtPlayer(e.dmg * (g.pos.titan ? .4 : 1));
+    hurtPlayer(e.dmg * (g.pos.titan ? .4 : 1), e);
     if(g.pos.titan) itmTrample(e);
     if(g.dg && p.hp < hp0) dgContact(e);
     if(s.thorns && g.t - (e.thT || -9) > .5){ e.thT = g.t; hitEnemy(e, s.thorns, 'thorns'); }
@@ -6086,7 +6454,7 @@ function update(dt){
   for(const b of g.ebullets){
     const bdt = dt * (g.bt || 1); b.x += b.vx * bdt; b.y += b.vy * bdt; b.life -= bdt;
     if(g.dg && dgBullet(b, dt)) continue;           // walls, bounces, homing; rolling makes shots pass through you
-    if(Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r){ b.life = 0; if(b.slow) p.slowT = Math.max(p.slowT, b.slow); if(b.root) p.rootT = Math.max(p.rootT || 0, b.root); if(g.dg) dgBulletHit(b); hurtPlayer(b.dmg); }
+    if(Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r){ b.life = 0; if(b.slow) p.slowT = Math.max(p.slowT, b.slow); if(b.root) p.rootT = Math.max(p.rootT || 0, b.root); if(g.dg) dgBulletHit(b); hurtPlayer(b.dmg, b.from || b.hsrc || b); }
   }
   compact(g.ebullets, b => b.life > 0);
   updateHazards(dt);
@@ -6278,7 +6646,7 @@ function levelOptions(n){
       lines:diffLines(it, G.ab[id]), apply:() => { G.ab[id]++; }});
   }
   for(const id in G.pos){
-    if(G.pos[id] >= MAX_LV.pos || upgUseless(id)) continue;
+    if(COMBAT_TRAITS[id] || G.pos[id] >= MAX_LV.pos || upgUseless(id)) continue;
     const it = ITEMS[id];
     opts.push({w:2, cls:'pos', icon:id, kind:'Positive trait', name:it.name, from:G.pos[id], max:MAX_LV.pos,
       lines:diffLines(it, G.pos[id]), apply:() => { G.pos[id]++; recalcStats(); }});
@@ -6445,8 +6813,8 @@ function renderIcons(){
   const wid = CHARACTERS[G.char].weapon;
   let h = `<div class="hi w" title="${WEAPONS[wid].name}">${ico(wid)}<b>${G.weaponLvl}</b></div>`;
   for(const id in G.ab) h += `<div class="hi a" title="${ITEMS[id].name}">${ico(id)}<b>${G.ab[id]}</b></div>`;
-  for(const id in G.pos) h += `<div class="hi p" title="${ITEMS[id].name}">${ico(id)}<b>${G.pos[id]}</b></div>`;
-  for(const id in G.neg) h += `<div class="hi n" title="${ITEMS[id].name}">${ico(id)}<b>${G.mutations?.[id]?'✦':'!'}</b></div>`;
+  for(const id in G.pos) if(!COMBAT_TRAITS[id]) h += `<div class="hi p" title="${ITEMS[id].name}">${ico(id)}<b>${G.pos[id]}</b></div>`;
+  for(const id in G.neg) if(!COMBAT_TRAITS[id]) h += `<div class="hi n" title="${ITEMS[id].name}">${ico(id)}<b>${G.mutations?.[id]?'✦':'!'}</b></div>`;
   $('#icons').innerHTML = h;
 }
 let lastChain = 0;
@@ -8308,6 +8676,7 @@ function castStar(){
   const a = G.dg.star, p = G.p;
   if(a.charge < 100 || a.left){ sfx('untick'); return; }
   a.charge = 0; a.casts++;
+  if(G.view) fovPunch(8);
   a.left = 4 + 2*a.storm;
   a.timer = 0;
   p.inv = Math.max(p.inv, a.moon === 2 ? 1.6 : .45);
@@ -8315,6 +8684,7 @@ function castStar(){
   burst(p.x, p.y, '#ffdb73', 28, 260);
   if(!REDUCED) G.shake = Math.max(G.shake,.18);
   starPulse(a, true);
+  combatEvent('onSkill', {id:'starfall'});
 }
 function starPulse(a, first){
   const p = G.p, radius = a.moon === 2 ? 490 : 350;
@@ -8798,6 +9168,12 @@ function dgRoll(){
   p.inv = Math.max(p.inv, DG_ROLL.time + .05 + skV('ghost'));
   if(skV('tailwind')) p.tailT = DG_ROLL.time + 1.5;
   sfx('dash'); burst(p.x, p.y, '#cfd8e8', 6, 90);
+  if(G.view){
+    const startPos = {x:p.x, y:p.y};
+    combatState().rollStart = startPos;
+    cameraImpulse(R.dx, R.dy, 1.4);
+    combatEvent('onDodge', {startPos, endPos:null, isPerfect:false});
+  }
 }
 // spider bites poison you; the poison can bring you down to 1 HP but never kills
 function dgContact(e){
@@ -10676,7 +11052,7 @@ function gp(x, y, z, hex, size, a, core){
 function d3Rig(id){
   let R = D3.rigs[id];
   if(R) return R;
-  const T = D3.T, rig = RIGS[id], cap = CHARACTERS[id] ? 1 : rig.r >= 30 && !rig.many ? 2 : 220;
+  const T = D3.T, rig = RIGS[id], cap = CHARACTERS[id] ? 2 : rig.r >= 30 && !rig.many ? 2 : 220;
   R = D3.rigs[id] = {rig, cap, n:0, pp:rig.parts.map(d3PartSpec), meshes:[]};
   R.meshes = rig.parts.map(pt => {
     const glow = pt[6] && pt[6].g;
@@ -10685,7 +11061,9 @@ function d3Rig(id){
     const slick=/slime|jelly|ice|frost|gum|sugar|goo|blob|syrup/.test(id);
     const mat=glow?D3.M.glow:slick?D3.M.glass:metal?D3.M.steel:D3.M.wool;
     const model=carvedBox(...pt[1],pt[3],!glow&&(!!CHARACTERS[id] || rig.r>=28 || /head|torso|body|abdomen|shell/i.test(pt[0])));
-    const m = new T.InstancedMesh(model,mat,cap);
+    model.setAttribute('hitEmission', new T.InstancedBufferAttribute(new Float32Array(cap), 1)
+      .setUsage(T.DynamicDrawUsage));
+    const m = new T.InstancedMesh(model, combatMaterial(mat), cap);
     m.castShadow = !glow; m.frustumCulled = false; m.count = 0;
     m.setColorAt(0, D3.RT.white); m.instanceColor.array.fill(1);
     D3.dyn.add(m);
@@ -10754,7 +11132,7 @@ function d3PartColor(skin, skinId, pt){
   if(!c){ c = new D3.T.Color(skin && skin[pt.color] ? skin[pt.color] : pt.color); D3COL.set(key, c); }
   return c;
 }
-function d3Entity(rigId, skinId, x, z, face, scale, st, flash, tint, yOff, roll){
+function d3Entity(rigId, skinId, x, z, face, scale, st, flash, tint, yOff, roll, hologram=false){
   const R = d3Rig(rigId), RT = D3.RT;
   if(R.n >= R.cap) return;
   const idx = R.n++, cols = (R.cols || (R.cols = {}))[skinId] || d3RigCols(R, skinId);
@@ -10762,12 +11140,13 @@ function d3Entity(rigId, skinId, x, z, face, scale, st, flash, tint, yOff, roll)
   RT.root.setPosition(x, yOff || 0, z);
   if(scale !== 1){ RT.s.makeScale(scale, scale, scale); RT.root.multiply(RT.s); }
   if(roll){ RT.t1.makeTranslation(0, 20, 0); RT.r1.makeRotationX(roll); RT.t2.makeTranslation(0, -20, 0); RT.root.multiply(RT.t1).multiply(RT.r1).multiply(RT.t2); }
-  if(G.view && rigId===G.char) G.view.root=(G.view.root||new D3.T.Matrix4()).copy(RT.root);
+  if(G.view && rigId===G.char && !hologram) G.view.root=(G.view.root||new D3.T.Matrix4()).copy(RT.root);
   for(let k = 0; k < R.pp.length; k++){
     const pt = R.pp[k], mesh = R.meshes[k];
     d3PartLocal(pt, st, RT.loc);
     RT.m.multiplyMatrices(RT.root, RT.loc);
     mesh.setMatrixAt(idx, RT.m);
+    mesh.geometry.getAttribute('hitEmission').setX(idx, hologram ? -1 : flash === 1 ? 1 : 0);
     if(flash || tint){
       RT.col.copy(cols[k]);
       if(tint) RT.col.lerp(tint, .45);
@@ -10822,8 +11201,10 @@ function d3Characters(dt){
     const yOff = (e.rise > 0 ? -(e.rise / e.riseMax) * rig.r * 4.4 * scale : 0) + (e.airH || 0)
       + (rig.float ? rig.float + Math.sin(g.t * 2 + (e.seed || 0)) * 3 + (D3.hi ? d3SkyAt(e) : 0) : d3Wade(e.x, e.y) * (e.boss ? .5 : 1));
     d3Entity(sk.rig, e.skin, e.x, e.y, e._fa, scale, d3St(e._ph, e._mv, g.t, e.seed || 0, e._pose, 0, 0),
-      e.flash > 0 ? (e.boss ? .35 : .75) : 0, e.elite ? RT.gold : null, yOff, 0);
+      e.whiteUntil > combatRenderTime ? 1 : e.flash > 0 ? (e.boss ? .35 : .75) : 0,
+      e.elite ? RT.gold : null, yOff, 0);
   }
+  if(g.view) drawCombatRigs(g, RT);
   // the Doomed trait's reaper: not an enemy, so it is drawn on its own
   const RP = g.reaper;
   if(RP && !(RP.away > 0)) d3Entity('wraith', 'reaper', RP.x, RP.y, RP.fa || 0, 2.2 * VIS, d3St(g.t * 2, .6, g.t, 1, 0, 0, 0),
@@ -10833,7 +11214,15 @@ function d3Characters(dt){
     0, null, m.rise > 0 ? -m.rise / .6 * 40 : 0, 0);
   for(const id in D3.rigs){
     const R2 = D3.rigs[id];
-    for(const m of R2.meshes) d3Used(m, R2.n);
+    for(const m of R2.meshes){
+      const emission = m.geometry.getAttribute('hitEmission');
+      emission.clearUpdateRanges();
+      if(R2.n){
+        emission.addUpdateRange(0, R2.n);
+        emission.needsUpdate = true;
+      }
+      d3Used(m, R2.n);
+    }
   }
 }
 
@@ -11417,11 +11806,11 @@ function dgMinimap(ts, bounds){
     for(const i of D.mmQ){ if(!D.seen[i]) continue; c.fillStyle = dgMmCol(D, L, i); c.fillRect(i % L.W * ps, Math.floor(i / L.W) * ps, ps, ps); }
     D.mmQ.length = 0;
   }
-  const box = Math.min(W < 560 ? 104 : 150, H*.32);
+  const box = Math.min(W <= 680 ? 104 : 150, H*.32);
   const s = bounds ? Math.min((bounds.width-16)/L.W, (bounds.height-16)/L.H) : box/Math.max(L.W,L.H);
   const mw = L.W*s, mh = L.H*s;
   const mx = bounds ? (bounds.width-mw)/2 : W-12-mw;
-  const my = bounds ? (bounds.height-mh)/2 : W < 560 ? 124 : 64;
+  const my = bounds ? (bounds.height-mh)/2 : W <= 680 ? 138 : 64;
   if(bounds) D.survey = {mx,my,s};
   else {
     D.mapCornerX=mx-5; D.mapCornerY=my+mh+5;
@@ -12099,10 +12488,13 @@ function dgSkillsFloor(){
 function dgFlask(){
   if(!G || !G.dg || G.state !== 'play') return;
   const D = G.dg, p = G.p, F = D.flask;
-  if(!F || F.n <= 0 || p.hp >= p.maxHp){ if(F && F.max) sfx('untick'); return; }
-  F.n--; const heal = Math.round(p.maxHp * .35);
-  p.hp = Math.min(p.maxHp, p.hp + heal);
-  addText(p.x, p.y - 34, `+${heal} HP`, 2); sfx('revive');
+  if(!F || F.n <= 0 || (p.hp >= p.maxHp && !(G.view && G.pos.cryo_flask))){ if(F && F.max) sfx('untick'); return; }
+  const heal = Math.min(p.maxHp - p.hp, Math.round(p.maxHp * (G.view && G.pos.cryo_flask ? .175 : .35)));
+  F.n--;
+  p.hp += heal;
+  combatEvent('onFlask', {playerPos:p, healAmount:heal});
+  if(heal>0) addText(p.x, p.y - 34, `+${Math.round(heal)} HP`, 2);
+  sfx('revive');
   G.fx.push({type:'ring', x:p.x, y:p.y, r:10, maxR:120, life:.45, max:.45, color:'#3dffa8', fill:true});
   burst(p.x, p.y, '#3dffa8', 14, 160);
 }
@@ -16423,9 +16815,9 @@ function itmTrample(e){
 
 // ---- damage you take ----
 const _hurtPlayer0 = hurtPlayer;
-hurtPlayer = function(dmg){
+hurtPlayer = function(dmg, attacker){
   const p = G.p, I = itm(), P = G.pos;
-  if(G.won || dmg <= 0) return _hurtPlayer0(dmg);
+  if(G.won || dmg <= 0) return _hurtPlayer0(dmg, attacker);
   if(p.inv > 0){
     // Riposte: something hit you in the middle of a roll
     if(G.dg && G.dg.roll.t > 0) itmRiposte();
@@ -16444,7 +16836,7 @@ hurtPlayer = function(dmg){
     if(dmg * s.dmgTaken - s.armor > cap) dmg = (cap + s.armor) / s.dmgTaken;
   }
   const hp0 = p.hp, was = G.revived;
-  _hurtPlayer0(dmg);
+  _hurtPlayer0(dmg, attacker);
   const lost = hp0 - p.hp, fw = negF('wounds');
   if(lost > 0 && p.hp > 0 && fw > 0){ I.wound = Math.min(I.wound + lost * .35 * fw, p.maxHp * .6); recalcStats(); }
   // Sword of Damocles
@@ -16469,7 +16861,11 @@ function itmRiposte(){
   if(G.pos.riposte) I.ripT = 2;
   if(I.ripRoll) return;
   I.ripRoll = true;
-  if(G.view) perfectBeat();
+  if(G.view){
+    perfectBeat();
+    combatEvent('onDodge', {startPos:combatState().rollStart || {x:p.x,y:p.y},
+      endPos:{x:p.x,y:p.y}, isPerfect:true});
+  }
   if(G.dg.star){
     G.dg.star.dodges++;
     starGain(18);
@@ -16905,7 +17301,7 @@ const _dgBulletHitH0 = dgBulletHit;
 dgBulletHit = function(b){ _dgBulletHitH0(b); if(b.hsrc) htOnHit(b.hsrc); };
 // Drain: you take more damage for a while
 const _hurtPlayerH0 = hurtPlayer;
-hurtPlayer = function(dmg){ if(G && G.dg && G.dg.drainT > 0) dmg *= 1.25; return _hurtPlayerH0(dmg); };
+hurtPlayer = function(dmg, attacker){ if(G && G.dg && G.dg.drainT > 0) dmg *= 1.25; return _hurtPlayerH0(dmg, attacker); };
 // damage you deal to a trait-bearer
 const _hitEnemyH0 = hitEnemy;
 hitEnemy = function(e, base, src){
@@ -19835,14 +20231,14 @@ hitEnemy = function(e, base, src){ return _hitEnemyN0(e, neonBuff('overclock') ?
 const _dgCandyMoveN0 = dgCandyMove;
 dgCandyMove = function(p){ return _dgCandyMoveN0(p) * (neonBuff('stims') ? 1.3 : 1); };
 const _hurtPlayerN0 = hurtPlayer;
-hurtPlayer = function(dmg){
+hurtPlayer = function(dmg, attacker){
   const B = neonBuff('shield'), p = G.p;
   if(B && dmg > 0 && p.inv <= 0 && dmg < 1e5){
     B.n--; p.inv = .5; sfx('block'); G.fx.push({type:'ring', x:p.x, y:p.y, r:10, maxR:80, life:.3, max:.3, color:'#3df0ff', fill:true});
     if(B.n <= 0) G.dg.neon.buff = null;
     return;
   }
-  return _hurtPlayerN0(dmg);
+  return _hurtPlayerN0(dmg, attacker);
 };
 
 /* ---------- highway traffic ---------- */
@@ -21793,9 +22189,9 @@ let ART_SHOT = false;   // the hit about to land is an enemy shot (set by dgBull
 const _dgBulletHitA0 = dgBulletHit;
 dgBulletHit = function(b){ _dgBulletHitA0(b); ART_SHOT = true; };
 const _hurtPlayerA0 = hurtPlayer;
-hurtPlayer = function(dmg){
+hurtPlayer = function(dmg, attacker){
   const p = G.p, shot = ART_SHOT; ART_SHOT = false;
-  if(ART_IN || DEATH_TOUCH || !G.dg || !G.dg.art || TDEMO_RUN || p.inv > 0 || dmg <= 0) return _hurtPlayerA0(dmg);
+  if(ART_IN || DEATH_TOUCH || !G.dg || !G.dg.art || TDEMO_RUN || p.inv > 0 || dmg <= 0) return _hurtPlayerA0(dmg, attacker);
   const a = G.dg.art, W = G.dg.aw;
   if(a === 'cloudbell' && Math.random() < .25){ p.inv = .25; addText(p.x, p.y - 34, 'MISS', 2); sfx('blink'); return; }
   if(a === 'shieldwall' && W.ward){ W.ward = 0; W.wardT = 0; p.inv = .5; sfx('block'); G.fx.push({type:'ring', x:p.x, y:p.y, r:10, maxR:90, life:.35, max:.35, color:'#d8d8d8', fill:true}); return; }
@@ -21805,7 +22201,7 @@ hurtPlayer = function(dmg){
     if(e){ G.fx.push({type:'bolt', x:e.x, y:e.y, x0:p.x, y0:p.y, life:.25, max:.25, color:'#ff7ad8'}); artHit(e, dmg * 3); }
     addText(p.x, p.y - 34, 'REFLECT', 2); return;
   }
-  const hp0 = p.hp, r = _hurtPlayerA0(dmg), lost = hp0 - p.hp;
+  const hp0 = p.hp, r = _hurtPlayerA0(dmg, attacker), lost = hp0 - p.hp;
   if(lost > 0 && p.hp > 0){
     if(a === 'reservoir'){ const back = lost * .6; p.hp += back; W.stag += back; W.stagRate = W.stag / 3; }
     if(a === 'thunderrod') W.adrT = 3;
@@ -22539,7 +22935,7 @@ function shoulderStart(){
     if(score>best){ yaw=a; best=score; }
   }
   p.fx=Math.sin(yaw); p.fy=-Math.cos(yaw);
-  const v={yaw, pitch:.165, arm:1, mx:0,my:0, stop:0, link:0, focus:0, fov:0, fire:false, padFire:false,
+  const v={yaw, pitch:.165, arm:1, mx:0,my:0, link:0, focus:0, fov:0, fire:false, padFire:false,
     shot:0, queue:0, last:-2, kick:0, burst:0, combo:0, hit:0, weak:false, shift:0, air:0,
     traces:[], shards:[], zones:[], pad:[], bob:0, key:false, sprint:false, cooldown:{}, hint:'', lock:0};
   $('#firstMove').textContent=touchAim()
@@ -22659,12 +23055,14 @@ function shoulderPose(dt){
 }
 function shoulderCamera(dt){
   const v=G.view,cam=D3.cam,p=G.p,o=shoulderPose(dt);
+  const feel = combatState();
   const fov=(W<H?73:64)+(REDUCED?0:(G.dg.roll.t>0?10:v.sprint?5:0)+(G.odOn?6:0)+v.kick*50);
   v.fov=v.fov?v.fov+(fov-v.fov)*(1-Math.exp(-dt*12)):fov;
   const shake=REDUCED?0:Math.min(2.8,G.shake*14);
-  cam.position.set(o.x+rand(-shake,shake),o.h+rand(-shake,shake),o.y);
+  cam.position.set(o.x+rand(-shake,shake)+feel.camera.x,o.h+rand(-shake,shake),o.y+feel.camera.y);
   cam.rotation.set(-o.pitch,-o.yaw,REDUCED?0:Math.sin(v.bob)*.004,'YXZ');
-  cam.near=2;cam.fov=v.fov;
+  cam.near=2;cam.fov=v.fov+(REDUCED?0:feel.fov);
+  feel.fov *= Math.exp(-dt*9);
   D3.cx=p.x;D3.cy=p.y;D3.dist=810;D3.snap=false;
   const vision=Math.min(G.s.vision,G.dg.vision), fog=D3.scene.fog;
   fog.near=isFinite(vision)?v.arm*111+.3*vision:290;
@@ -22715,14 +23113,21 @@ function sightRay(range,offset=0,width=0,spread=0){
   const t=hits[0],d=t?t.d:end;
   return {hits,x:o.x+dx*d,y:o.y+dy*d,h:o.h-d*slope,tip:{x:o.x+dx*end,y:o.y+dy*end,h:o.h-end*slope}};
 }
-function impact(time){
-  const v=G.view;
-  if(!v||REDUCED||G.t<v.lockout)return;
-  v.stop=Math.max(v.stop,time);v.lockout=G.t+.14;G.shake=Math.max(G.shake,time*2.5);
+function impact(time, scale=.05, target, source=G.p){
+  if(!G.view || REDUCED) return;
+  const feel = combatState();
+  if(time < .08 && (feel.stop > 0 || feel.nextImpact > G.t)) return;
+  if(time >= feel.stop){
+    feel.stop = time;
+    feel.scale = scale;
+  }
+  feel.nextImpact = G.t + .14;
+  if(target) cameraImpulse(target.x - source.x, target.y - source.y, time >= .08 ? 4 : 2.6);
 }
 function perfectBeat(){
   const v=G.view;
-  v.focus=2.15+skV('counter');v.stop=REDUCED?0:.09;
+  v.focus=2.15+skV('counter');
+  impact(.100, .1, {x:G.p.x+G.dg.roll.dx,y:G.p.y+G.dg.roll.dy});
   for(const k in G.cd)if(G.cd[k]>0)G.cd[k]*=.5;
   v.echo=G.p.trail.slice();
   if(AUDIO.ctx){tone(1046,.32,{vol:.09});tone(1568,.38,{vol:.06,at:.025});tone(2793,.13,{vol:.035});}
@@ -22736,7 +23141,7 @@ function strike(e,dmg,weak=false,pr=null){
   const v=G.view;
   v.hit=.19;v.weak=weak||v.weak;
   pressureHit(e,weak);
-  if(weak){impact(.04);sfx('crit');}
+  if(weak){impact(.04, .05, e);sfx('crit');}
   WPR=pr;HITFROM=G.p;v.precise=weak?e:null;
   try{hitEnemy(e,dmg*(weak?1.85:1),'weapon');}
   finally{HITFROM=null;WPR=null;v.precise=null;}
@@ -22824,7 +23229,7 @@ function shoulderFire(){
     G.cd.drone=v.cooldown.drone=useAbility('drone');
     if(G.ab.drone===5)dgLater(.2,()=>{if(G.ab.drone)_useAbility1('drone');});
   }
-  return Math.max(.095,st.cd*cdm()*.76*(v.focus>0?.62:1));
+  return Math.max(.095,st.cd*cdm()*.76*(v.focus>0?.62:1)) * (combatState().charged ? .5 : 1);
 }
 function signature(){
   const p=G.p,v=G.view,c=G.char,col=CHARACTERS[c].color;
@@ -22876,6 +23281,7 @@ function signature(){
     }
   }
   G.cd.tech=techniques[c][2]*Math.max(.52,cdm())*(G.mut?.machine?.65:1); v.cooldown.tech=G.cd.tech;
+  combatEvent('onSkill', {id:'tech'});
   sfx(c==='gunner'?'bigboom':c==='knight'||c==='rogue'?'dash':'zap');
   v.heavy=false;
 }
@@ -22901,7 +23307,10 @@ function manualAttack(dt){
       v.missed=false;
       G.cd[id]=useAbility(id);v.cooldown[id]=G.cd[id];
       if(v.missed)addText(p.x,p.y,dual('NO TARGET','対象なし'),2);
-      else evolvedCast(id,G.ab[id]);
+      else {
+        evolvedCast(id,G.ab[id]);
+        combatEvent('onSkill', {id});
+      }
     }
   }
   if(G.mut?.blood&&!(v.bloodT>G.t)){
@@ -23355,9 +23764,23 @@ function pipGauge(st,compact=false){
     <span>${dual('Cost','消費')} <b>−${cells.length}</b></span>
     <div class="counter"><b>${Math.abs(balance)}</b> ${amount}</div></div>
     ${row}
+    ${circuitSockets()}
     ${lock?`<small>${dual('Repay the red locks with handicaps first','先にハンデの還元で赤い負債を解除')}</small>`:''}
     <div class="socket-key"><span>${dual('Ability','アビリティ')}</span><span>${dual('Trait','プラス特性')}</span><span>${dual('Extra slot','ハンデ枠')}</span></div>
     </section>`;
+}
+function circuitSockets(){
+  if(!B.items.length) return '';
+  const combos = activeCombos(B.items);
+  return `<div class="socket-circuit" aria-label="${dual('Loadout order','装着順')}">${B.items.map((id,i)=>{
+    const next = B.items[i+1];
+    const wire = combos.find(c=>c.req.includes(id) && c.req.includes(next));
+    const live = combos.some(c=>c.req.includes(id));
+    const label = esc(tr(ITEMS[id].name));
+    return `<span class="circuit-node t-${ITEMS[id].type}${live?' connected':''}" data-circuit="${id}" title="${label}" aria-label="${label}">${ico(id)}</span>`+
+      (wire ? `<svg class="circuit-wire" viewBox="0 0 25 12" aria-label="${esc(tr(wire.name))}" role="img"><path d="M0 6h6l4-4 5 8 4-4h6"/><path d="M0 6h6l4-4 5 8 4-4h6"/></svg>` : '');
+  }).join('')}</div>`+
+    (combos.length ? `<small class="circuit-active">${combos.map(c=>esc(tr(c.name))).join(' · ')}</small>` : '');
 }
 function launchStatus(){
   const st=stageById(B.stage),errs=validate(st,B.char,B.items),cost=loadoutCost(B.items),ab=abilityCount(B.items);
@@ -23418,14 +23841,32 @@ function refreshRack(el,act,id){
   for(const b of list){
     const k=b.dataset.id;
     // Only the clicked card, combo partners, and the ability limit can change on a single selection.
-    if(act==='char'||(act==='item'&&k!==id&&ITEMS[k].type!=='ability'&&!COMBOS.some(c=>c.req.includes(k)&&c.req.includes(id))))continue;
+    if(act==='char'||(act==='item'&&k!==id&&ITEMS[k].type!=='ability'&&!COMBOS.some(c=>c.req.includes(k)&&(c.adjacent||c.req.includes(id)))))continue;
     patchMarkup(b,itemCard(k,st,combos));
   }
   patchMarkup($('.rack'),rackHtml(st,combos));
   patchMarkup($('#launch'),launchStatus(),true);
   filterPool();
   save.cur={char:B.char,items:B.items.slice(),floor:B.floor};persist();
-  if(act==='item'&&B.items.includes(id))flyChip(r,id);
+  if(act==='item'&&B.items.includes(id)){
+    flyChip(r,id);
+    seatSocket(id);
+  }
+}
+function seatSocket(id){
+  if(REDUCED || !Element.prototype.animate) return;
+  const tokens = hub.querySelectorAll(`[data-cell="${id}"],[data-circuit="${id}"]`);
+  for(const token of tokens){
+    token.getAnimations().forEach(animation=>animation.cancel());
+    token.animate([
+      {transform:'translateZ(0) scale(.87)',filter:'brightness(1)'},
+      {transform:'translateZ(45px) scale(1.08)',offset:.27,filter:'brightness(1.5)'},
+      {transform:'translateZ(-18px) scale(.96)',offset:.58,filter:'brightness(2.4)',
+        boxShadow:'0 0 0 1px #fff, 0 0 13px #69edff',
+        easing:'cubic-bezier(.34,1.56,.64,1)'},
+      {transform:'translateZ(0) scale(1)',filter:'brightness(1)',boxShadow:'0 0 0 12px #69edff00'}
+    ],{duration:292});
+  }
 }
 function flyChip(origin,id){
   if(REDUCED||!Element.prototype.animate)return;
@@ -23738,13 +24179,20 @@ function diveGear(){
     rerolls:g.rerolls,ab:{...g.ab},pos:{...g.pos},mutations:{...g.mutations},hp:g.p.hp/g.p.maxHp,
     sigils:a.sigils.slice(),sun:a.sun,moon:a.moon,storm:a.storm};
 }
+function refreshRunCombos(g){
+  // Borrowed abilities follow the original socket order, including the gaps between paired traits.
+  const equipped = new Set([...Object.keys(g.ab),...Object.keys(g.neg),...Object.keys(g.pos)]);
+  const sockets = g.items.filter(id=>equipped.has(id));
+  for(const id of sockets) equipped.delete(id);
+  g.combos = new Set(activeCombos([...sockets,...equipped]).map(c=>c.id));
+}
 function restoreDive(gear){
   const g=G,D=g.dg,p=g.p;
   dgResetBuild();
   for(const k of ['weaponLvl','level','xp','xpNeed','mastery','rerolls','ab','pos','mutations'])g[k]=gear[k];
   for(const id in g.mutations)if(!(id in g.neg))delete g.mutations[id];
   for(const k of ['sigils','moon','sun','storm'])D.star[k]=gear[k];
-  g.combos=new Set(activeCombos([...Object.keys(g.ab),...Object.keys(g.neg),...Object.keys(g.pos)]).map(c=>c.id));
+  refreshRunCombos(g);
   recalcStats();dgSkillsFloor();
   p.hp=Math.min(p.maxHp,Math.max(1,Math.ceil(p.maxHp*(gear.hp+.25))));
   p.inv=1.5;renderIcons();
@@ -24120,7 +24568,7 @@ function signContract(answer){
   if(answer==='angel'){
     G.ab[l.ability]=3;
     if(l.ability==='shield')p.shield=true;
-    G.combos=new Set(activeCombos([...Object.keys(G.ab),...Object.keys(G.neg),...Object.keys(G.pos)]).map(c=>c.id));
+    refreshRunCombos(G);
     recalcStats();renderIcons();l.contract=answer;
   }else if(answer==='devil'){
     const cost=Math.ceil(p.maxHp*.12);
@@ -24383,7 +24831,7 @@ applyComfort();
 function aimWidth(d){
   const pad=touchAim()||G.view.pad.length;
   return CONTROL.assist==='exact'?0:CONTROL.assist==='wide'?Math.min(22,12+d*.042)
-    :pad?Math.min(15,5+d*.035):Math.min(7,3+d*.012);
+    :pad?Math.min(19,7+d*.039):Math.min(11,4+d*.017);
 }
 function controlHint(){
   return touchAim()?dual('Move on the left. Turn on the right. Drag on the fire button to aim while attacking. Tap the objective to get directions.',
@@ -24656,7 +25104,7 @@ function pressureHit(e,weak){
     v.shards.push({x:e.x,y:e.y,h:shape.h*.7+shape.base,glow:i%3===0,col:i%3===0?'#76ffe5':'#ffca71',
       vx:Math.cos(a)*133,vy:Math.sin(a)*133,vh:130+rand(-22,83),angle:a,spin:rand(3,8),size:rand(4,9),life:.92});
   }
-  impact(.066);G.shake=Math.max(G.shake,.16);
+  impact(.095, .1, e);G.shake=Math.max(G.shake,.16);
   addText(e.x,e.y-24,dual('BREAK +35%','ブレイク +35%'),2);
   sfx('crack');sfx('combo');
 }
@@ -24778,6 +25226,308 @@ modal.addEventListener('click', e => {
   document.head.append(st);
 })();
 
+/* ---------- Combat feedback and equipped trait events ---------- */
+for(const [id,trait] of Object.entries(COMBAT_TRAITS)){
+  ICONS[id] = ICONS[trait.icon] || ICONS.spark;
+  I18N_JA[trait.name] = trait.ja;
+  I18N_JA[trait.desc] = trait.descJa;
+}
+Object.assign(I18N_JA, {
+  'Decoy Conductor':'残像避雷回路',
+  'Equip in adjacent sockets. The decoy attracts lightning and detonates on impact.':
+    '隣接ソケットに装着すると、残像に落雷を誘導し、着弾と同時に超電磁爆発を起こす。'
+});
+
+let combatRenderTime = 0;
+function combatState(){
+  if(G.combat?.floor !== G.dg.L){
+    G.combat = {
+      floor:G.dg.L, nextImpact:0, stop:0, scale:1, fov:0,
+      camera:{x:0,y:0,vx:0,vy:0}, hud:{x:0,y:0,vx:0,vy:0,hit:0},
+      cooldown:{lightning_curse:G.t+4}, pulses:{}, still:0, tick:.25,
+      charged:false, decoy:null, strike:null, deaths:[], cascade:[]
+    };
+  }
+  return G.combat;
+}
+function combatEvent(name, event){
+  if(!G?.view || G.state !== 'play' || TDEMO_RUN) return;
+  const state = combatState();
+  for(const [id, trait] of Object.entries(COMBAT_TRAITS)){
+    const hook = trait.hooks[name];
+    if(!hook || !(id in (trait.type === 'neg' ? G.neg : G.pos)) || state.cooldown[id] > G.t) continue;
+    if(hook(state,event) === false) continue;
+    state.cooldown[id] = G.t+trait.cooldown;
+    state.pulses[id] = performance.now()+340;
+  }
+}
+function combatAttack(){
+  return WEAPONS[CHARACTERS[G.char].weapon].lv(G.weaponLvl).dmg;
+}
+function combatBolt(to, from, color){
+  G.fx.push({type:'bolt',x:to.x,y:to.y,x0:from.x,y0:from.y,life:.3,max:.3,color});
+}
+function popDecoy(state, decoy, charged){
+  if(state.decoy === decoy) state.decoy = null;
+  state.pulses.afterimage_blast = performance.now()+340;
+  const color = charged ? '#d9abff' : '#65f9ed';
+  splashAt(decoy,DT*(charged?5.5:4.5),combatAttack()*(charged?5:2.5),color,e=>{
+    if(e.boss || ENEMIES[e.type].fixed) return;
+    const dx = e.x-decoy.x, dy = e.y-decoy.y, d = Math.hypot(dx,dy)||1;
+    e.combatPush = {x:dx/d*240,y:dy/d*240,left:.24};
+  },'afterimage_blast');
+  burst(decoy.x,decoy.y,color,24,240,1.3);
+  if(charged) fovPunch(5);
+  sfx('boom');
+}
+function combatTick(dt, oldX, oldY){
+  const state = combatState(), p = G.p, dx = p.x-oldX, dy = p.y-oldY;
+  const velocity = {x:dx/Math.max(dt,.001),y:dy/Math.max(dt,.001)};
+  const moving = Math.hypot(velocity.x,velocity.y) > 8 || G.dg.roll.t > 0;
+  state.still = moving ? 0 : state.still+dt;
+  combatEvent(moving ? 'onMove' : 'onStandStill', {playerPos:p, velocity, stillDuration:state.still});
+  if(G?.state !== 'play') return;
+  state.tick -= dt;
+  if(state.tick <= 0){
+    state.tick += .25;
+    if('lightning_curse' in G.neg) combatEvent('onTick',
+      {playerPos:p,activeEnemiesCount:G.enemies.filter(e=>!e.dead&&!e.hidden).length});
+  }
+  const strike = state.strike;
+  if(strike && G.t >= strike.at){
+    state.strike = null;
+    const {spot,decoy,radius} = strike;
+    combatBolt(spot,{x:spot.x,y:spot.y-480},'#e1baff');
+    if(decoy && decoy === state.decoy){
+      popDecoy(state,decoy,true);
+    }else{
+      splashAt(spot,radius,combatAttack()*4,'#ff697f',null,'lightning_curse');
+      if(Math.hypot(p.x-spot.x,p.y-spot.y) < radius+p.r) hurtPlayer(p.maxHp*.21,spot);
+    }
+    sfx('thunder');
+  }
+  if(state.decoy && G.t >= state.decoy.until) popDecoy(state,state.decoy,false);
+  if(G.state !== 'play') return;
+  if(state.cascade.length) drainCascade(state);
+}
+// Follow the chain iteratively. The original hit already applied all damage multipliers.
+function drainCascade(state){
+  if(state.resolving) return;
+  state.resolving = true;
+  try{
+    for(const {target,from,damage} of state.cascade){
+      if(!target.dead) applyEnemyDamage(target,damage,'damage_cascade',false,from);
+    }
+  }finally{
+    state.cascade.length = 0;
+    state.resolving = false;
+  }
+}
+function chaseDecoy(enemy,speed,dt){
+  const decoy = G.combat?.decoy;
+  if(!decoy || enemy.boss || ENEMIES[enemy.type].fixed) return false;
+  const dx = decoy.x-enemy.x, dy = decoy.y-enemy.y, d = Math.hypot(dx,dy);
+  if(d > DT*6 || !dgLos(enemy.x,enemy.y,decoy.x,decoy.y)) return false;
+  if(d > enemy.r+12){
+    const step = Math.min(d-enemy.r-12,speed*dt);
+    enemy.x += dx/d*step;
+    enemy.y += dy/d*step;
+    dgCollide(enemy,enemy.r);
+  }
+  return true;
+}
+function gameDelta(dt){
+  if(!G.view) return dt;
+  const state = combatState(), stopped = Math.min(state.stop,dt);
+  state.stop -= stopped;
+  return dt-stopped+stopped*state.scale;
+}
+function cameraImpulse(dx,dy,strength){
+  if(REDUCED) return;
+  const size = Math.hypot(dx,dy) || 1, x = dx/size, y = dy/size, state = combatState();
+  state.camera.vx = limit(state.camera.vx+x*strength*22,-175,175);
+  state.camera.vy = limit(state.camera.vy+y*strength*22,-175,175);
+  const yaw = G.view.yaw;
+  state.hud.vx -= (x*Math.cos(yaw)+y*Math.sin(yaw))*strength*23;
+  state.hud.vy += (x*Math.sin(yaw)-y*Math.cos(yaw))*strength*12;
+}
+function damageFeedback(damage,attacker){
+  if(!G.view) return;
+  const p = G.p;
+  cameraImpulse(p.x-(attacker?.x ?? p.x+p.fx),p.y-(attacker?.y ?? p.y+p.fy),4.8);
+  combatState().hud.hit = .27;
+  combatEvent('onDamaged',{attacker:attacker||null,damage,playerPos:p});
+}
+function fovPunch(amount){
+  if(!REDUCED) combatState().fov = Math.max(combatState().fov,amount);
+}
+function defeatFeedback(enemy,source){
+  if(!G.view || enemy.hidden) return;
+  const part = !!enemy.owner || enemy.type === 'forgearm';
+  impact(part ? .100 : .038,part ? .1 : .05,enemy,source);
+  const dx = enemy.x-source.x, dy = enemy.y-source.y, length = Math.hypot(dx,dy)||1;
+  const state = combatState();
+  state.deaths.push({enemy, x:enemy.x, y:enemy.y, dx:dx/length,dy:dy/length, age:0});
+  if(state.deaths.length > 32) state.deaths.shift();
+}
+
+const combatMaterials = new WeakMap();
+function combatMaterial(base){
+  if(combatMaterials.has(base)) return combatMaterials.get(base);
+  const material = base.clone();
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'attribute float hitEmission; varying float vHitEmission;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvHitEmission = hitEmission;');
+    shader.fragmentShader = 'varying float vHitEmission;\n'+shader.fragmentShader
+      .replace('#include <opaque_fragment>', `
+// The decoy and the hero share the same instanced rig.
+if(vHitEmission < 0.0){
+  if(mod(gl_FragCoord.y, 4.0) < 1.0) discard;
+  outgoingLight = vec3(0.06, 0.85, 0.88) + outgoingLight * 0.24;
+}else if(vHitEmission > 0.0){
+  outgoingLight = vec3(1.0);
+}
+#include <opaque_fragment>`);
+  };
+  combatMaterials.set(base,material);
+  return material;
+}
+function drawCombatRigs(g,rt){
+  const state = g.combat;
+  if(!state || state.floor !== g.dg.L) return;
+  for(const body of state.deaths){
+    const {enemy,age} = body, skin = SKINS[enemy.skin], rig = RIGS[skin?.rig];
+    if(!rig) continue;
+    const progress = age/.3;
+    const scale = enemy.r/rig.r*VIS*(enemy.vis||1)*(1-progress*.94);
+    d3Entity(skin.rig,enemy.skin,body.x,body.y,(enemy._fa||0)+progress*2,scale,
+      d3St(0,0,g.t,enemy.seed||0,0,0,0),enemy.whiteUntil>combatRenderTime?1:0,
+      enemy.elite?rt.gold:null,Math.sin(progress*Math.PI)*32,progress*4);
+  }
+  if(state.decoy){
+    const {x,y} = state.decoy;
+    const height = d3Wade(x,y);
+    d3Entity(g.char,null,x,y,state.decoy.face,VIS,d3St(0,0,g.t,0,0,0,0),0,null,height,0,true);
+    for(let i=0;i<10;i++){
+      const theta = i*TAU/10+g.t*4, radius = i>5?6:10;
+      gp(x+Math.cos(theta)*radius,10+i*4,y+Math.sin(theta)*radius,'#75fff3',24,.82,.8);
+    }
+    gp(x,7,y,'#63ffe9',125,.65,0);
+  }
+  if(state.charged){
+    const p = g.p;
+    for(let i=0;i<16;i++){
+      const theta = i*TAU/16+g.t*1.7;
+      gp(p.x+Math.cos(theta)*48,7,p.y+Math.sin(theta)*48,'#77dfff',22,.7,.8);
+    }
+  }
+}
+
+function updateCombatPresentation(dt){
+  combatRenderTime = performance.now();
+  const hud = $('#hud'), tray = $('#traitHud');
+  if(!G?.view || hud.hidden){
+    if(hud.classList.contains('combat-visor')){
+      hud.classList.remove('combat-visor','calm');
+      tray.hidden = true;
+    }
+    return;
+  }
+  const state = combatState(), sway = state.hud, view = G.view, p = G.p;
+  for(const body of state.deaths){
+    body.age += dt;
+    const travel = dt*(240-600*body.age);
+    body.x += body.dx*travel;
+    body.y += body.dy*travel;
+    dgCollide(body,Math.min(12,body.enemy.r));
+  }
+  while(state.deaths[0]?.age >= .3) state.deaths.shift();
+  if(REDUCED) state.fov = 0;
+  const yaw = view.yaw, c = Math.cos(yaw), s = Math.sin(yaw);
+  const yawStep = state.lastYaw===undefined ? 0 : Math.atan2(Math.sin(yaw-state.lastYaw),Math.cos(yaw-state.lastYaw));
+  const pitchStep = view.pitch-(state.lastPitch ?? view.pitch);
+  state.lastYaw = yaw;
+  state.lastPitch = view.pitch;
+  springStep(state.camera,0,0,dt);
+  const range = W <= 680 ? 5 : 12;
+  const x = limit(-(p.vx*c+p.vy*s)*.032-yawStep*94,-range,range);
+  const y = limit((p.vx*s-p.vy*c)*.018+pitchStep*78,-range*.65,range*.65);
+  springStep(sway,x,y,dt);
+  sway.hit = Math.max(0,sway.hit-dt);
+  hud.classList.add('combat-visor');
+  if(REDUCED){
+    hud.style.removeProperty('--ui-aberration');
+  }else{
+    hud.style.setProperty('--ui-offset-x',`${limit(sway.x,-range,range).toFixed(2)}px`);
+    hud.style.setProperty('--ui-offset-y',`${limit(sway.y,-range,range).toFixed(2)}px`);
+    hud.style.setProperty('--ui-tilt',`${(sway.x*.10).toFixed(2)}deg`);
+    hud.style.setProperty('--ui-depth',`${(sway.hit*60).toFixed(1)}px`);
+    if(sway.hit>.12) hud.style.setProperty('--ui-aberration','2px 0 #ff0055,-2px 0 #00ffff');
+    else hud.style.removeProperty('--ui-aberration');
+  }
+  hud.classList.toggle('calm',G.t-view.last>2 && !G.enemies.some(e=>!e.dead&&!e.hidden&&Math.hypot(e.x-p.x,e.y-p.y)<380));
+  const ids = Object.keys(COMBAT_TRAITS).filter(id=>id in G.pos || id in G.neg);
+  const key = LANG+':'+ids.join('|');
+  if(tray.dataset.set!==key){
+    tray.dataset.set = key;
+    tray.innerHTML = ids.map(id=>{
+      const title = esc(tr(ITEMS[id].name));
+      return `<span class="trait-status t-${ITEMS[id].type}" title="${title}" aria-label="${title}">${ico(id)}</span>`;
+    }).join('');
+  }
+  tray.hidden = ids.length===0;
+  ids.forEach((id,index)=>{
+    const node = tray.children[index];
+    const remaining = Math.max(0,(state.cooldown[id] || 0)-G.t);
+    const ready = node.classList.contains('cooling') && !remaining;
+    node.classList.toggle('cooling',remaining>0);
+    if(remaining || ready) node.classList.toggle('ready-pop',ready && !REDUCED);
+    const progress = remaining ? 1-remaining/COMBAT_TRAITS[id].cooldown : 0;
+    node.style.setProperty('--progress',Math.round(progress*100)+'%');
+    node.classList.toggle('proc',state.pulses[id]>combatRenderTime || (id==='overcharge_stance'&&state.charged));
+  });
+}
+function springStep(spring,x,y,dt){
+  // Substeps keep the spring stable when the browser misses a frame.
+  for(let remaining=dt;remaining>0;){
+    const step = Math.min(remaining,1/120);
+    remaining -= step;
+    spring.vx += ((x-spring.x)*155-spring.vx*19)*step;
+    spring.vy += ((y-spring.y)*155-spring.vy*19)*step;
+    spring.x += spring.vx*step;
+    spring.y += spring.vy*step;
+  }
+}
+
+let tiltedCard = null;
+function resetCardTilt(){
+  if(!tiltedCard) return;
+  delete tiltedCard.dataset.tilt;
+  for(const key of ['--card-rx','--card-ry','--card-gloss-x','--card-gloss-y']) tiltedCard.style.removeProperty(key);
+  tiltedCard = null;
+}
+function tiltCard(event){
+  if(REDUCED) return;
+  const card = event.target.closest('.pool-group .it:not(:disabled)');
+  if(card!==tiltedCard) resetCardTilt();
+  if(!card) return;
+  const bounds = card.getBoundingClientRect();
+  if(!bounds.width || !bounds.height) return;
+  const x = limit(2*(event.clientX-bounds.left)/bounds.width-1,-1,1);
+  const y = limit(2*(event.clientY-bounds.top)/bounds.height-1,-1,1);
+  tiltedCard = card;
+  card.dataset.tilt = '';
+  card.style.setProperty('--card-rx',`${-y*8}deg`);
+  card.style.setProperty('--card-ry',`${x*10}deg`);
+  card.style.setProperty('--card-gloss-x',`${50+42*x}%`);
+  card.style.setProperty('--card-gloss-y',`${50+42*y}%`);
+}
+hub.addEventListener('pointermove',tiltCard);
+hub.addEventListener('pointerdown',tiltCard);
+hub.addEventListener('pointerleave',resetCardTilt);
+hub.addEventListener('pointerup',event=>{if(event.pointerType==='touch') resetCardTilt();});
+hub.addEventListener('pointercancel',resetCardTilt);
+
 // ---------- main loop ----------
 let last = performance.now();
 function frame(now){
@@ -24787,11 +25537,11 @@ function frame(now){
   shoulderInput(dt);
   if(G && G.state === 'play'){
     if(G.view?.introUntil>now && !G.view.fire && !G.view.key){ /* let the mask clear before enemies move */ }
-    else if(G.view?.stop>0) G.view.stop -= dt;
-    else update(dt);
+    else update(gameDelta(dt));
   }
   else if(!G && !titleEl.hidden && titleEl.classList.contains('watch') && !TDEMO.g) demoUpdate(REDUCED ? dt * .4 : dt);
   if(G){ G.hudT -= dt; if(G.hudT <= 0){ G.hudT = 0.08; updateHud(); } }
+  updateCombatPresentation(dt);
   render(now);
   requestAnimationFrame(frame);
 }
